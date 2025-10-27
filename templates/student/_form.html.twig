@@ -1,0 +1,65 @@
+
+<div class="me-5 border p-4 bg-white rounded shadow-sm">
+    {{ form_start(form) }}
+        <div class="row">
+            <div class="col-md-4 ">
+                <label for="studentName" class="form-label fw-bold">Student name</label>
+                {{ form_widget(form.studentName, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="col-md-4 ">
+                <label for="studentLastName" class="form-label fw-bold">Student last name</label>
+                {{ form_widget(form.studentLastName, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-4 ">
+                <label for="dateOfBirth" class="form-label fw-bold">Date of birth</label>
+                {{ form_widget(form.dateOfBirth, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-4 ">
+                <label for="sex" class="form-label fw-bold">Sex</label>
+                {{ form_widget(form.sex, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-4 ">
+                <label for="address" class="form-label fw-bold">Address</label>
+                {{ form_widget(form.address, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-4 ">
+                <label for="parentPhone" class="form-label fw-bold">Parent phone</label>
+                {{ form_widget(form.parentPhone, {'attr': {'class': 'form-control'}}) }}
+            </div> 
+            <div class=" col-md-4 ">
+                <label for="parentEmail" class="form-label fw-bold">Parent email</label>
+                {{ form_widget(form.parentEmail, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-4 ">
+                <label for="parentPhone" class="form-label fw-bold">Class</label>
+                {{ form_widget(form.classe, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-4 ">
+                <label for="parentEmail" class="form-label fw-bold">User</label>
+                {{ form_widget(form.user, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-8 ">
+                <label for="speciality" class="form-label fw-bold">Speciality</label>
+                {{ form_widget(form.speciality, {'attr': {'class': 'form-control', 'list': 'specialities'}}) }}
+                {# <datalist id="specialities">
+                    {% for speciality in specialities %}
+                        <option value="{{ speciality.specialityLabel }}"></option>
+                    {% endfor %}
+                </datalist> #}
+            </div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col-md-6">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="bi bi-check-circle"></i>
+                    {{ button_label|default('Save') }}
+                </button>
+                <a href="{{ path('app_student_index') }}" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-x-circle"></i>
+                    Cancel
+                </a>
+            </div>
+        </div>
+    {{ form_end(form) }}
+</div>

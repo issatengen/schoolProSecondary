@@ -1,0 +1,689 @@
+{#{% extends 'base.html.twig' %}#}
+
+{#{% block title %}LogixXYZ | Student {{ student.studentName ~ ' ' ~ student.studentLastName }} {% endblock %}#}
+
+{#{% block body %}#}
+<!-- Google Fonts -->
+<title>LogixXYZ | Report Cart {{ student.studentName ~ ' ' ~ student.studentLastName }}</title>
+
+<!-- Favicons -->
+<link href="{{ asset('img/suzanna_logo.png') }}" rel="icon">
+<link href="{{ asset('img/suzanna_logo.png') }}" rel="apple-touch-icon">
+<link href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Nunito:300,300i,400,400i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
+
+<!-- Vendor CSS Files -->
+<link href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+<link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
+<link href="{{ asset('vendor/boxicons/css/boxicons.min.css') }}" rel="stylesheet">
+<link href="{{ asset('vendor/quill/quill.snow.css') }}" rel="stylesheet">
+<link href="{{ asset('vendor/quill/quill.bubble.css') }}" rel="stylesheet">
+<link href="{{ asset('vendor/remixicon/remixicon.css') }}" rel="stylesheet">
+<link href="{{ asset('vendor/simple-datatables/style.css') }}" rel="stylesheet">
+
+
+<!-- Template Main CSS File -->
+<link href="{{ asset('css/style.css') }}" rel="stylesheet">
+<div class="container-fluid bg-white">
+    <div id="target-content">
+        <div class="row" style="font-size: 0.5em;">
+            <div class="col-4 text-center">
+                RÉPUBLIQUE DU CAMEROUN <br>
+                <i>Paix – Travail – Patrie</i><br>
+                ******************* <br>
+                MINISTERE DES ENSEIGNEMENTS SECONDAIRES <br>
+                ******************** <br>
+                <b>DELEGATION REGIONALE DU LITTORAL</b> <br>
+                ******************** <br>
+                DELEGATION DEPARTEMENTALE DU WOURI <br>
+                ******************** <br>
+                COLLEGE POLYVALENT SUZANNA <br>
+                ********************
+            </div>
+            <div class="col-4 text-center ">
+                <img src="{{ asset('img/suzanna_logo.png') }}" class="w-25">
+                <div class="fw-bold">AUTORISATION N<sup>o</sup>18-MINESEC-09453-D043S-HD56</div>
+            </div>
+            <div class="col-4 text-center" >
+                REPUBLIC OF CAMEROON  <br>
+                <i>Peace-Work-Fatherland</i> <br>
+                ******************** <br>
+                MINISTRY OF SECONDARY EDUCATION <br>
+                ******************** <br>
+                <b>REGIONAL DELEGATION OF LITTORAL</b> <br>
+                ******************** <br>
+                DIVISIONAL DELEGATION OF LITTORAL <br>
+                ******************** <br>
+                SUZANNA BILINGUAL HIGH SCHOOL <br>
+                ********************
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 text-center" style="font-size: 0.8rem">
+                <h4 class="text-primary-emphasis fw-bold">BULLETIN SCOLAIRE DU PREMIER TRIMESTRE </h4>
+                <h5>Année scolaire : 2025/2026</h5>
+            </div>
+        </div>
+        <div class="row" style="font-size: 0.7rem">
+            <div class="col-2 text-center mb-3 p-0">
+                <figure>
+                    <img src="{{ asset('img/profileOne.jpg') }}" class="w-50 m-0 h-100 border border-black" style="">
+                    <figcaption style="font-size: 0.3rem">{{ student.studentName ~ ' ' ~ student.studentLastName }}</figcaption>
+                </figure>
+            </div>
+            <div class="col-10">
+                <table class="table table-bordered border-black" style="font-size: 0.7rem">
+                    <tbody>
+                        <tr>
+                            <td colspan="3">Nom et Prénom de l'élève: <strong class="bg-primary-subtle text-primary-emphasis" style="font-size: 0.9rem">{{ student.studentName ~ ' ' ~ student.studentLastName }}</strong> </td>
+                            <td>Classe:<span class="fw-bold"> {{ student.classe.classLabel ~ ' ' ~ student.speciality.specialityLabel }} </span></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2">Date et lieu de naissance: <strong>{{ student.dateOfBirth ? student.dateOfBirth|date('Y-m-d') : '' ~ ' À ' ~ student.address ? student.address : '' }}</strong> </td>
+                            <td>Genre:<span class="fw-bold"> {{ student.sex == 'F' ? 'Feminin' : 'Masculin' }}</span></td>
+                            <td>Effectif:<span class="fw-bold"> {{ totalStudents }}</span></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2">Identifiant unique: <strong>{{ student.matricule ? student.matricule : '' }}</strong> </td>
+                            <td>
+                                Redoublant:
+                                <label>
+                                    <span class="">Non</span>
+                                    <input type="checkbox" checked>
+                                </label>
+                                <label>
+                                    <span class="">Oui</span>
+                                    <input type="checkbox">
+                                </label>
+                            </td>
+                            <td rowspan="2">Professeur principal </td>
+                        </tr>
+                        <tr>
+                            <td colspan="3">Noms et contacts des Parents / Tuteurs : <strong>{{ student.parentPhone }}</strong> </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <hr>
+    </div>
+    {% if marksData is not empty %}
+        <table class="table table-bordered border-black" style="font-size: 0.6rem">
+            <thead>
+            <tr>
+                <th width="15%">MATIÈRES ET NOM DE L'ENSEIGNANT</th>
+                <th width="30%">COMPÉTENCES ÉVALUÉES</th>
+                <th width="6%">N/20</th>
+                <th width="6%">M/20</th>
+                <th width="5%">Coef</th>
+                <th width="6%">M x coef</th>
+                <th width="6%">COTE</th>
+                <th width="8%">[Min – Max]</th>
+                <th width="18%">Appréciations et Visa de l'enseignant</th>
+            </tr>
+            </thead>
+            <tbody>
+
+            {% set totalMxCoef = 0 %}
+            {% set totalAvg = 0 %}
+
+            {% for mark in marksData %}
+                {% if mark.markSQC1 or mark.markSQC2 %}
+                    {% set mark1 = mark.markSQC1 ? mark.markSQC1.value : 0 %}
+                    {% set mark2 = mark.markSQC2 ? mark.markSQC2.value : 0 %}
+                    {% set coef = mark.subject.coefficient %}
+                    {% set avg = (mark1 + mark2) / 2 %}
+
+                    {% set totalAvg = totalAvg + avg %}
+                    {% set totalMxCoef = totalMxCoef + (coef * avg) %}
+                {% endif %}
+            {% endfor %}
+
+            {% set ttCoef = 0 %}
+            {% for mark in marksData %}
+                {% set mark1 = mark.markSQC1 ? mark.markSQC1.value : 0 %}
+                {% set mark2 = mark.markSQC2 ? mark.markSQC2.value : 0 %}
+                {% set coef = mark.subject.coefficient %}
+                {% set ttCoef = ttCoef + coef %}
+                {% set avg = (mark1 + mark2) / 2 %}
+
+                {# Calcul des appréciations #}
+                {% if avg >= 16 %}
+                    {% set appreciation = mark.appreciation.acquired %}
+                    {% set range = '[16 - 20]' %}
+                {% elseif avg >= 10 %}
+                    {% set appreciation = mark.appreciation.acquiring %}
+                    {% set range = '[10 - 15]' %}
+                {% else %}
+                    {% set appreciation = mark.appreciation.notAcquired %}
+                    {% set range = '[0 - 09]' %}
+                {% endif %}
+
+                {% set mXcoef = coef * avg %}
+
+                {# Calcul du code d'appréciation #}
+                {% if avg > 19 %}
+                    {% set code = mark.code.excellent %}
+                {% elseif avg > 14 %}
+                    {% set code = mark.code.bien %}
+                {% elseif avg > 12 %}
+                    {% set code = mark.code.assezBien %}
+                {% elseif avg >= 10 %}
+                    {% set code = mark.code.passable %}
+                {% else %}
+                    {% set code = mark.code.insufficient %}
+                {% endif %}
+
+                {# Calcul du total des points et des coefficients #}
+                {% set totalCoef = 0 %}
+                {% set i = 0 %}
+
+
+                {# Nom de l'enseignant #}
+                {% set teacherName = mark.markSQC1 ? mark.markSQC1.user.userName ~ ' ' ~ mark.markSQC1.user.userLastName : (mark.markSQC2 ? mark.markSQC2.user.userName ~ ' ' ~ mark.markSQC2.user.userLastName : ' ') %}
+
+                <!-- ANGLAIS -->
+                {% if mark.subject.subjectCode == 'ANG' %}
+                    <tr class="subject-row">
+                        <td rowspan="2">ANGLAIS<br>M/Mme <br><b>{{ teacherName }}</b></td>
+                        <td class="competency-cell">Use appropriate language resources to listen, speak, read and write about national integration; diversity acceptance.</td>
+                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
+                        <td rowspan="2" class="text-center">{{ avg }}</td>
+                        <td rowspan="2" class="text-center">{{ coef }}</td>
+                        <td rowspan="2" class="text-center">{{ mXcoef }}</td>
+                        <td rowspan="2" class="text-center">{{ appreciation }}</td>
+                        <td rowspan="2" class="text-center">{{ range }}</td>
+                        <td rowspan="2">{{ code }}</td>
+                    </tr>
+                    <tr class="subject-row">
+                        <td class="competency-cell">Use appropriate language resources to listen, speak, read and write about consumption habits and how they impact economic and social life.</td>
+                        <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
+                    </tr>
+                {% endif %}
+
+                <!-- INFORMATIQUE -->
+                {% if mark.subject.subjectCode == 'INFO' %}
+                    <tr class="subject-row">
+                        <td rowspan="2">INFORMATIQUE<br>M/Mme <br><b>{{ teacherName }}</b></td>
+                        <td class="competency-cell">Décrire l'architecture d'un microordinateur et y effectuer des petites tâches d'entretien.</td>
+                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
+                        <td rowspan="2" class="text-center">{{ avg }}</td>
+                        <td rowspan="2" class="text-center">{{ coef }}</td>
+                        <td rowspan="2" class="text-center">{{ mXcoef }}</td>
+                        <td rowspan="2" class="text-center">{{ appreciation }}</td>
+                        <td rowspan="2" class="text-center">{{ range }}</td>
+                        <td rowspan="2">{{ code }}</td>
+                    </tr>
+                    <tr class="subject-row">
+                        <td class="competency-cell">Produire une organisation de données selon un format ou une structure de données spécifique.</td>
+                        <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
+                    </tr>
+                {% endif %}
+
+                <!-- CULTURES NATIONALES -->
+{#                {% if mark.subject.subjectCode == 'CULT' %}#}
+{#                    <tr class="subject-row">#}
+{#                        <td rowspan="2">CULTURES NATIONALES<br>M/Mme <br><b>{{ teacherName }}</b></td>#}
+{#                        <td class="competency-cell">Produire un discours portant sur un mets traditionnel spécial ou une cérémonie de mariage</td>#}
+{#                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ avg }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ coef }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ mXcoef }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ appreciation }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ range }}</td>#}
+{#                        <td rowspan="2">{{ code }}</td>#}
+{#                    </tr>#}
+{#                    <tr class="subject-row">#}
+{#                        <td class="competency-cell">Décrire une cérémonie funéraire, les métiers ou les jeux traditionnels</td>#}
+{#                        <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>#}
+{#                    </tr>#}
+{#                {% endif %}#}
+
+                <!-- FRANÇAIS -->
+                {% if mark.subject.subjectCode == 'FRAN' %}
+                    <tr class="subject-row">
+                        <td rowspan="2">FRANÇAIS<br>M/Mme <br><b>{{ teacherName }}</b></td>
+                        <td class="competency-cell">Produire à l'écrit, un texte descriptif et, à l'oral, un commentaire de l'image.</td>
+                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
+                        <td rowspan="2" class="text-center">{{ avg }}</td>
+                        <td rowspan="2" class="text-center">{{ coef }}</td>
+                        <td rowspan="2" class="text-center">{{ mXcoef }}</td>
+                        <td rowspan="2" class="text-center">{{ appreciation }}</td>
+                        <td rowspan="2" class="text-center">{{ range }}</td>
+                        <td rowspan="2">{{ code }}</td>
+                    </tr>
+                    <tr class="subject-row">
+                        <td class="competency-cell">Produire, à l'écrit, un texte narratif et, à l'oral, un compte rendu oral.</td>
+                        <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
+                    </tr>
+                {% endif %}
+
+                <!-- ALLEMAND -->
+                {% if mark.subject.subjectCode == 'ALL' and student.speciality.specialityCode =='ALL'  %}
+                    <tr class="subject-row">
+                        <td rowspan="2">ALLEMAND<br>M/Mme <br><b>{{ teacherName }}</b></td>
+                        <td class="competency-cell">Comprendre et produire de courts textes/énoncés écrits d'au moins 50 mots, relatifs à la vie quotidienne et à la vie familiale et sociale.</td>
+                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
+                        <td rowspan="2" class="text-center">{{ avg }}</td>
+                        <td rowspan="2" class="text-center">{{ coef }}</td>
+                        <td rowspan="2" class="text-center">{{ mXcoef }}</td>
+                        <td rowspan="2" class="text-center">{{ appreciation }}</td>
+                        <td rowspan="2" class="text-center">{{ range }}</td>
+                        <td rowspan="2">{{ code }}</td>
+                    </tr>
+                    <tr class="subject-row">
+                        <td class="competency-cell">Comprendre et produire de courts textes/énoncés oraux relatifs à la vie quotidienne et à la vie familiale et sociale.</td>
+                        <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
+                    </tr>
+                {% endif %}
+
+                <!-- ESPAGNOL -->
+                {% if mark.subject.subjectCode == 'ESP' and student.classe.speciality =='ESP' %}
+                    <tr class="subject-row">
+                        <td rowspan="2">ESPAGNOL<br>M/Mme <br><b>{{ teacherName }}</b></td>
+                        <td class="competency-cell">Comprendre et produire des messages écrits d'au moins 50 mots, relatifs à la famille et la société, à l'environnement, la santé et le bien-être.</td>
+                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
+                        <td rowspan="2" class="text-center">{{ avg }}</td>
+                        <td rowspan="2" class="text-center">{{ coef }}</td>
+                        <td rowspan="2" class="text-center">{{ mXcoef }}</td>
+                        <td rowspan="2" class="text-center">{{ appreciation }}</td>
+                        <td rowspan="2" class="text-center">{{ range }}</td>
+                        <td rowspan="2">{{ code }}</td>
+                    </tr>
+                    <tr class="subject-row">
+                        <td class="competency-cell">Comprendre et produire des messages oraux relatifs à la famille et la société, à l'environnement, la santé et le bien-être.</td>
+                        <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
+                    </tr>
+                {% endif %}
+
+                <!-- ÉDUCATION À LA CITOYENNETÉ ET À LA MORALE -->
+                {% if mark.subject.subjectCode == 'ECM' %}
+                    <tr class="subject-row">
+                        <td>ÉDUCATION À LA CITOYENNETÉ ET À LA MORALE<br>M/Mme <br><b>{{ teacherName }}</b></td>
+                        <td class="competency-cell">Éduquer les masses et s'impliquer dans le processus électoral</td>
+                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
+                        <td class="text-center">{{ avg }}</td>
+                        <td class="text-center">{{ coef }}</td>
+                        <td class="text-center">{{ mXcoef }}</td>
+                        <td class="text-center">{{ appreciation }}</td>
+                        <td class="text-center">{{ range }}</td>
+                        <td>{{ code }}</td>
+                    </tr>
+                {% endif %}
+
+                <!-- GÉOGRAPHIE -->
+                {% if mark.subject.subjectCode == 'GEO' %}
+                    <tr class="subject-row">
+                        <td rowspan="2">GÉOGRAPHIE<br>M/Mme <br><b>{{ teacherName }}</b></td>
+                        <td class="competency-cell">Gérer durablement l'environnement</td>
+                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
+                        <td rowspan="2" class="text-center">{{ avg }}</td>
+                        <td rowspan="2" class="text-center">{{ coef }}</td>
+                        <td rowspan="2" class="text-center">{{ mXcoef }}</td>
+                        <td rowspan="2" class="text-center">{{ appreciation }}</td>
+                        <td rowspan="2" class="text-center">{{ range }}</td>
+                        <td rowspan="2">{{ code }}</td>
+                    </tr>
+                    <tr class="subject-row">
+                        <td class="competency-cell">Gérer les ressources humaines</td>
+                        <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
+                    </tr>
+                {% endif %}
+
+                <!-- HISTOIRE -->
+                {% if mark.subject.subjectCode == 'HIST' %}
+                    <tr class="subject-row">
+                        <td rowspan="2">HISTOIRE<br>M/Mme <br><b>{{ teacherName }}</b></td>
+                        <td class="competency-cell">Lutter contre la domination étrangère</td>
+                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
+                        <td rowspan="2" class="text-center">{{ avg }}</td>
+                        <td rowspan="2" class="text-center">{{ coef }}</td>
+                        <td rowspan="2" class="text-center">{{ mXcoef }}</td>
+                        <td rowspan="2" class="text-center">{{ appreciation }}</td>
+                        <td rowspan="2" class="text-center">{{ range }}</td>
+                        <td rowspan="2">{{ code }}</td>
+                    </tr>
+                    <tr class="subject-row">
+                        <td class="competency-cell">Prévenir et régler les conflits</td>
+                        <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
+                    </tr>
+                {% endif %}
+
+                <!-- MATHÉMATIQUES -->
+                {% if mark.subject.subjectCode == 'MATH' or mark.subject.subjectCode == 'MATH5' %}
+                    <tr class="subject-row">
+                        <td rowspan="2">MATHÉMATIQUES<br>M/Mme <br><b>{{ teacherName }}</b></td>
+                        <td class="competency-cell">Résoudre des situations problèmes relatives à l'arithmétique, aux nombres réels, aux propriétés de Thalès et à la trigonométrie dans le triangle rectangle.</td>
+                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
+                        <td rowspan="2" class="text-center">{{ avg }}</td>
+                        <td rowspan="2" class="text-center">{{ coef }}</td>
+                        <td rowspan="2" class="text-center">{{ mXcoef }}</td>
+                        <td rowspan="2" class="text-center">{{ appreciation }}</td>
+                        <td rowspan="2" class="text-center">{{ range }}</td>
+                        <td rowspan="2">{{ code }}</td>
+                    </tr>
+                    <tr class="subject-row">
+                        <td class="competency-cell">Communiquer à l'aide du langage mathématique dans des situations relatives aux notions précédemment étudiées.</td>
+                        <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
+                    </tr>
+                {% endif %}
+
+                <!-- PCT -->
+                {% if mark.subject.subjectCode == 'PCT' %}
+                    <tr class="subject-row">
+                        <td rowspan="2">PCT<br>M/Mme <br><b>{{ teacherName }}</b></td>
+                        <td class="competency-cell">Résoudre, en utilisant la méthode scientifique, des situations-problèmes se rapportant aux transformations chimiques de la matière, à la coupe simple et aux systèmes poulies-courroie.</td>
+                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
+                        <td rowspan="2" class="text-center">{{ avg }}</td>
+                        <td rowspan="2" class="text-center">{{ coef }}</td>
+                        <td rowspan="2" class="text-center">{{ mXcoef }}</td>
+                        <td rowspan="2" class="text-center">{{ appreciation }}</td>
+                        <td rowspan="2" class="text-center">{{ range }}</td>
+                        <td rowspan="2">{{ code }}</td>
+                    </tr>
+                    <tr class="subject-row">
+                        <td class="competency-cell">Communiquer, en utilisant le langage et les symboles scientifiques, sur les transformations chimiques de la matière, la coupe simple et les systèmes poulies-courroie.</td>
+                        <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
+                    </tr>
+                {% endif %}
+
+                <!-- SVTEEHB -->
+                {% if mark.subject.subjectCode == 'SVT' or mark.subject.subjectCode == 'SVTEEHB' %}
+                    <tr class="subject-row">
+                        <td rowspan="2">SVTEEHB<br>M/Mme <br><b>{{ teacherName }}</b></td>
+                        <td class="competency-cell">En utilisant une démarche scientifique, communiquer à l'oral et à l'écrit pour résoudre les situations-problèmes relatives à la récurrence des anomalies et/ou des caractères nouveaux dans les familles.</td>
+                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
+                        <td rowspan="2" class="text-center">{{ avg }}</td>
+                        <td rowspan="2" class="text-center">{{ coef }}</td>
+                        <td rowspan="2" class="text-center">{{ mXcoef }}</td>
+                        <td rowspan="2" class="text-center">{{ appreciation }}</td>
+                        <td rowspan="2" class="text-center">{{ range }}</td>
+                        <td rowspan="2">{{ code }}</td>
+                    </tr>
+                    <tr class="subject-row">
+                        <td class="competency-cell">En utilisant une démarche scientifique, communiquer à l'oral et à l'écrit pour résoudre les situations-problèmes relatives à la récurrence des anomalies et/ou des caractères nouveaux dans les familles et l'amélioration de la santé individuelle et des collectivités.</td>
+                        <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
+                    </tr>
+                {% endif %}
+
+                <!-- ÉCONOMIE SOCIALE ET FAMILIALE (ESF) -->
+{#                {% if mark.subject.subjectCode == 'ESF' %}#}
+{#                    <tr class="subject-row">#}
+{#                        <td rowspan="2">ÉCONOMIE SOCIALE ET FAMILIALE (ESF)<br>M/Mme <br><b>{{ teacherName }}</b></td>#}
+{#                        <td class="competency-cell">Exécuter une boutonnière et fixer un bouton</td>#}
+{#                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ avg }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ coef }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ mXcoef }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ appreciation }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ range }}</td>#}
+{#                        <td rowspan="2">{{ code }}</td>#}
+{#                    </tr>#}
+{#                    <tr class="subject-row">#}
+{#                        <td class="competency-cell">Raccommoder un vêtement</td>#}
+{#                        <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>#}
+{#                    </tr>#}
+{#                {% endif %}#}
+
+                <!-- ÉDUCATION PHYSIQUE ET SPORTIVE (EPS) -->
+                {% if mark.subject.subjectCode == 'EPS' %}
+                    <tr class="subject-row">
+                        <td rowspan="3">ÉDUCATION PHYSIQUE ET SPORTIVE (EPS)<br>M/Mme <br><b>{{ teacherName }}</b></td>
+                        <td class="competency-cell">Réaliser une course de vitesse et une course d'endurance-vitesse</td>
+                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
+                        <td rowspan="3" class="text-center">{{ avg }}</td>
+                        <td rowspan="3" class="text-center">{{ coef }}</td>
+                        <td rowspan="3" class="text-center">{{ mXcoef }}</td>
+                        <td rowspan="3" class="text-center">{{ appreciation }}</td>
+                        <td rowspan="3" class="text-center">{{ range }}</td>
+                        <td rowspan="3">{{ code }}</td>
+                    </tr>
+                    <tr class="subject-row">
+                        <td class="competency-cell">Manipuler, coordonner et réaliser l'un des deux types de lancer du poids (lancer en translation ou en rotation) ainsi que les différentes phases</td>
+                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
+                    </tr>
+                    <tr class="subject-row">
+                        <td class="competency-cell">Exécuter un saut en hauteur en utilisant l'une des deux techniques suivantes (rouleau ventral ou Fosbury flop)</td>
+                        <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
+                    </tr>
+                {% endif %}
+
+                <!-- TRAVAIL MANUEL (TM) -->
+                {% if mark.subject.subjectCode == 'TM' %}
+                    <tr class="subject-row">
+                        <td rowspan="3">TRAVAIL MANUEL (TM)<br>M/Mme <br><b>{{ teacherName }}</b></td>
+                        <td class="competency-cell">Utiliser les matériaux, les matériels et les techniques pour modeler et mouler un pot en argile</td>
+                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
+                        <td rowspan="3" class="text-center">{{ avg }}</td>
+                        <td rowspan="3" class="text-center">{{ coef }}</td>
+                        <td rowspan="3" class="text-center">{{ mXcoef }}</td>
+                        <td rowspan="3" class="text-center">{{ appreciation }}</td>
+                        <td rowspan="3" class="text-center">{{ range }}</td>
+                        <td rowspan="3">{{ code }}</td>
+                    </tr>
+                    <tr class="subject-row">
+                        <td class="competency-cell">Maîtriser les étapes du semis et d'entretien de la plantation de légumineuses à grains</td>
+                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
+                    </tr>
+                    <tr class="subject-row">
+                        <td class="competency-cell">Installer et entretenir un élevage de poissons</td>
+                        <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
+                    </tr>
+                {% endif %}
+
+                <!-- LANGUES NATIONALES -->
+{#                {% if mark.subject.subjectCode == 'LANGNAT' %}#}
+{#                    <tr class="subject-row">#}
+{#                        <td rowspan="2">LANGUES NATIONALES<br>M/Mme <br><b>{{ teacherName }}</b></td>#}
+{#                        <td class="competency-cell">Produire des messages dans la langue nationale cible en respectant les tons de cette langue</td>#}
+{#                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ avg }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ coef }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ mXcoef }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ appreciation }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ range }}</td>#}
+{#                        <td rowspan="2">{{ code }}</td>#}
+{#                    </tr>#}
+{#                    <tr class="subject-row">#}
+{#                        <td class="competency-cell">Produire des messages comportant des pronoms (possessif, démonstratif, interrogatif ou indéfini) dans la langue nationale cible</td>#}
+{#                        <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>#}
+{#                    </tr>#}
+{#                {% endif %}#}
+
+                <!-- LETTRES CLASSIQUES (LATIN) -->
+{#                {% if mark.subject.subjectCode == 'LATIN' %}#}
+{#                    <tr class="subject-row">#}
+{#                        <td rowspan="2">LETTRES CLASSIQUES (LATIN)<br>M/Mme <br><b>{{ teacherName }}</b></td>#}
+{#                        <td class="competency-cell">Analyser et traduire les textes simples en faisant appel aux notions de morphologies nominale et verbale : Version française et Thème latin.</td>#}
+{#                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ avg }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ coef }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ mXcoef }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ appreciation }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ range }}</td>#}
+{#                        <td rowspan="2">{{ code }}</td>#}
+{#                    </tr>#}
+{#                    <tr class="subject-row">#}
+{#                        <td class="competency-cell">Rendre compte des valeurs historiques et culturelles des sociétés gréco-romaines antiques, et les réactualiser.</td>#}
+{#                        <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>#}
+{#                    </tr>#}
+{#                {% endif %}#}
+
+                <!-- LETTRES CLASSIQUES (GREC) -->
+{#                {% if mark.subject.subjectCode == 'GREC' %}#}
+{#                    <tr class="subject-row">#}
+{#                        <td rowspan="3">LETTRES CLASSIQUES (GREC)<br>M/Mme <br><b>{{ teacherName }}</b></td>#}
+{#                        <td class="competency-cell">Lire et écrire correctement le grec ancien, puis manipuler correctement les différentes catégories grammaticales de la langue grecque pour traduire les textes simples.</td>#}
+{#                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>#}
+{#                        <td rowspan="3" class="text-center">{{ avg }}</td>#}
+{#                        <td rowspan="3" class="text-center">{{ coef }}</td>#}
+{#                        <td rowspan="3" class="text-center">{{ mXcoef }}</td>#}
+{#                        <td rowspan="3" class="text-center">{{ appreciation }}</td>#}
+{#                        <td rowspan="3" class="text-center">{{ range }}</td>#}
+{#                        <td rowspan="3">{{ code }}</td>#}
+{#                    </tr>#}
+{#                    <tr class="subject-row">#}
+{#                        <td class="competency-cell">Ressortir les enseignements des textes et les réactualiser dans la société camerounaise.</td>#}
+{#                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>#}
+{#                    </tr>#}
+{#                    <tr class="subject-row">#}
+{#                        <td class="competency-cell">Ressortir les enseignements des textes et les réactualiser dans la société camerounaise.</td>#}
+{#                        <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>#}
+{#                    </tr>#}
+{#                {% endif %}#}
+
+                <!-- ARABE -->
+{#                {% if mark.subject.subjectCode == 'ARABE' %}#}
+{#                    <tr class="subject-row">#}
+{#                        <td rowspan="2">ARABE<br>M/Mme <br><b>{{ teacherName }}</b></td>#}
+{#                        <td class="competency-cell">Comprendre et produire, dans un langage courant, un message oral relatif à la vie socio familiale et économique</td>#}
+{#                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ avg }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ coef }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ mXcoef }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ appreciation }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ range }}</td>#}
+{#                        <td rowspan="2">{{ code }}</td>#}
+{#                    </tr>#}
+{#                    <tr class="subject-row">#}
+{#                        <td class="competency-cell">Comprendre et produire, dans un langage courant, un message écrit d'au moins 50 mots, relatif à la vie socio familiale et économique</td>#}
+{#                        <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>#}
+{#                    </tr>#}
+{#                {% endif %}#}
+
+                <!-- CHINOIS -->
+{#                {% if mark.subject.subjectCode == 'CHIN' %}#}
+{#                    <tr class="subject-row">#}
+{#                        <td rowspan="2">CHINOIS<br>M/Mme <br><b>{{ teacherName }}</b></td>#}
+{#                        <td class="competency-cell">Comprendre et produire (écrit/ oral) un dialogue (pinyin et/ou caractères) sur l'indication de l'itinéraire, description d'un lieu et les loisirs.</td>#}
+{#                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ avg }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ coef }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ mXcoef }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ appreciation }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ range }}</td>#}
+{#                        <td rowspan="2">{{ code }}</td>#}
+{#                    </tr>#}
+{#                    <tr class="subject-row">#}
+{#                        <td class="competency-cell">Comprendre et produire (écrit/ oral) un texte (pinyin et/ou caractères) en rapport avec les maladies, la prévention, l'hygiène et la salubrité.</td>#}
+{#                        <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>#}
+{#                    </tr>#}
+{#                {% endif %}#}
+
+                <!-- ITALIEN -->
+{#                {% if mark.subject.subjectCode == 'ITAL' %}#}
+{#                    <tr class="subject-row">#}
+{#                        <td rowspan="2">ITALIEN<br>M/Mme <br><b>{{ teacherName }}</b></td>#}
+{#                        <td class="competency-cell">Comprendre et produire des énoncés écrits et oraux simples d'au moins 50 mots, relatifs à la vie quotidienne et intégration socioculturelle</td>#}
+{#                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ avg }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ coef }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ mXcoef }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ appreciation }}</td>#}
+{#                        <td rowspan="2" class="text-center">{{ range }}</td>#}
+{#                        <td rowspan="2">{{ code }}</td>#}
+{#                    </tr>#}
+{#                    <tr class="subject-row">#}
+{#                        <td class="competency-cell">Comprendre et produire des énoncés écrits et oraux simples relatifs à la citoyenneté et l'immersion culturelle</td>#}
+{#                        <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>#}
+{#                    </tr>#}
+{#                {% endif %}#}
+
+            {% endfor %}
+            {% set moyenne = ttCoef > 0 ? totalMxCoef / ttCoef : 0 %}
+
+            <!-- TOTAL ROW -->
+            <tr>
+                <td colspan="4" class="text-end fw-bold">TOTAL</td>
+                <td class="bg-secondary-subtle fw-bold">{{ ttCoef }}</td>
+                <td class="text-center bg-secondary-subtle fw-bold">{{ totalAvg }}</td>
+                <td colspan="3" style="font-size: 0.9rem" class="fw-bold bg-secondary-subtle">MOYENNE : {{ moyenne|number_format(2) }} /20</td>
+            </tr>
+            </tbody>
+        </table>
+        <table class="table table-bordered border-black text-center" style="font-size: 0.6rem">
+            <thead class="bg-secondary-subtle table-secondary">
+                <tr class="">
+                    <th colspan="4">Discipline</th>
+                    <th colspan="4">Travail de l’élève </th>
+                    <th colspan="2">Profil de la classe</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Abs. non. J. (h) </td>
+                    <td></td>
+                    <td>Avertissement de conduite </td>
+                    <td>Non</td>
+                    <td>TOTAL GENERAL</td>
+                    <td class="bg-secondary-subtle fw-bold">{{ totalAvg }}</td>
+                    <td colspan="2"><b>APPRECIATIONS </b></td>
+                    <td>Moyenne. Générale. </td>
+                    <td class="fw-bold"></td>
+                </tr>
+                <tr>
+                    <td rowspan="2">Abs just. (h) </td>
+                    <td rowspan="2"></td>
+                    <td rowspan="2">Blâme de conduite </td>
+                    <td rowspan="2">0</td>
+                    <td rowspan="2">COEF</td>
+                    <td rowspan="2" class="bg-secondary-subtle fw-bold">{{ ttCoef }}</td>
+                    <td>CTBA</td>
+                    <td></td>
+                    <td rowspan="2"><b>[Min – Max] </b></td>
+                    <td rowspan="2" class="fw-bold">08-15</td>
+                </tr>
+                <tr>
+                    <td>CBA</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td rowspan="2">Retards (nombre de fois)  </td>
+                    <td rowspan="2"></td>
+                    <td rowspan="2">Exclusions (jours) </td>
+                    <td rowspan="2"></td>
+                    <td rowspan="2">MOYENNE TRIM </td>
+                    <td rowspan="2" class="bg-secondary-subtle fw-bold">{{ moyenne|number_format(2) }} / 20</td>
+                    <td>CA</td>
+                    <td></td>
+                    <td rowspan="2"><b>Nombre de moyennes  </b></td>
+                    <td rowspan="2" class="fw-bold"></td>
+                </tr>
+                <tr>
+                    <td>CMA</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td>Consignes (heures)  </td>
+                    <td></td>
+                    <td>Exclusion définitive </td>
+                    <td>Non</td>
+                    <td>RANG</td>
+                    <td class="bg-secondary-subtle fw-bold">{{ classRank }}</td>
+                    <td >CNA </td>
+                    <td></td>
+                    <td>Taux de réussite  </td>
+                    <td class="fw-bold">{{ successRate|number_format(2) ~ '%' }}</td>
+                </tr>
+                <tr >
+                    <td colspan="4" class="pb-5" rowspan="2">Appréciation du travail de l’élève (points forts et points à améliorer)</td>
+                    <td colspan="2" rowspan="2">Visa du parent / Tuteur</td>
+                    <td colspan="2" rowspan="2">Nom et visa du professeur principal</td>
+                    <td colspan="2" rowspan="2">Le Chef d’établissement</td>
+                </tr>
+            </tbody>
+        </table>
+    {% endif %}
+    </div>
+
+<!-- Vendor JS Files -->
+<script src="{{ asset('vendor/apexcharts/apexcharts.min.js') }}"></script>
+<script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ asset('vendor/chart.js/chart.umd.js') }}"></script>
+<script src="{{ asset('vendor/echarts/echarts.min.js') }}"></script>
+<script src="{{ asset('vendor/quill/quill.min.js') }}"></script>
+<script src="{{ asset('vendor/simple-datatables/simple-datatables.js') }}"></script>
+<script src="{{ asset('vendor/tinymce/tinymce.min.js') }}"></script>
+<script src="{{ asset('vendor/php-email-form/validate.js') }}"></script>
+{#{% endblock %}#}

@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogiXYZ | Class {{ classe.classLabel }}{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>{{ classe.classLabel ~ '(' ~ classe.classCode ~ ')' }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item"> <a href="{{ path('app_classe_index') }}">Classes</a></li>
+            <li class="breadcrumb-item active">{{ classe.classLabel }}</li>
+            <li class="breadcrumb-item active">{{ classe.classCode }}</li>
+            <li class="breadcrumb-item active">{{ classe.classLabel }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <hr>
+
+    <div class="bg-white p-4 rounded shadow-sm">
+        <table class="table table-bordered table-hover table-sm">
+            <thead>
+                <tr>
+                    <th>Matricule</th>
+                    <th>Name & LastName</th>
+                    <th>Date Of Birth</th>
+                    <th>speciality</th>
+                    <th>Sex</th>
+                    <th>Address</th>
+                    <th>actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if students is not empty %}
+                    {% for student in students %}
+                        <tr>
+                            <td>{{ student.matricule }} </td>
+                            <td>{{ student.studentName ~ ' ' ~ student.studentLastName }} </td>
+                            <td>{{ student.dateOfBirth ? student.dateOfBirth|date('Y-m-d') : '' }} </td>
+                            <td>{{ student.speciality.specialityCode }}</td>
+                            <td>{{ student.sex }}</td>
+                            <td>{{ student.address }}</td>
+                            <td>
+                                <a href="" class="btn btn-sm btn-danger" title="Print report cart">
+                                    <i class="bi bi-filetype-pdf" title="Imprimer bulletin"></i>
+                                </a>
+                                <a href="{{ path('app_mark_new', {'student': student.id}) }}" class="btn btn-sm btn-warning" title="Add grade(Marks)">
+                                    <i class="bi bi-bookmark-plus" title="Ajouter une note"></i>
+                                </a>
+                                <a href="{{ path('app_student_show', {'id': student.id }) }}" class="btn btn-sm btn-info">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{{ path('app_student_edit', {'id': student.id }) }}" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <span> No student in this class yet </span>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{{ path('app_classe_index') }}">back to list</a>
+
+    <a href="{{ path('app_classe_edit', {'id': classe.id}) }}">edit</a>
+
+    {{ include('classe/_delete_form.html.twig') }}
+{% endblock %}

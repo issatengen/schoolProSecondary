@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New Mark{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>Add Grade</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_classe_index') }}" class="bg-success text-white">{{ student.classe.classLabel }}</a></li>
+            <li class="breadcrumb-item active"><a href="{{ path('app_student_show', {'id': student.id}) }}" class="bg-primary text-white fw-bold">{{ student.studentName ~' '~ student.studentLastName }}</a></li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <hr> 
+
+    {{ include('mark/_form.html.twig') }}
+
+{% endblock %}

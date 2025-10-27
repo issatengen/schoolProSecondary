@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New Sequence{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>Add a sequence</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item"> <a href="{{ path('app_sequence_index') }}"></a> Sequences</li>
+            <li class="breadcrumb-item active">Add sequence</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <hr> 
+
+    {{ include('sequence/_form.html.twig') }}
+
+{% endblock %}

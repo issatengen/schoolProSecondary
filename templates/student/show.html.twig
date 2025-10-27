@@ -1,0 +1,238 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogixXYZ | Student {{ student.studentName ~ ' ' ~ student.studentLastName }} {% endblock %}
+
+{% block body %}
+
+
+    <div class="container-fluid bg-white">
+        <div class="pagetitle">
+            <h1>{{ student.studentName ~ ' ' ~ student.studentLastName }}</h1>
+            <nav>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="#">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{{ path('app_student_index') }} "></a> Students</li>
+                    <li class="breadcrumb-item active">{{ student.studentName ~ ' ' ~ student.studentLastName }}</li>
+                </ol>
+            </nav>
+        </div><!-- End Page Title -->
+        <hr>
+
+        <div id="target-content">
+            <div class="row" style="font-size: 0.7em;">
+                <div class="col-4 text-center fw-bold">
+                    Ministry of Education <br>
+                    Ministère de l'Education Nationale <br>
+                    ******************** <br>
+                    Regional delegation of Littoral <br>
+                    Délégation Régionale du Littoral <br>
+                    ******************** <br>
+                    Department delegation of Wouri <br>
+                    Délégation Départementale du Wouri <br>
+                    ******************** <br>
+                </div>
+                <div class="col-4 text-center ">
+                    <img src="{{ asset('img/suzanna_logo.png') }}" class="w-25">
+                    <div class="">AUTORISATION N<sup>o</sup>: 18-MINESEC-09453-D043S-HD56</div>
+                </div>
+                <div class="col-4 text-center fw-bold" style="font-size:1rem">
+                    Republic of Cameroon  <br>
+                    Peace-Work-Fatherland <br>
+                    ******************** <br>
+                    Republique du Cameroun <br>
+                    Paix-Travail-Patrie <br>
+                    ******************** <br>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 fs-6 fw-bold text-center">
+                    <h6 class="h4">BULLETIN SCOLAIRE DU PREMIER TRIMESTRE </h6>
+                    <h6>Année scolaire : ..…./..….</h6>
+                    {#                Name: <strong>{{ student.studentName ~ ' ' ~ student.studentLastName }}</strong> |#}
+                    {#                Date & Place of Birth: <strong>{{ student.dateOfBirth ? student.dateOfBirth|date('Y-m-d') : '' }}</strong> |#}
+                    {#                Matricule:<strong>{{ student.matricule }}</strong> |#}
+                    {#                Class:<strong>{{ student.classe.classLabel }}</strong>#}
+                </div>
+                {# <div class="col-md-6">
+                Class:<strong>{{ student.classe.classLabel }}</strong><br>
+                Sex:<strong>{{ student.sex }}</strong><br>
+                Email:<strong>{{ student.parentEmail }}</strong>
+            </div> #}
+            </div>
+
+            <hr>
+            {# Display marks if available #}
+            {% if marksData is not empty %}
+                <table style="border:1px solid black; border-collapse:collapse" class="table table-bordered table-sm table-responsive" style="font-size:0.7rem; width: 100%;">
+                    <thead>
+                    <tr class="table-secondary" style="font-size: 0.7em;">
+                        {# <th style="width:3rem">Code</th> #}
+                        <th style="width:3rem">Subject</th>
+                        <th title="Coefficient(s)" style="width:2rem">Coef</th>
+                        <th style="width:3rem">1<sup>st</sup>seq</th>
+                        <th style="width:3rem">2<sup>nd</sup>seq</th>
+                        <th style="width:3rem">Term</th>
+                        <th style="width:4rem">Teacher</th>
+                        <th style="width:2rem">Sign</th>
+                        {# <th>Actions</th> #}
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for row in marksData %}
+                        {% if row.markSQC1 is not empty %}
+                            <tr style="font-size: 0.7em;">
+                                {# <td>{{ row.subject.subjectCode }}</td> #}
+                                <td>{{ row.subject.subjectLabel }}</td>
+                                <td>{{ row.subject.coefficient }}</td>
+                                <td class="fw-bold text-primary">
+                                    {{ row.markSQC1 ? row.markSQC1.value : '' }}
+                                </td>
+                                <td class="fw-bold text-info">
+                                    {{ row.markSQC2 ? row.markSQC2.value : '' }}
+                                </td>
+                                <td>
+                                    {{ ((row.markSQC1 ? row.markSQC1.value : 0) * row.subject.coefficient
+                                    + (row.markSQC2 ? row.markSQC2.value : 0) * row.subject.coefficient)/2 | number_format(2, '.', ',') }}
+                                </td>
+                                <td>
+                                    {{ row.markSQC1 and row.markSQC1.user ? row.markSQC1.user.userName ~ ' ' ~ row.markSQC1.user.userLastName : '' }}
+                                </td>
+                                <td></td>
+
+                                {# <td>
+                            {% if row.markSQC1 %}
+                            <a href="{{ path('app_mark_edit', {'id': row.markSQC1.id}) }}" class="btn btn-sm btn-primary" title="Edit mark SQC1">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            {% endif %}
+                            {% if row.markSQC2 %}
+                            <a href="{{ path('app_mark_edit', {'id': row.markSQC2.id}) }}" class="btn btn-sm btn-info" title="Edit mark SQC2">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            {% endif %}
+                        </td> #}
+
+                            </tr>
+                        {% endif %}
+                    {% endfor %}
+                    <tr style="font-size: 0.7em;" class="table-secondary">
+                        <th colspan="" class="text-center">TOTAL</th>
+                        {% set i = 0 %}
+                        {% set totalCredits = 0 %}
+                        {% for row in marksData %}
+                            {% if row.markSQC1 is not empty %}
+                                {% set i = i + 1 %}
+                                {% set totalCredits = totalCredits + row.subject.coefficient %}
+                            {% endif %}
+                        {% endfor %}
+                        <th>{{ totalCredits ? totalCredits|number_format(2, '.', ','): 0 }}</th>
+                        <th>
+                            {% set SQC1TotalMarks = 0 %}
+                            {% for row in marksData %}
+                                {% if row.markSQC1 is not empty %}
+                                    {% set SQC1TotalMarks = SQC1TotalMarks + row.markSQC1.value %}
+                                {% endif %}
+                            {% endfor %}
+                            {{ SQC1TotalMarks ? SQC1TotalMarks|number_format(2, '.', ',') : 0 }}
+                        </th>
+                        <th>
+                            {% set SQC2TotalMarks = 0 %}
+                            {% for row in marksData %}
+                                {% if row.markSQC2 is not empty %}
+                                    {% set SQC2TotalMarks = SQC2TotalMarks + row.markSQC2.value %}
+                                {% endif %}
+                            {% endfor %}
+                            {{ SQC2TotalMarks ? SQC2TotalMarks|number_format(2, '.', ',') : 0 }}
+                        </th>
+                        <th>
+                            {% set grandTotal = 0 %}
+                            {% for row in marksData %}
+                                {% if row.markSQC1 is not empty and row.markSQC2 is not empty %}
+                                    {% set grandTotal = grandTotal + ((row.markSQC1.value * row.subject.coefficient) + (row.markSQC2.value * row.subject.coefficient))/2 %}
+                                {% endif %}
+                            {% endfor %}
+                            {{ grandTotal ? grandTotal|number_format(2, '.', ',') : 0 }}
+                        </th>
+                    </tr>
+                    <tr class="table-dark text-white fw-bold" style="font-size: 0.7em;">
+                        <th colspan="2" class="text-center" style=" ">
+                            AVERAGE
+                        </th>
+                        <th class="text-center" style=" ">RANG</th>
+                        <th class="text-center" style=" ">
+                            PARENT SIGNATURE
+                        </th>
+                        <th class="text-center" style=" ">
+                            CLASS TEACHER SIGNATURE
+                        </th>
+                        <th colspan="2" class="text-center">
+                            PRINCIPAL SIGNATURE
+                        </th>
+                    </tr>
+                    <tr style="font-size: 0.7em;" >
+                        <th colspan="" class="text-center">1<sup>st</sup> SEQUENCE</th>
+                        <th class="text-center">
+                            {% if totalCredits > 0 %}
+                                {% set avg1 = (SQC1TotalMarks / totalCredits) * 2 %}
+                                {{ avg1 | number_format(2, '.', ',') }}
+                            {% else %}
+                                0
+                            {% endif %}
+                        </th>
+                        <th class="text-center">1</th>
+
+                        <th rowspan="3"></th>
+                        <th rowspan="3"></th>
+                        <th rowspan="3" colspan="2"></th>
+                    </tr>
+                    <tr style="font-size: 0.7em;">
+                        <th colspan="" class="text-center">2<sup>nd</sup> SEQUENCE</th>
+                        <th class="text-center" >
+                            {% if totalCredits > 0 %}
+                                {% set avg2 = (SQC2TotalMarks / totalCredits) * 2 %}
+                                {{ avg2 | number_format(2, '.', ',') }}
+                            {% else %}
+                                0
+                            {% endif %}
+                        </th>
+                        <th class="text-center">1</th>
+                    </tr>
+                    <tr style="font-size: 0.7em;">
+                        <th colspan="" class="text-center fw-bold table-secondary h6">TERM AVERAGE</th>
+                        <th class="text-center fw-bold table-secondary h5">
+                            {% if totalCredits > 0 %}
+                                {% set termavg = (avg1 + avg2) / 2 %}
+                                {{ termavg | number_format(2, '.', ',') }}
+                            {% else %}
+                                0
+                            {% endif %}
+                        </th>
+                        <th class="text-center fw-bold table-secondary h5" >
+                            1
+                        </th>
+                    </tr>
+                    </tbody>
+                </table>
+            {% else %}
+                <p>No marks available for this student.</p>
+            {% endif %}
+        </div>
+    </div>
+
+
+        <button class="btn btn-danger" onclick="
+            const printPage=window.open('{{ path('app_report_cart', {'id': student.id}) }}');
+            printPage.print();
+            
+            return false;
+            ">
+            
+                <i class="bi bi-printer-fill"></i>
+        </button>
+        <a href="{{ path('app_report_cart', {'id': student.id}) }}" class=" btn btn-sm btn-secondary mb-2">Report</a>
+
+        <a href="{{ path('app_student_edit', {'id': student.id}) }}" class=" btn btn-sm btn-primary bi bi-pencil mb-2">edit</a>
+
+        {{ include('student/_delete_form.html.twig') }}
+
+{% endblock %}

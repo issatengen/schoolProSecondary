@@ -1,0 +1,42 @@
+<div class="me-1 border p-4 bg-white rounded shadow-sm">
+    {{ form_start(form) }}
+    <div class="row">
+        <div class="col-md-4 mb-3 me-1">
+            <label for="label" class="form-label fw-bold">Name</label>
+            {{ form_widget(form.userName, {'attr': {'class': 'form-control'}}) }}
+        </div>
+        <div class="col-md-6 mb-3 me-1">
+            <label for="label" class="form-label fw-bold">Last name</label>
+            {{ form_widget(form.userLastName, {'attr': {'class': 'form-control'}}) }}
+        </div>
+        <div class="col-md-6 mb-3 me-1">
+            <label for="email" class="form-label fw-bold">Email</label>
+            {{ form_widget(form.email, {'attr': {'class': 'form-control'}}) }}
+        </div>
+        <div class="col-md-4 mb-3 me-1">
+            <label for="email" class="form-label fw-bold">Phone</label>
+            {{ form_widget(form.phone, {'attr': {'class': 'form-control'}}) }}
+        </div>
+        <div class="col-md-4 mb-3 me-1">
+            <label for="password" class="form-label fw-bold">Password</label>
+            {{ form_widget(form.password, {'attr': {'class': 'form-control'}}) }}
+        </div>
+        <div class="col-md-6 mb-3 me-1">
+            <label for="password" class="form-label fw-bold">Subject</label>
+            {{ form_widget(form.subjct, {'attr': {'class': 'form-select', 'multiple' : 'multiple' }}) }}
+        </div>
+        <div class="col-md-12 mb-3 me-1">
+            <label for="roles" class="form-label fw-bold">Role(s)</label>
+            {{ form_widget(form.roll, {'attr': {'class': 'form-select fw-bold p-2', 'multiple': 'multiple'}}) }}
+        </div>
+        <button type="submit" class="btn btn-success p-2 btn-sm h3">
+            <i class="bi bi-database h4"></i>
+            {{ button_label|default('Save') }}
+        </button>
+        {# <button type="reset" class="btn btn-secondary btn-sm">
+            <i class="bi bi-x-circle"></i>
+            {{ button_label|default('Reset') }}
+        </button> #}
+    </div>
+    {{ form_end(form) }}
+</div

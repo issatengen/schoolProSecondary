@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogixXYZ | Sequence{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>Sequences</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item active">Sequences</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <div class="row">
+        <div class="col-md-9"></div>
+        <div class="col-md-3">
+            <a href="{{ path('app_sequence_new') }}" class="btn btn-primary btn-sm float-end mb-3">
+                <i class="bi bi-plus-circle"></i> Add sequence
+            </a>
+        </div>
+    </div>
+    <hr> 
+
+    <div class="bg-white p-4 rounded shadow-sm">
+        <table class="table table-bordered table-hover table-sm datatable">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Code</th>
+                    <th>Label</th>
+                    <th>actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for sequence in sequences %}
+                <tr>
+                    <td>{{ sequence.id }}</td>
+                    <td>{{ sequence.sequenceCode }}</td>
+                    <td>{{ sequence.sequenceLabel }}</td>
+                    <td>
+                        <a href="{{ path('app_sequence_show', {'id': sequence.id}) }}" class="btn btn-info bi bi-eye btn-sm">show</a>
+                        <a href="{{ path('app_sequence_edit', {'id': sequence.id}) }}" class="btn btn-primary bi bi-pencil btn-sm">edit</a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4">no records found</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{{ path('app_sequence_new') }}" class="btn btn-primary btn-sm float-start mt-2 mb-3">
+        <i class="bi bi-plus-circle"></i>
+        Create new
+    </a>
+{% endblock %}

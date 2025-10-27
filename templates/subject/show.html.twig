@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogixXYZ | Subject {{ subject.subjectLabel }}{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>Subjects</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_subject_index') }}">Subjects</a></li>
+            <li class="breadcrumb-item active">Edit subject</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title --> 
+    <hr>
+
+    <table class="table table- sm ">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ subject.id }}</td>
+            </tr>
+            <tr>
+                <th>SubjectCode</th>
+                <td>{{ subject.subjectCode }}</td>
+            </tr>
+            <tr>
+                <th>SubjectLabel</th>
+                <td>{{ subject.subjectLabel }}</td>
+            </tr>
+            <tr>
+                <th>SubjectDescription</th>
+                <td>{{ subject.subjectDescription }}</td>
+            </tr>
+            <tr>
+                <th>Coefficient</th>
+                <td>{{ subject.coefficient }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_subject_index') }}">back to list</a>
+
+    <a href="{{ path('app_subject_edit', {'id': subject.id}) }}">edit</a>
+
+    {{ include('subject/_delete_form.html.twig') }}
+{% endblock %}

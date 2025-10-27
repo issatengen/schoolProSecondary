@@ -1,0 +1,35 @@
+
+<div class="me-5 border p-4 bg-white rounded shadow-sm">
+    {{ form_start(form) }}
+        <div class="row">
+            <div class="col-md-4 ">
+                <label for="mark" class="form-label fw-bold">Grade</label>
+                {{ form_widget(form.value, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-4 ">
+                <label for="sequence" class="form-label fw-bold">Sequence</label>
+                {{ form_widget(form.sequence, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-4 ">
+                <label for="subject" class="form-label fw-bold">Subject</label>
+                {{ form_widget(form.subject, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-4 ">
+                <label for="User" class="form-label fw-bold">Teacher</label>
+                {{ form_widget(form.user, {'attr': {'class': 'form-control'}}) }}
+            </div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col-md-6">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="bi bi-check-circle"></i>
+                    {{ button_label|default('Save') }}
+                </button>
+                <a href="{{ path('app_mark_index') }}" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-x-circle"></i>
+                    Cancel
+                </a>
+            </div>
+        </div>
+    {{ form_end(form) }}

@@ -1,0 +1,72 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogixXYZ | User {{ user.userName ~ ' ' ~ user.userLastName }}{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>Users</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_user_index') }}">Users</a?</li>
+            <li class="breadcrumb-item active">{{ user.userName ~ ' ' ~ user.userLastName }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <hr>
+
+    <table class="table table-sm rounded shadow-sm">
+        <tbody>
+            <tr>
+                <th>Email</th>
+                <td>{{ user.email }}</td>
+            </tr>
+            <tr>
+                <th>Roles</th>
+                <td>
+                    {% for r in user.roll %}
+                       {% if r.roleCode=='ADMIN' %}
+                            <span class="badge bg-danger">{{ r.roleLabel }}</span>
+                        {% elseif r.roleCode=='TEACHER' or r.roleCode=='SUSER' %}
+                            <span class="badge bg-success">{{ r.roleLabel }}</span>
+                        {% elseif r.roleCode=='STUDENT' %}
+                            <span class="badge bg-primary">{{ r.roleLabel }}</span>
+                        {% elseif r.roleCode=='PARENT' %}
+                            <span class="badge bg-warning text-dark">{{ r.roleLabel }}</span>
+                        {% elseif r.roleCode=='ACCOUNTANT' %}
+                            <span class="badge bg-info text-dark">{{ r.roleLabel }}</span>
+                        {% elseif r.roleCode=='RECEPTIONIST' or r.roleCode=='SUPERADMIN' %}
+                            <span class="badge bg-secondary">{{ r.roleLabel }}</span>
+                        {% elseif r.roleCode=='LIBRARIAN' %}
+                        <span class="badge bg-secondary">{{ r.roleLabel }}</span>
+                    {% else %}
+                        <span class="text-dark badge bg-dark">No Role</span>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+            </tr>
+            {# <tr>
+                <th>Password</th>
+                <td>{{ user.password }}</td>
+            </tr> #}
+            <tr>
+                <th>User Name</th>
+                <td>{{ user.userName }}</td>
+            </tr>
+            <tr>
+                <th>User LastName</th>
+                <td>{{ user.userLastName }}</td>
+            </tr>
+            <tr>
+                <th>Phone</th>
+                <td>{{ user.phone }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_user_index') }}" class="btn btn-sm btn-secondary"><i class="bi bi-arrow-left"></i> back to list</a>
+
+    <a href="{{ path('app_user_edit', {'id': user.id}) }}" class="bi bi-pencil btn btn-primary btn-sm">edit</a>
+
+    {{ include('user/_delete_form.html.twig') }}
+{% endblock %}

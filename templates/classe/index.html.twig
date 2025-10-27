@@ -1,0 +1,75 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogixXYZ | Class{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>Classes</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item active">Classes</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <div class="row">
+        <div class="col-md-9"></div>
+        <div class="col-md-3">
+            <a href="{{ path('app_classe_new') }}" class="btn btn-primary btn-sm float-end mb-3">
+                <i class="bi bi-person-plus-fill"></i> Add Class
+            </a>
+        </div>
+    </div>
+    <hr>
+
+    <div class="bg-white p-4 rounded shadow-sm">
+        <table class="table table-bordered table-hover table-sm datatable">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th title="Libellé">Label</th>
+                    <th title="Spécialités">Specialities</th>
+                    <th>actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% if classes is not empty %}
+                {% for classe in classes %}
+                    <tr title="{{ classe.classLabel }}">
+                        <a href="{{ path('app_classe_show', {'id': classe.id}) }}" style="text-decoration: none; color: inherit;">
+                            <td>{{ classe.classCode }}</td>
+                            <td>{{ classe.classLabel }}</td>
+                            <td>
+                                {% if classe.specialities is not empty %}
+                                    {% for speciality in classe.specialities %}
+                                        {{ speciality.specialityLabel }}{% if not loop.last %}, {% endif %}
+                                    {% endfor %}
+                                {% else %}
+                                    {% set message = 'Aucune spécialité' %}
+                                    <span class="fade-text" title="{{ message }}">
+                                        {{ message|length() > 12 ? message|slice(0,12) ~ '...' : message   }}
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="btn btn-sm btn-info" title="Show Class to edit or delete">
+                                    <i class="bi bi-eye-fill"></i>
+                                </a>
+                                <a href="{{ path('app_classe_edit', {'id': classe.id}) }}" class="btn btn-sm btn-primary" title="Edit class informations">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                            </td>
+                        </a>
+                    </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="4">no records found</td>
+                </tr>
+            {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{{ path('app_classe_new') }}" class="btn btn-primary btn-sm float-start mt-2 mb-3">Add Class</a>
+{% endblock %}

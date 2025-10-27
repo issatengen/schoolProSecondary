@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogixXYZ | Grades{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>Grades</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item active">Grades</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <hr> 
+
+    <div class="bg-white p-4 rounded shadow-sm">
+        <table class="table table-bordered datatable">
+            <thead>
+                <tr>
+                    <th>Matricule</th>
+                    <th>Class</th>
+                    <th>grade</th>
+                    <th>Sequence</th>
+                    <th>Subject</th>
+                    <th>Teacher</th>
+                    <th>Date</th>
+                    <th>actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for mark in marks %}
+                <tr>
+                    <td title="{{ mark.student.studentName ~ ' ' ~ mark.student.studentLastName }}">
+                        <span class="bg-light">{{ mark.student.matricule }}</span>
+                    </td>
+                    <td>
+                        <a href="{{ path('app_classe_show', {'id' : mark.student.classe.id} ) }}" class="badge bg-info">
+                            {{ mark.student.classe.classLabel }}
+                        </a>
+                    </td>
+                    <td>{{ mark.value }}</td>
+                    <td>{{ mark.sequence.sequenceLabel }}</td>
+                    <td>{{ mark.subject.subjectLabel }}</td>
+                    <td>{{ mark.user.userName ~ ' ' ~ mark.user.userLastName }}</td>
+                    <td>{{ mark.date ? mark.date|date('Y-m-d') : '' }}</td>
+                    <td>
+                        <a href="{{ path('app_mark_show', {'id': mark.id}) }}" class="btn btn-info bi bi-eye btn-sm" title="Show | Afficher"></a>
+                        <a href="{{ path('app_mark_edit', {'id': mark.id}) }}" class="btn btn-primary bi bi-pencil btn-sm" title="Edit | Modifier"></a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4">no records found</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

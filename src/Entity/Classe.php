@@ -1,0 +1,161 @@
+<?php
+
+namespace App\Entity;
+
+use App\Repository\ClasseRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity(repositoryClass: ClasseRepository::class)]
+class Classe
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column(length: 10)]
+    private ?string $classCode = null;
+
+    #[ORM\Column(length: 50, nullable: true)]
+    private ?string $classLabel = null;
+
+    /**
+     * @var Collection<int, Student>
+     */
+    #[ORM\OneToMany(targetEntity: Student::class, mappedBy: 'classe')]
+    private Collection $students;
+
+    /**
+     * @var Collection<int, Subject>
+     */
+    #[ORM\ManyToMany(targetEntity: Subject::class, mappedBy: 'classe')]
+    private Collection $subjects;
+
+    /**
+     * @var Collection<int, Speciality>
+     */
+    #[ORM\ManyToMany(targetEntity: Speciality::class, mappedBy: 'class')]
+    private Collection $specialities;
+
+    public function __construct()
+    {
+        $this->students = new ArrayCollection();
+        $this->subjects = new ArrayCollection();
+        $this->specialities = new ArrayCollection();
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getClassCode(): ?string
+    {
+        return $this->classCode;
+    }
+
+    public function setClassCode(string $classCode): static
+    {
+        $this->classCode = $classCode;
+
+        return $this;
+    }
+
+    public function getClassLabel(): ?string
+    {
+        return $this->classLabel;
+    }
+
+    public function setClassLabel(?string $classLabel): static
+    {
+        $this->classLabel = $classLabel;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Student>
+     */
+    public function getStudents(): Collection
+    {
+        return $this->students; 
+    }
+
+    public function addStudent(Student $student): static
+    {
+        if (!$this->students->contains($student)) {
+            $this->students->add($student);
+            $student->setClasse($this);
+        }
+
+        return $this;
+    }
+
+    public function removeStudent(Student $student): static
+    {
+        if ($this->students->removeElement($student)) {
+            // set the owning side to null (unless already changed)
+            if ($student->getClasse() === $this) {
+                $student->setClasse(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Subject>
+     */
+    public function getSubjects(): Collection
+    {
+        return $this->subjects;
+    }
+
+    public function addSubject(Subject $subject): static
+    {
+        if (!$this->subjects->contains($subject)) {
+            $this->subjects->add($subject);
+            $subject->addClasse($this);
+        }
+
+        return $this;
+    }
+
+    public function removeSubject(Subject $subject): static
+    {
+        if ($this->subjects->removeElement($subject)) {
+            $subject->removeClasse($this);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Speciality>
+     */
+    public function getSpecialities(): Collection
+    {
+        return $this->specialities;
+    }
+
+    public function addSpeciality(Speciality $speciality): static
+    {
+        if (!$this->specialities->contains($speciality)) {
+            $this->specialities->add($speciality);
+            $speciality->addClass($this);
+        }
+
+        return $this;
+    }
+
+    public function removeSpeciality(Speciality $speciality): static
+    {
+        if ($this->specialities->removeElement($speciality)) {
+            $speciality->removeClass($this);
+        }
+
+        return $this;
+    }
+}

@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogixXYZ | New Subject{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>Subjects</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_subject_index') }}">Subjects</a></li>
+            <li class="breadcrumb-item active">Create new subject</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title --> 
+    <hr>
+
+    {{ include('subject/_form.html.twig') }}
+
+{% endblock %}

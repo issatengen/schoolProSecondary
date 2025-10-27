@@ -1,0 +1,87 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogixXYZ |Users{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>Users</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item active">Users</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <div class="row">
+        <div class="col-md-9"></div>
+        <div class="col-md-3">
+            <a href="{{ path('app_user_new') }}" class="btn btn-primary btn-sm float-end mb-3">
+                <i class="bi bi-person-plus-fill"></i> Add User
+            </a>
+        </div>
+    </div>
+    <hr>
+
+    <div class="bg-white p-4 rounded shadow-sm">
+     <table class="table table-bordered table-hover table-sm datatable">
+        <thead>
+            <tr>
+                <th>First name</th>
+                <th>Last name</th>
+                <th>Email</th>
+                <th>Password</th>
+                <th>Phone</th>
+                <th>Role</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for user in users %}
+            <tr>
+                <td>{{ user.userName }}</td>
+                <td>{{ user.userLastName }}</td>
+                <td>{{ user.email }}</td>
+                {# <td>{{ user.password }}</td> #}
+                <td>*******</td>
+                <td>{{ user.phone }}</td>
+                <td>
+                    {% for r in user.roll %}
+                        {% if r.roleCode=='ADMIN' %}
+                            <span class="badge bg-danger">{{ r.roleLabel }}</span>
+                        {% elseif r.roleCode=='TEACHER' or r.roleCode=='SUSER' %}
+                            <span class="badge bg-success">{{ r.roleLabel }}</span>
+                        {% elseif r.roleCode=='STUDENT' %}
+                            <span class="badge bg-primary">{{ r.roleLabel }}</span>
+                        {% elseif r.roleCode=='PARENT' %}
+                            <span class="badge bg-warning text-dark">{{ r.roleLabel }}</span>
+                        {% elseif r.roleCode=='ACCOUNTANT' %}
+                            <span class="badge bg-info text-dark">{{ r.roleLabel }}</span>
+                        {% elseif r.roleCode=='RECEPTIONIST' or r.roleCode=='SUPERADMIN' %}
+                            <span class="badge bg-secondary">{{ r.roleLabel }}</span>
+                        {% elseif r.roleCode=='LIBRARIAN' %}
+                        <span class="badge bg-secondary">{{ r.roleLabel }}</span>
+                    {% else %}
+                        <span class="badge bg-dark">{{ r.roleLabel }}</span>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+                <td>
+                    <a href="{{ path('app_user_show', {'id': user.id}) }}" class="btn btn-sm btn-info" title="Show User to edit or delete">
+                        <i class="bi bi-eye-fill"></i>
+                    </a>
+                    <a href="{{ path('app_user_edit', {'id': user.id}) }}" class="btn btn-sm btn-primary" title="Edit user informations">
+                        <i class="bi bi-pencil-square"></i>
+                    </a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="8">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+     </table>
+    </div>
+
+    <a href="{{ path('app_user_new') }}" class="btn btn-primary btn-sm float-start mt-2 mb-3">Add User</a>
+{% endblock %}

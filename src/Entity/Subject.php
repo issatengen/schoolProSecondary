@@ -1,0 +1,206 @@
+<?php
+
+namespace App\Entity;
+
+use App\Repository\SubjectRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity(repositoryClass: SubjectRepository::class)]
+class Subject
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column(length: 10)]
+    private ?string $subjectCode = null;
+
+    #[ORM\Column(length: 30)]
+    private ?string $subjectLabel = null;
+
+    #[ORM\Column(length: 70, nullable: true)]
+    private ?string $subjectDescription = null;
+
+    /**
+     * @var Collection<int, User>
+     */
+    #[ORM\OneToMany(targetEntity: User::class, mappedBy: 'subject')]
+    private Collection $users;
+
+    #[ORM\Column]
+    private ?int $coefficient = null;
+
+    /**
+     * @var Collection<int, Mark>
+     */
+    #[ORM\OneToMany(targetEntity: Mark::class, mappedBy: 'subject')]
+    private Collection $marks;
+
+    /**
+     * @var Collection<int, User>
+     */
+    #[ORM\ManyToMany(targetEntity: User::class, mappedBy: 'subjct')]
+    private Collection $user;
+
+    /**
+     * @var Collection<int, Classe>
+     */
+    #[ORM\ManyToMany(targetEntity: Classe::class, inversedBy: 'subjects')]
+    private Collection $classe;
+
+    public function __construct()
+    {
+        $this->users = new ArrayCollection();
+        $this->marks = new ArrayCollection();
+        $this->user = new ArrayCollection();
+        $this->classe = new ArrayCollection();
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getSubjectCode(): ?string
+    {
+        return $this->subjectCode;
+    }
+
+    public function setSubjectCode(string $subjectCode): static
+    {
+        $this->subjectCode = $subjectCode;
+
+        return $this;
+    }
+
+    public function getSubjectLabel(): ?string
+    {
+        return $this->subjectLabel;
+    }
+
+    public function setSubjectLabel(string $subjectLabel): static
+    {
+        $this->subjectLabel = $subjectLabel;
+
+        return $this;
+    }
+
+    public function getSubjectDescription(): ?string
+    {
+        return $this->subjectDescription;
+    }
+
+    public function setSubjectDescription(?string $subjectDescription): static
+    {
+        $this->subjectDescription = $subjectDescription;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, User>
+     */
+    public function getUsers(): Collection
+    {
+        return $this->users;
+    }
+
+    public function addUser(User $user): static
+    {
+        if (!$this->users->contains($user)) {
+            $this->users->add($user);
+            $user->setSubject($this);
+        }
+
+        return $this;
+    }
+
+    public function removeUser(User $user): static
+    {
+        if ($this->users->removeElement($user)) {
+            // set the owning side to null (unless already changed)
+            if ($user->getSubject() === $this) {
+                $user->setSubject(null);
+            }
+        }
+
+        return $this;
+    }
+
+    public function getCoefficient(): ?int
+    {
+        return $this->coefficient;
+    }
+
+    public function setCoefficient(int $coefficient): static
+    {
+        $this->coefficient = $coefficient;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Mark>
+     */
+    public function getMarks(): Collection
+    {
+        return $this->marks;
+    }
+
+    public function addMark(Mark $mark): static
+    {
+        if (!$this->marks->contains($mark)) {
+            $this->marks->add($mark);
+            $mark->setSubject($this);
+        }
+
+        return $this;
+    }
+
+    public function removeMark(Mark $mark): static
+    {
+        if ($this->marks->removeElement($mark)) {
+            // set the owning side to null (unless already changed)
+            if ($mark->getSubject() === $this) {
+                $mark->setSubject(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, User>
+     */
+    public function getUser(): Collection
+    {
+        return $this->user;
+    }
+
+    /**
+     * @return Collection<int, Classe>
+     */
+    public function getClasse(): Collection
+    {
+        return $this->classe;
+    }
+
+    public function addClasse(Classe $classe): static
+    {
+        if (!$this->classe->contains($classe)) {
+            $this->classe->add($classe);
+        }
+
+        return $this;
+    }
+
+    public function removeClasse(Classe $classe): static
+    {
+        $this->classe->removeElement($classe);
+
+        return $this;
+    }
+}

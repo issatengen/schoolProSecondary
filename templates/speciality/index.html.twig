@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Speciality index{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>Specialities</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item active">Specialities</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <div class="row">
+        <div class="col-md-9"></div>
+        <div class="col-md-3">
+            <a href="{{ path('app_speciality_new') }}" class="btn btn-primary btn-sm float-end mb-3">
+                <i class="bi bi-person-plus-fill"></i> Add Speciality
+            </a>
+        </div>
+    </div>
+    <hr>
+
+    <div class="bg-white p-4 rounded shadow-sm">
+        <table class="table datatable table-bordered table-hover table-sm">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Code</th>
+                    <th>Label</th>
+                    <th>actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for speciality in specialities %}
+                <tr>
+                    <td>{{ speciality.id }}</td>
+                    <td>{{ speciality.specialityCode }}</td>
+                    <td>{{ speciality.specialityLabel }}</td>
+                    <td>
+                        <a href="{{ path('app_speciality_show', {'id': speciality.id}) }}" class="btn btn-info btn-sm">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{{ path('app_speciality_edit', {'id': speciality.id}) }}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4">no records found</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{{ path('app_speciality_new') }}">Create new</a>
+{% endblock %}
