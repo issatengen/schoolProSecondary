@@ -69,6 +69,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $picture = null;
 
+    #[ORM\Column(length: 10)]
+    private ?string $status = null;
+
+    #[ORM\Column(length: 150, nullable: true)]
+    private ?string $address = null;
+
     public function __construct()
     {
         $this->students = new ArrayCollection();
@@ -111,7 +117,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         // Map Role entities to their name for Symfony security
         $roles = $this->roll->map(function($role) {
-            return $role->getName();
+            return $role->getRoleCode();
         })->toArray();
         // guarantee every user at least has ROLE_USER
         $roles[] = 'ROLE_USER';
@@ -307,6 +313,30 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setPicture(?string $picture): static
     {
         $this->picture = $picture;
+
+        return $this;
+    }
+
+    public function getStatus(): ?string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(string $status): static
+    {
+        $this->status = $status;
+
+        return $this;
+    }
+
+    public function getAddress(): ?string
+    {
+        return $this->address;
+    }
+
+    public function setAddress(?string $address): static
+    {
+        $this->address = $address;
 
         return $this;
     }

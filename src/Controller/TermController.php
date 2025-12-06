@@ -14,9 +14,13 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/term')]
 final class TermController extends AbstractController
 {
+    
     #[Route(name: 'app_term_index', methods: ['GET'])]
     public function index(TermRepository $termRepository): Response
     {
+        if($this->getUser() == null){
+            return $this->redirectToRoute('app_login');
+        }
         return $this->render('term/index.html.twig', [
             'terms' => $termRepository->findAll(),
         ]);
@@ -25,6 +29,9 @@ final class TermController extends AbstractController
     #[Route('/new', name: 'app_term_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
+        if($this->getUser() == null){
+            return $this->redirectToRoute('app_login');
+        }
         $term = new Term();
         $form = $this->createForm(TermForm::class, $term);
         $form->handleRequest($request);
@@ -48,6 +55,9 @@ final class TermController extends AbstractController
     #[Route('/{id}', name: 'app_term_show', methods: ['GET'])]
     public function show(Term $term): Response
     {
+        if($this->getUser() == null){
+            return $this->redirectToRoute('app_login');
+        }
         return $this->render('term/show.html.twig', [
             'term' => $term,
         ]);

@@ -28,10 +28,10 @@ class StudentForm extends AbstractType
             ->add('address')
             ->add('parentPhone')
             ->add('parentEmail')
-            ->add('classe', EntityType::class, [
-                'class' => Classe::class,
-                'choice_label' => 'classLabel',
-            ])
+//            ->add('classe', EntityType::class, [
+//                'class' => Classe::class,
+//                'choice_label' => 'classLabel',
+//            ])
             ->add('user', EntityType::class, [
                 'class' => User::class,
                 'choice_label' => 'userName',

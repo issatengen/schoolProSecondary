@@ -14,9 +14,13 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/school/year')]
 final class SchoolYearController extends AbstractController
 {
+
     #[Route(name: 'app_school_year_index', methods: ['GET'])]
     public function index(SchoolYearRepository $schoolYearRepository): Response
     {
+        if($this->getUser() == null){
+            return $this->redirectToRoute('app_login');
+        }
         return $this->render('school_year/index.html.twig', [
             'school_years' => $schoolYearRepository->findAll(),
         ]);
@@ -25,6 +29,9 @@ final class SchoolYearController extends AbstractController
     #[Route('/new', name: 'app_school_year_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
+        if($this->getUser() == null){
+            return $this->redirectToRoute('app_login');
+        }
         $schoolYear = new SchoolYear();
         $form = $this->createForm(SchoolYearForm::class, $schoolYear);
         $form->handleRequest($request);
@@ -48,6 +55,9 @@ final class SchoolYearController extends AbstractController
     #[Route('/{id}', name: 'app_school_year_show', methods: ['GET'])]
     public function show(SchoolYear $schoolYear): Response
     {
+        if($this->getUser() == null){
+            return $this->redirectToRoute('app_login');
+        }
         return $this->render('school_year/show.html.twig', [
             'school_year' => $schoolYear,
         ]);
@@ -56,6 +66,9 @@ final class SchoolYearController extends AbstractController
     #[Route('/{id}/edit', name: 'app_school_year_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, SchoolYear $schoolYear, EntityManagerInterface $entityManager): Response
     {
+        if($this->getUser() == null){
+            return $this->redirectToRoute('app_login');
+        }
         $form = $this->createForm(SchoolYearForm::class, $schoolYear);
         $form->handleRequest($request);
 

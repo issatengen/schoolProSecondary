@@ -132,7 +132,15 @@
                 {% if mark.markSQC1 or mark.markSQC2 %}
                     {% set mark1 = mark.markSQC1 ? mark.markSQC1.value : 0 %}
                     {% set mark2 = mark.markSQC2 ? mark.markSQC2.value : 0 %}
-                    {% set coef = mark.subject.coefficient %}
+                    {# determine coefficient: prefer mark.credit.value, then subject first credit value, then subject.coefficient #}
+                    {% set coef = 0 %}
+                    {% if mark.credit is defined and mark.credit %}
+                        {% set coef = mark.credit.value %}
+                    {% elseif mark.subject.getCredits is defined and mark.subject.getCredits()|length > 0 %}
+                        {% set coef = mark.subject.getCredits()|first.getValue() %}
+                    {% else %}
+                        {% set coef = 0 %}
+                    {% endif %}
                     {% set avg = (mark1 + mark2) / 2 %}
 
                     {% set totalAvg = totalAvg + avg %}
@@ -144,8 +152,19 @@
             {% for mark in marksData %}
                 {% set mark1 = mark.markSQC1 ? mark.markSQC1.value : 0 %}
                 {% set mark2 = mark.markSQC2 ? mark.markSQC2.value : 0 %}
-                {% set coef = mark.subject.coefficient %}
-                {% set ttCoef = ttCoef + coef %}
+                {# determine coefficient per row (safe) #}
+                {% set coef = 0 %}
+                {% if mark.credit is defined and mark.credit %}
+                    {% set coef = mark.credit.value %}
+                {% elseif mark.subject.getCredits is defined and mark.subject.getCredits()|length > 0 %}
+                    {% set coef = mark.subject.getCredits()|first.getValue() %}
+                {% else %}
+                    {% set coef = 0 %}
+                {% endif %}
+                {# Only count coefficient if marks are greater than zero #}
+                {% if (mark1 > 0 or mark2 > 0) %}
+                    {% set ttCoef = ttCoef + coef %}
+                {% endif %}
                 {% set avg = (mark1 + mark2) / 2 %}
 
                 {# Calcul des appréciations #}
@@ -185,25 +204,38 @@
 
                 <!-- ANGLAIS -->
                 {% if mark.subject.subjectCode == 'ANG' %}
-                    <tr class="subject-row">
-                        <td rowspan="2">ANGLAIS<br>M/Mme <br><b>{{ teacherName }}</b></td>
-                        <td class="competency-cell">Use appropriate language resources to listen, speak, read and write about national integration; diversity acceptance.</td>
-                        <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
-                        <td rowspan="2" class="text-center">{{ avg }}</td>
-                        <td rowspan="2" class="text-center">{{ coef }}</td>
-                        <td rowspan="2" class="text-center">{{ mXcoef }}</td>
-                        <td rowspan="2" class="text-center">{{ appreciation }}</td>
-                        <td rowspan="2" class="text-center">{{ range }}</td>
-                        <td rowspan="2">{{ code }}</td>
-                    </tr>
-                    <tr class="subject-row">
-                        <td class="competency-cell">Use appropriate language resources to listen, speak, read and write about consumption habits and how they impact economic and social life.</td>
-                        <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
-                    </tr>
+                    {% if (mark1 > 0 or mark2 > 0) %}
+                        <tr class="subject-row">
+                            <td rowspan="2">ANGLAIS<br>M/Mme <br><b>{{ teacherName }}</b></td>
+                            {%
+                                set angP1 = "Use appropriate language resources to listen, speak, read and write about national integration; diversity acceptance."
+                            %}
+                            {%
+                                set angP2 = "Use appropriate language resources to listen, speak, read and write about consumption habits and how they impact economic and social life."
+                            %}
+                            <td class="competency-cell">
+                                {{ angP1|slice(0,90) ~ '...' }}
+                            </td>
+                            <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
+                            <td rowspan="2" class="text-center">{{ avg }}</td>
+                            <td rowspan="2" class="text-center">{{ coef }}</td>
+                            <td rowspan="2" class="text-center">{{ mXcoef }}</td>
+                            <td rowspan="2" class="text-center">{{ appreciation }}</td>
+                            <td rowspan="2" class="text-center">{{ range }}</td>
+                            <td rowspan="2">{{ code }}</td>
+                        </tr>
+                        <tr class="subject-row">
+                            <td class="competency-cell">
+                                {{ angP2|slice(0,90) ~ '...' }}
+                            </td>
+                            <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
+                        </tr>
+                    {% endif %}
                 {% endif %}
 
                 <!-- INFORMATIQUE -->
                 {% if mark.subject.subjectCode == 'INFO' %}
+                    {% if (mark1 > 0 or mark2 > 0) %}
                     <tr class="subject-row">
                         <td rowspan="2">INFORMATIQUE<br>M/Mme <br><b>{{ teacherName }}</b></td>
                         <td class="competency-cell">Décrire l'architecture d'un microordinateur et y effectuer des petites tâches d'entretien.</td>
@@ -219,6 +251,7 @@
                         <td class="competency-cell">Produire une organisation de données selon un format ou une structure de données spécifique.</td>
                         <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                     </tr>
+                    {% endif %}
                 {% endif %}
 
                 <!-- CULTURES NATIONALES -->
@@ -242,6 +275,7 @@
 
                 <!-- FRANÇAIS -->
                 {% if mark.subject.subjectCode == 'FRAN' %}
+                    {% if (mark1 > 0 or mark2 > 0) %}
                     <tr class="subject-row">
                         <td rowspan="2">FRANÇAIS<br>M/Mme <br><b>{{ teacherName }}</b></td>
                         <td class="competency-cell">Produire à l'écrit, un texte descriptif et, à l'oral, un commentaire de l'image.</td>
@@ -257,10 +291,12 @@
                         <td class="competency-cell">Produire, à l'écrit, un texte narratif et, à l'oral, un compte rendu oral.</td>
                         <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                     </tr>
+                    {% endif %}
                 {% endif %}
 
                 <!-- ALLEMAND -->
                 {% if mark.subject.subjectCode == 'ALL' and student.speciality.specialityCode =='ALL'  %}
+                    {% if (mark1 > 0 or mark2 > 0) %}
                     <tr class="subject-row">
                         <td rowspan="2">ALLEMAND<br>M/Mme <br><b>{{ teacherName }}</b></td>
                         <td class="competency-cell">Comprendre et produire de courts textes/énoncés écrits d'au moins 50 mots, relatifs à la vie quotidienne et à la vie familiale et sociale.</td>
@@ -276,10 +312,12 @@
                         <td class="competency-cell">Comprendre et produire de courts textes/énoncés oraux relatifs à la vie quotidienne et à la vie familiale et sociale.</td>
                         <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                     </tr>
+                    {% endif %}
                 {% endif %}
 
                 <!-- ESPAGNOL -->
-                {% if mark.subject.subjectCode == 'ESP' and student.classe.speciality =='ESP' %}
+                {% if mark.subject.subjectCode == 'ESP' and student.speciality.specialityCode =='ESP' %}
+                    {% if (mark1 > 0 or mark2 > 0) %}
                     <tr class="subject-row">
                         <td rowspan="2">ESPAGNOL<br>M/Mme <br><b>{{ teacherName }}</b></td>
                         <td class="competency-cell">Comprendre et produire des messages écrits d'au moins 50 mots, relatifs à la famille et la société, à l'environnement, la santé et le bien-être.</td>
@@ -295,10 +333,12 @@
                         <td class="competency-cell">Comprendre et produire des messages oraux relatifs à la famille et la société, à l'environnement, la santé et le bien-être.</td>
                         <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                     </tr>
+                    {% endif %}
                 {% endif %}
 
                 <!-- ÉDUCATION À LA CITOYENNETÉ ET À LA MORALE -->
                 {% if mark.subject.subjectCode == 'ECM' %}
+                    {% if (mark1 > 0 or mark2 > 0) %}
                     <tr class="subject-row">
                         <td>ÉDUCATION À LA CITOYENNETÉ ET À LA MORALE<br>M/Mme <br><b>{{ teacherName }}</b></td>
                         <td class="competency-cell">Éduquer les masses et s'impliquer dans le processus électoral</td>
@@ -310,10 +350,12 @@
                         <td class="text-center">{{ range }}</td>
                         <td>{{ code }}</td>
                     </tr>
+                    {% endif %}
                 {% endif %}
 
                 <!-- GÉOGRAPHIE -->
                 {% if mark.subject.subjectCode == 'GEO' %}
+                    {% if (mark1 > 0 or mark2 > 0) %}
                     <tr class="subject-row">
                         <td rowspan="2">GÉOGRAPHIE<br>M/Mme <br><b>{{ teacherName }}</b></td>
                         <td class="competency-cell">Gérer durablement l'environnement</td>
@@ -329,10 +371,12 @@
                         <td class="competency-cell">Gérer les ressources humaines</td>
                         <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                     </tr>
+                    {% endif %}
                 {% endif %}
 
                 <!-- HISTOIRE -->
                 {% if mark.subject.subjectCode == 'HIST' %}
+                    {% if (mark1 > 0 or mark2 > 0) %}
                     <tr class="subject-row">
                         <td rowspan="2">HISTOIRE<br>M/Mme <br><b>{{ teacherName }}</b></td>
                         <td class="competency-cell">Lutter contre la domination étrangère</td>
@@ -348,10 +392,12 @@
                         <td class="competency-cell">Prévenir et régler les conflits</td>
                         <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                     </tr>
+                    {% endif %}
                 {% endif %}
 
                 <!-- MATHÉMATIQUES -->
-                {% if mark.subject.subjectCode == 'MATH' or mark.subject.subjectCode == 'MATH5' %}
+                {% if mark.subject.subjectCode == 'MATH' or mark.subject.subjectCode == 'MATHS' %}
+                    {% if (mark1 > 0 or mark2 > 0) %}
                     <tr class="subject-row">
                         <td rowspan="2">MATHÉMATIQUES<br>M/Mme <br><b>{{ teacherName }}</b></td>
                         <td class="competency-cell">Résoudre des situations problèmes relatives à l'arithmétique, aux nombres réels, aux propriétés de Thalès et à la trigonométrie dans le triangle rectangle.</td>
@@ -367,13 +413,23 @@
                         <td class="competency-cell">Communiquer à l'aide du langage mathématique dans des situations relatives aux notions précédemment étudiées.</td>
                         <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                     </tr>
+                    {% endif %}
                 {% endif %}
 
                 <!-- PCT -->
                 {% if mark.subject.subjectCode == 'PCT' %}
+                    {% if (mark1 > 0 or mark2 > 0) %}
                     <tr class="subject-row">
                         <td rowspan="2">PCT<br>M/Mme <br><b>{{ teacherName }}</b></td>
-                        <td class="competency-cell">Résoudre, en utilisant la méthode scientifique, des situations-problèmes se rapportant aux transformations chimiques de la matière, à la coupe simple et aux systèmes poulies-courroie.</td>
+                        {%
+                            set pctP1 = "Résoudre, en utilisant la méthode scientifique, des situations-problèmes se rapportant aux transformations chimiques de la matière, à la coupe simple et aux systèmes poulies-courroie."
+                        %}
+                        {%
+                            set pctP2 = "Communiquer, en utilisant le langage et les symboles scientifiques, sur les transformations chimiques de la matière, la coupe simple et les systèmes poulies-courroie."
+                        %}
+                        <td class="competency-cell">
+                            {{ pctP1|slice(0,90) }}
+                        </td>
                         <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
                         <td rowspan="2" class="text-center">{{ avg }}</td>
                         <td rowspan="2" class="text-center">{{ coef }}</td>
@@ -383,16 +439,26 @@
                         <td rowspan="2">{{ code }}</td>
                     </tr>
                     <tr class="subject-row">
-                        <td class="competency-cell">Communiquer, en utilisant le langage et les symboles scientifiques, sur les transformations chimiques de la matière, la coupe simple et les systèmes poulies-courroie.</td>
+                        <td class="competency-cell">
+                            {{ pctP2|slice(0,90) }}
+                        </td>
                         <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                     </tr>
+                    {% endif %}
                 {% endif %}
 
                 <!-- SVTEEHB -->
                 {% if mark.subject.subjectCode == 'SVT' or mark.subject.subjectCode == 'SVTEEHB' %}
+                    {% if (mark1 > 0 or mark2 > 0) %}
                     <tr class="subject-row">
                         <td rowspan="2">SVTEEHB<br>M/Mme <br><b>{{ teacherName }}</b></td>
-                        <td class="competency-cell">En utilisant une démarche scientifique, communiquer à l'oral et à l'écrit pour résoudre les situations-problèmes relatives à la récurrence des anomalies et/ou des caractères nouveaux dans les familles.</td>
+                        {%
+                            set svtP1 = "En utilisant une démarche scientifique, communiquer à l'oral et à l'écrit pour résoudre les situations-problèmes relatives à la récurrence des anomalies et/ou des caractères nouveaux dans les familles."
+                        %}
+                        {%
+                            set svtP2 = "En utilisant une démarche scientifique, communiquer à l'oral et à l'écrit pour résoudre les situations-problèmes relatives à la récurrence des anomalies et/ou des caractères nouveaux dans les familles et l'amélioration de la santé individuelle et des collectivités."
+                        %}
+                        <td class="competency-cell">{{ svtP1|slice(0,90) ~ '...' }}</td>
                         <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
                         <td rowspan="2" class="text-center">{{ avg }}</td>
                         <td rowspan="2" class="text-center">{{ coef }}</td>
@@ -402,9 +468,12 @@
                         <td rowspan="2">{{ code }}</td>
                     </tr>
                     <tr class="subject-row">
-                        <td class="competency-cell">En utilisant une démarche scientifique, communiquer à l'oral et à l'écrit pour résoudre les situations-problèmes relatives à la récurrence des anomalies et/ou des caractères nouveaux dans les familles et l'amélioration de la santé individuelle et des collectivités.</td>
+                        <td class="competency-cell">
+                            {{ svtP2|slice(0,90) ~ '...' }}
+                        </td>
                         <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                     </tr>
+                    {% endif %}
                 {% endif %}
 
                 <!-- ÉCONOMIE SOCIALE ET FAMILIALE (ESF) -->
@@ -428,6 +497,7 @@
 
                 <!-- ÉDUCATION PHYSIQUE ET SPORTIVE (EPS) -->
                 {% if mark.subject.subjectCode == 'EPS' %}
+                    {% if (mark1 > 0 or mark2 > 0) %}
                     <tr class="subject-row">
                         <td rowspan="3">ÉDUCATION PHYSIQUE ET SPORTIVE (EPS)<br>M/Mme <br><b>{{ teacherName }}</b></td>
                         <td class="competency-cell">Réaliser une course de vitesse et une course d'endurance-vitesse</td>
@@ -447,10 +517,12 @@
                         <td class="competency-cell">Exécuter un saut en hauteur en utilisant l'une des deux techniques suivantes (rouleau ventral ou Fosbury flop)</td>
                         <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                     </tr>
+                    {% endif %}
                 {% endif %}
 
                 <!-- TRAVAIL MANUEL (TM) -->
                 {% if mark.subject.subjectCode == 'TM' %}
+                    {% if (mark1 > 0 or mark2 > 0) %}
                     <tr class="subject-row">
                         <td rowspan="3">TRAVAIL MANUEL (TM)<br>M/Mme <br><b>{{ teacherName }}</b></td>
                         <td class="competency-cell">Utiliser les matériaux, les matériels et les techniques pour modeler et mouler un pot en argile</td>
@@ -470,6 +542,7 @@
                         <td class="competency-cell">Installer et entretenir un élevage de poissons</td>
                         <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                     </tr>
+                    {% endif %}
                 {% endif %}
 
                 <!-- LANGUES NATIONALES -->

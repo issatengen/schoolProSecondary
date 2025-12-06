@@ -2,6 +2,7 @@
 
 namespace App\Form;
 
+use App\Entity\Credit;
 use App\Entity\Mark;
 use App\Entity\Sequence;
 use App\Entity\Student;
@@ -29,6 +30,10 @@ class MarkForm extends AbstractType
             ->add('user', EntityType::class, [
                 'class' => User::class,
                 'choice_label' => 'userName',
+            ])
+            ->add('credit', EntityType::class, [
+                'class' => Credit::class,
+                'choice_label' => 'value',
             ])
         ;
     }

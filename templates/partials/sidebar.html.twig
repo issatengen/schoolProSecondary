@@ -4,7 +4,7 @@
     <ul class="sidebar-nav" id="sidebar-nav">
 
       <li class="nav-item">
-        <a class="nav-link " href="{{ path('app_dashboard') }}">
+        <a class="nav-link " href="{{ path('/') }}">
           <i class="bi bi-grid"></i>
           <span>Dashboard</span>
         </a>
@@ -31,11 +31,6 @@
           <li>
             <a href="{{ path('app_student_index') }}">
               <i class="bi bi-circle"></i><span>Students</span>
-            </a>
-          </li>
-          <li>
-            <a href="{{ path('app_student_new') }}">
-              <i class="bi bi-person-add"></i><span>Add student</span>
             </a>
           </li>
         </ul>
@@ -120,9 +115,9 @@
       </li><!-- End Profile Page Nav -->
 
       <li class="nav-item">
-        <a class="nav-link collapsed" href="pages-faq.html">
+        <a class="nav-link collapsed" href="{{ path('app_credit_index') }}">
           <i class="bi bi-question-circle"></i>
-          <span>F.A.Q</span>
+          <span>Coef</span>
         </a>
       </li><!-- End F.A.Q Page Nav -->
 

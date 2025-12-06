@@ -36,6 +36,10 @@ class Mark
     #[ORM\JoinColumn(nullable: false)]
     private ?Student $student = null;
 
+    #[ORM\ManyToOne(inversedBy: 'marks')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Credit $credit = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -109,6 +113,18 @@ class Mark
     public function setStudent(?Student $student): static
     {
         $this->student = $student;
+
+        return $this;
+    }
+
+    public function getCredit(): ?Credit
+    {
+        return $this->credit;
+    }
+
+    public function setCredit(?Credit $credit): static
+    {
+        $this->credit = $credit;
 
         return $this;
     }

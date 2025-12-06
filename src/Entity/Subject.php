@@ -51,12 +51,19 @@ class Subject
     #[ORM\ManyToMany(targetEntity: Classe::class, inversedBy: 'subjects')]
     private Collection $classe;
 
+    /**
+     * @var Collection<int, Credit>
+     */
+    #[ORM\ManyToMany(targetEntity: Credit::class, mappedBy: 'subjects')]
+    private Collection $credits;
+
     public function __construct()
     {
         $this->users = new ArrayCollection();
         $this->marks = new ArrayCollection();
         $this->user = new ArrayCollection();
         $this->classe = new ArrayCollection();
+        $this->credits = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -200,6 +207,33 @@ class Subject
     public function removeClasse(Classe $classe): static
     {
         $this->classe->removeElement($classe);
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Credit>
+     */
+    public function getCredits(): Collection
+    {
+        return $this->credits;
+    }
+
+    public function addCredit(Credit $credit): static
+    {
+        if (!$this->credits->contains($credit)) {
+            $this->credits->add($credit);
+            $credit->addSubject($this);
+        }
+
+        return $this;
+    }
+
+    public function removeCredit(Credit $credit): static
+    {
+        if ($this->credits->removeElement($credit)) {
+            $credit->removeSubject($this);
+        }
 
         return $this;
     }

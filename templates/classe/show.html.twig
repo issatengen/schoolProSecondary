@@ -10,18 +10,55 @@
             <li class="breadcrumb-item"><a href="#">Home</a></li>
             <li class="breadcrumb-item"> <a href="{{ path('app_classe_index') }}">Classes</a></li>
             <li class="breadcrumb-item active">{{ classe.classLabel }}</li>
-            <li class="breadcrumb-item active">{{ classe.classCode }}</li>
-            <li class="breadcrumb-item active">{{ classe.classLabel }}</li>
+            <li class="breadcrumb-item">
+                <span class="bg-success text-white fw-bold">
+                    {{ classe.classCode }}
+                </span>
+            </li>
+            <li class="breadcrumb-item badge ">
+                <span class="bg-dark text-white fw-bold badge">
+                    {{ students|length }}
+                </span>
+            </li>
             </ol>
         </nav>
     </div><!-- End Page Title -->
+    <div class="row">
+        <div class="col-md-6">
+            <input list="students" id="search" class="datatable-input form-control" placeholder="Search Student">
+            <datalist id="students">
+                {% if students is not empty %}
+                    {% for student in students %}
+                        <option>{{ student.studentName ~ ' ' ~ student.studentLastName ~ ' - ' ~ student.speciality.specialityCode }}</option>
+                    {% endfor %}
+                {% endif %}
+            </datalist>
+        </div>
+        <div class="col-md-3"></div>
+        <div class="col-md-3" title="Exporter">
+            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-danger btn-group-sm" title="Print / Imprimer">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="#" class="btn btn-success btn-group-sm" title="Excel">
+                    <i class="bi bi-file-excel"></i>
+                </a>
+                <a href="{{ path('app_mark_classe_new', {'newMarks' : classe.id}) }}" class="btn btn-warning btn-group-sm" title="Add Marks for whole class / Ajouter des notes à toutes la classe">
+                    <i class="bi bi-bookmark-plus"></i>
+                </a>
+            </div>
+            <a href="{{ path('app_student_new', {'id' : classe.id}) }}" class="btn btn-primary btn-group-sm" title="Add Student / Ajouter un élève">
+                <i class="bi bi-person-plus-fill"></i>
+            </a>
+        </div>
+    </div>
     <hr>
 
     <div class="bg-white p-4 rounded shadow-sm">
-        <table class="table table-bordered table-hover table-sm">
+        <table class="table table-bordered table-hover table-sm" id="table">
             <thead>
                 <tr>
-                    <th>Matricule</th>
+                    <th>Ref</th>
                     <th>Name & LastName</th>
                     <th>Date Of Birth</th>
                     <th>speciality</th>
@@ -41,18 +78,20 @@
                             <td>{{ student.sex }}</td>
                             <td>{{ student.address }}</td>
                             <td>
-                                <a href="" class="btn btn-sm btn-danger" title="Print report cart">
-                                    <i class="bi bi-filetype-pdf" title="Imprimer bulletin"></i>
-                                </a>
-                                <a href="{{ path('app_mark_new', {'student': student.id}) }}" class="btn btn-sm btn-warning" title="Add grade(Marks)">
-                                    <i class="bi bi-bookmark-plus" title="Ajouter une note"></i>
-                                </a>
-                                <a href="{{ path('app_student_show', {'id': student.id }) }}" class="btn btn-sm btn-info">
-                                    <i class="bi bi-eye"></i>
-                                </a>
-                                <a href="{{ path('app_student_edit', {'id': student.id }) }}" class="btn btn-sm btn-primary">
-                                    <i class="bi bi-pencil"></i>
-                                </a>
+                                <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                                    <a href="#" class="btn btn-danger btn-group-sm btn-sm" title="Print / Imprimer">
+                                        <i class="bi bi-printer"></i>
+                                    </a>
+                                    <a href="{{ path('app_mark_new', {'student': student.id}) }}" class="btn btn-sm btn-group-sm btn-warning" title="Add grade(Marks)">
+                                        <i class="bi bi-bookmark-plus" title="Ajouter une note"></i>
+                                    </a>
+                                    <a href="{{ path('app_student_show', {'id': student.id }) }}" class="btn btn-sm btn-group-sm btn-info" title="View / Afficher">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ path('app_student_edit', {'id': student.id, 'class': classe.id }) }}" class="btn btn-group-sm btn-primary btn-sm" title="Edit / Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     {% endfor %}

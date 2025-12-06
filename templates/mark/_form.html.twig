@@ -14,9 +14,13 @@
                 <label for="subject" class="form-label fw-bold">Subject</label>
                 {{ form_widget(form.subject, {'attr': {'class': 'form-control'}}) }}
             </div>
-            <div class=" col-md-4 ">
+            <div class=" col-md-6 ">
                 <label for="User" class="form-label fw-bold">Teacher</label>
                 {{ form_widget(form.user, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-4 ">
+                <label for="credit" class="form-label fw-bold">Coef</label>
+                {{ form_widget(form.credit, {'attr': {'class': 'form-control'}}) }}
             </div>
         </div>
         <hr>
@@ -33,3 +37,4 @@
             </div>
         </div>
     {{ form_end(form) }}
+

@@ -1,6 +1,9 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Student index{% endblock %}
+{% block title %}LogixXYZ | Students{% endblock %}
+
+{# Count students  #}
+{% set studentCount = students|length %}
 
 {% block body %}
     <div class="pagetitle">
@@ -9,25 +12,59 @@
             <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="#">Home</a></li>
             <li class="breadcrumb-item active">Students</li>
+            <li class="breadcrumb-item active" aria-current="page" title="Number of students: {{ studentCount }}">
+            <span class="badge bg-secondary">
+                {{ studentCount }}
+            </span>
+            </li>
             </ol>
         </nav>
     </div><!-- End Page Title -->
     <div class="row">
-        <div class="col-md-9"></div>
-        <div class="col-md-3">
-            <a href="{{ path('app_student_new') }}" class="btn btn-primary btn-sm float-end mb-3">
-                <i class="bi bi-plus-circle"></i> Add student
-            </a>
+        <div class="col-md-6 shadow-sm" title="Search in table">
+            <input type="search" id="search" class="datatable-input form-control" placeholder="Search class">
         </div>
+        <div class="col-md-3"></div>
+        <div class="col-md-3" title="Exporter">
+            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-danger btn-group-sm" title="Print / Imprimer">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="#" class="btn btn-success btn-group-sm" title="Excel">
+                    <i class="bi bi-file-excel"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+{#    <div class="row mt-1" id="new-add">#}
+{#        <div>#}
+{#            <form method="post" action="">#}
+{#                <fieldset class="form-control">#}
+{#                    <legend></legend>#}
+{#                    <input name="classe" placeholder="Select class" list="class" style="border-radius: 5px; border: 0.5px dot-dash">#}
+{#                    <datalist id="class">#}
+{#                        {% if classes is not empty %}#}
+{#                            {% for class in classes %}#}
+{#                                <option value="{{ class.id }}" >{{ class.classLabel }}({{ class.classCode }})</option>#}
+{#                            {% endfor %}#}
+{#                        {% else %}#}
+{#                            <span>No class found</span>#}
+{#                        {% endif %}#}
+{#                    </datalist>#}
+{#                    <input type="submit" class="btn btn-sm btn-primary bi bi-chat-right-dots-fill">#}
+{#                </fieldset>#}
+{#            </form>#}
+{#        </div>#}
     </div>
     <hr> 
 
     <div class="bg-white p-4 rounded shadow-sm">
-        <table class="table table-bordered table-hover table-sm datatable table-responsive">
+        <table class="table table-bordered table-hover table-sm table-responsive" id="table">
             <thead>
                 <tr>
-                    <th>Matricule</th>
+                    <th>Reference</th>
                     <th>Name & LastName</th>
+                    {# <th>Matricule</th> #}
                     <th>Class</th>
                     <th>Date Of Birth</th>
                     <th>Sex</th>
@@ -39,13 +76,15 @@
             </thead>
             <tbody>
             {% for student in students %}
-                <tr>
-                    <td title="{{ student.classe.classCode ~ ' ' ~ student.speciality.specialityCode }}">
+                <tr id="display_list">
+                    <td title="{{ student.classe.classCode ~ ' ' ~ student.speciality.specialityCode }} Show details">
                         <a href="{{ path('app_student_show', {'id' : student.id}) }}" class="text-decoration-none text-black bg-light badge">
                             {{ student.matricule }}
                         </a>
                     </td>
-                    <td>{{ student.studentName ~ ' ' ~ student.studentLastName }}</td>
+                    <td title="{{ student.studentName ~ ' ' ~ student.studentLastName }}" class="text-capitalize badge">
+                        {{ student.studentName ~ ' ' ~ student.studentLastName }}
+                    </td>
                     <td title="{{ student.classe.classCode }}">
                         <a href="{{ path('app_classe_show', {'id' : student.classe.id }) }}" class="text-decoration-none text-black bg-light badge">
                             {{ student.classe.classCode ~ ' ' ~ student.speciality.specialityCode }}
@@ -55,11 +94,17 @@
                     <td>{{ student.sex }}</td>
                     <td title="{{ student.address }}">{{ student.address|slice(0,10) ~ '...' }}</td>
                     <td>{{ student.parentPhone }}</td>
-                    <td title="{{ student.parentEmail }}">{{ student.parentEmail|slice(0,10) ~ '...' }}</td>
-                    {# <td>
-                        <a href="{{ path('app_student_show', {'id': student.id}) }}" class="btn btn-sm bi bi-eye btn-info"></a>
-                        <a href="{{ path('app_student_edit', {'id': student.id}) }}" class="btn btn-sm btn-primary bi bi-pencil"></a>
-                    </td> #}
+                    <td title="{{ student.parentEmail }}">
+                        {{ student.parentEmail|slice(0,10) ~ '...' }}
+                        <span id="delete_edit">
+                            <a href="{{ path('app_student_delete', {'id': student.id}) }}" class="bg-danger badge" title="Delete / Supprimer">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                            <a href="{{ path('app_student_edit', {'id': student.id, 'class' : student.classe.id}) }}" class="bg-primary badge" title="Edit / Modifier">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                        </span>
+                    </td>
                 </tr>
             {% else %}
                 <tr>
@@ -70,8 +115,4 @@
         </table>
     </div>
 
-    <a href="{{ path('app_student_new') }}" class="btn btn-primary btn-sm float-start mt-2 mb-3">
-        <i class="bi bi-plus-circle"></i>
-        Create new
-    </a>
 {% endblock %}

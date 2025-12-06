@@ -339,3 +339,46 @@
 let yearSpan = document.getElementById('year');
 let currentYear = new Date().getFullYear();
 yearSpan.textContent = currentYear;
+
+// Search Bar Functionality
+let searchInput = document.getElementById('search');
+searchInput.addEventListener('input', function() {
+  let filter = searchInput.value.toLowerCase();
+  let table = document.getElementById('table');
+  let rows = table.getElementsByTagName('tr');
+  for (let i = 1; i < rows.length; i++) {
+    let cells = rows[i].getElementsByTagName('td');
+    let match = false;
+    for (let j = 0; j < cells.length; j++) {
+      if (cells[j]) {
+        let cellText = cells[j].textContent || cells[j].innerText;
+        if (cellText.toLowerCase().indexOf(filter) > -1) {
+          match = true;
+          break;
+        }
+      }
+    }
+    rows[i].style.display = match ? '' : 'none';
+  } 
+});
+
+// button appearance to add marks
+let add = document.getElementById('add');
+let add_new = document.getElementById('new-add');
+add_new.style.display = 'none';
+add.addEventListener('click', function (e){
+  e.preventDefault();
+  add_new.style.display = '';
+});
+
+// Hide and show action buttons
+let display_list = document.getElementById('display_list');
+let delete_edit = document.getElementById('delete_edit');
+
+// initialization
+delete_edit.style.display='none';
+
+// function
+display_list.addEventListener('mouseover', function (){
+  delete_edit.style.display='';
+});

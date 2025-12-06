@@ -14,11 +14,16 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/classe')]
 final class ClasseController extends AbstractController
 {
+    
     #[Route(name: 'app_classe_index', methods: ['GET'])]
     public function index(ClasseRepository $classeRepository): Response
     {
+        if($this->getUser() == null){
+            return $this->redirectToRoute('app_login');
+        }
         return $this->render('classe/index.html.twig', [
             'classes' => $classeRepository->findAll(),
+            'classeCount' => $classeRepository->count(),
         ]);
     }
 
@@ -73,7 +78,7 @@ final class ClasseController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();
-            if($entityManager->flush()){
+            if($entityManager->flush() === null){
                 $this->addFlash('success', 'The class has been updated successfully.');
             }else{
                 $this->addFlash('error', 'There was an error updating the class. Please try again.');

@@ -8,7 +8,16 @@
         <nav>
             <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item"><a href="{{ path('app_student_index') }}">Students</a></li>
+            <li class="breadcrumb-item">
+                <a href="{{ path('app_student_index') }}">
+                    Students
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a class="bg-success fw-bold text-white" href="{{ path('app_classe_show', {'id' : classe ? classe.id : ' '}) }}">
+                    {{ classe ? classe.classCode : ' ' }}
+                </a>
+            </li>
             <li class="breadcrumb-item active">Add student</li>
             </ol>
         </nav>

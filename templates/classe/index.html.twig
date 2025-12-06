@@ -7,23 +7,34 @@
         <h1>Classes</h1>
         <nav>
             <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item active">Classes</li>
+                <li class="breadcrumb-item"><a href="#">Home</a></li>
+                <li class="breadcrumb-item active">Classes</li>
             </ol>
         </nav>
     </div><!-- End Page Title -->
     <div class="row">
-        <div class="col-md-9"></div>
-        <div class="col-md-3">
-            <a href="{{ path('app_classe_new') }}" class="btn btn-primary btn-sm float-end mb-3">
-                <i class="bi bi-person-plus-fill"></i> Add Class
+        <div class="col-md-6">
+            <input type="search" id="search" class="datatable-input form-control" placeholder="Search class">
+        </div>
+        <div class="col-md-3"></div>
+        <div class="col-md-3" title="Exporter">
+            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-danger btn-group-sm" title="Print / Imprimer">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="#" class="btn btn-success btn-group-sm" title="Excel">
+                    <i class="bi bi-file-excel"></i>
+                </a>
+            </div>
+            <a href="{{ path('app_classe_new') }}" class="btn btn-primary btn-group-sm" title="Add class / Ajouter une classe">
+                <i class="bi bi-person-plus-fill"></i>
             </a>
         </div>
     </div>
     <hr>
 
     <div class="bg-white p-4 rounded shadow-sm">
-        <table class="table table-bordered table-hover table-sm datatable">
+        <table class="table table-bordered table-hover table-sm align-middle" id="table">
             <thead>
                 <tr>
                     <th>Code</th>
@@ -35,9 +46,12 @@
             <tbody>
             {% if classes is not empty %}
                 {% for classe in classes %}
-                    <tr title="{{ classe.classLabel }}">
-                        <a href="{{ path('app_classe_show', {'id': classe.id}) }}" style="text-decoration: none; color: inherit;">
-                            <td>{{ classe.classCode }}</td>
+                        <tr title="{{ classe.classLabel }}">
+                            <td>
+                                <a href="{{ path('app_classe_show', {'id': classe.id}) }}" style="text-decoration: none; color: inherit;" class="badge bg-light">
+                                    {{ classe.classCode }}
+                                </a>
+                            </td>
                             <td>{{ classe.classLabel }}</td>
                             <td>
                                 {% if classe.specialities is not empty %}
@@ -59,8 +73,7 @@
                                     <i class="bi bi-pencil-square"></i>
                                 </a>
                             </td>
-                        </a>
-                    </tr>
+                        </tr>
                 {% endfor %}
             {% else %}
                 <tr>

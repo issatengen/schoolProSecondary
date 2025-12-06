@@ -17,6 +17,9 @@ final class SequenceController extends AbstractController
     #[Route(name: 'app_sequence_index', methods: ['GET'])]
     public function index(SequenceRepository $sequenceRepository): Response
     {
+        if($this->getUser() == null){
+            return $this->redirectToRoute('app_login');
+        }
         return $this->render('sequence/index.html.twig', [
             'sequences' => $sequenceRepository->findAll(),
         ]);
@@ -25,6 +28,9 @@ final class SequenceController extends AbstractController
     #[Route('/new', name: 'app_sequence_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
+        if($this->getUser() == null){
+            return $this->redirectToRoute('app_login');
+        }
         $sequence = new Sequence();
         $form = $this->createForm(SequenceForm::class, $sequence);
         $form->handleRequest($request);
@@ -49,6 +55,9 @@ final class SequenceController extends AbstractController
     #[Route('/{id}', name: 'app_sequence_show', methods: ['GET'])]
     public function show(Sequence $sequence): Response
     {
+        if($this->getUser() == null){
+            return $this->redirectToRoute('app_login');
+        }
         return $this->render('sequence/show.html.twig', [
             'sequence' => $sequence,
         ]);
@@ -57,6 +66,9 @@ final class SequenceController extends AbstractController
     #[Route('/{id}/edit', name: 'app_sequence_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Sequence $sequence, EntityManagerInterface $entityManager): Response
     {
+        if($this->getUser() == null){
+            return $this->redirectToRoute('app_login');
+        }
         $form = $this->createForm(SequenceForm::class, $sequence);
         $form->handleRequest($request);
 

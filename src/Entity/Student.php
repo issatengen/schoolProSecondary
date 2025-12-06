@@ -59,6 +59,9 @@ class Student
     #[ORM\ManyToOne(inversedBy: 'students')]
     private ?Speciality $speciality = null;
 
+    #[ORM\Column(length: 10, nullable: true)]
+    private ?string $status = null;
+
     public function __construct()
     {
         $this->marks = new ArrayCollection();
@@ -239,6 +242,18 @@ class Student
     public function setSpeciality(?Speciality $speciality): static
     {
         $this->speciality = $speciality;
+
+        return $this;
+    }
+
+    public function getStatus(): ?string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(?string $status): static
+    {
+        $this->status = $status;
 
         return $this;
     }

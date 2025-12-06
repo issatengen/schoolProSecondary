@@ -13,40 +13,20 @@
                     <li class="breadcrumb-item"><a href="#">Home</a></li>
                     <li class="breadcrumb-item"><a href="{{ path('app_student_index') }} "></a> Students</li>
                     <li class="breadcrumb-item active">{{ student.studentName ~ ' ' ~ student.studentLastName }}</li>
+                    <li class="breadcrumb-item active">{{ student.classe.classCode ~ ' ' ~ student.speciality.specialityLabel }} </li>
                 </ol>
             </nav>
         </div><!-- End Page Title -->
         <hr>
 
-        <div id="target-content">
-            <div class="row" style="font-size: 0.7em;">
-                <div class="col-4 text-center fw-bold">
-                    Ministry of Education <br>
-                    Ministère de l'Education Nationale <br>
-                    ******************** <br>
-                    Regional delegation of Littoral <br>
-                    Délégation Régionale du Littoral <br>
-                    ******************** <br>
-                    Department delegation of Wouri <br>
-                    Délégation Départementale du Wouri <br>
-                    ******************** <br>
-                </div>
-                <div class="col-4 text-center ">
-                    <img src="{{ asset('img/suzanna_logo.png') }}" class="w-25">
-                    <div class="">AUTORISATION N<sup>o</sup>: 18-MINESEC-09453-D043S-HD56</div>
-                </div>
-                <div class="col-4 text-center fw-bold" style="font-size:1rem">
-                    Republic of Cameroon  <br>
-                    Peace-Work-Fatherland <br>
-                    ******************** <br>
-                    Republique du Cameroun <br>
-                    Paix-Travail-Patrie <br>
-                    ******************** <br>
-                </div>
-            </div>
+        <div id="">
             <div class="row">
                 <div class="col-md-12 fs-6 fw-bold text-center">
-                    <h6 class="h4">BULLETIN SCOLAIRE DU PREMIER TRIMESTRE </h6>
+                    <h6 class="h4">NOTES DE L'ELEVE 
+                        <span class="bg-success text-white fw-bold">
+                            {{ student.studentName ~ ' ' ~ student.studentLastName }}
+                        </spas>
+                    </h6>
                     <h6>Année scolaire : ..…./..….</h6>
                     {#                Name: <strong>{{ student.studentName ~ ' ' ~ student.studentLastName }}</strong> |#}
                     {#                Date & Place of Birth: <strong>{{ student.dateOfBirth ? student.dateOfBirth|date('Y-m-d') : '' }}</strong> |#}
@@ -60,6 +40,24 @@
             </div> #}
             </div>
 
+            <div class="row">
+                <div class="col-md-9"></div>
+                <div class="col-md-3">
+                    <button class="btn btn-danger" onclick="
+                        const printPage=window.open('{{ path('app_report_cart', {'id': student.id}) }}');
+                        printPage.print();
+                        
+                        return false;
+                        ">
+                        
+                            <i class="bi bi-printer-fill"></i>
+                    </button>
+                    <a href="{{ path('app_report_cart', {'id': student.id}) }}" class=" btn btn-sm btn-secondary mb-2">Report</a>
+                    <a href="{{ path('app_mark_new', {'student': student.id}) }}" class="btn btn-group-sm btn-warning" title="Add grade(Marks)">
+                        <i class="bi bi-bookmark-plus" title="Ajouter une note"></i>
+                    </a>
+                </div>
+            </div>
             <hr>
             {# Display marks if available #}
             {% if marksData is not empty %}
@@ -68,12 +66,12 @@
                     <tr class="table-secondary" style="font-size: 0.7em;">
                         {# <th style="width:3rem">Code</th> #}
                         <th style="width:3rem">Subject</th>
-                        <th title="Coefficient(s)" style="width:2rem">Coef</th>
+                        {# <th title="Coefficient(s)" style="width:2rem">Coef</th> #}
                         <th style="width:3rem">1<sup>st</sup>seq</th>
                         <th style="width:3rem">2<sup>nd</sup>seq</th>
                         <th style="width:3rem">Term</th>
                         <th style="width:4rem">Teacher</th>
-                        <th style="width:2rem">Sign</th>
+                        {# <th style="width:2rem">Sign</th> #}
                         {# <th>Actions</th> #}
                     </tr>
                     </thead>
@@ -83,7 +81,7 @@
                             <tr style="font-size: 0.7em;">
                                 {# <td>{{ row.subject.subjectCode }}</td> #}
                                 <td>{{ row.subject.subjectLabel }}</td>
-                                <td>{{ row.subject.coefficient }}</td>
+                                {# <td>{{ row.subject.coefficient }}</td> #}
                                 <td class="fw-bold text-primary">
                                     {{ row.markSQC1 ? row.markSQC1.value : '' }}
                                 </td>
@@ -97,7 +95,7 @@
                                 <td>
                                     {{ row.markSQC1 and row.markSQC1.user ? row.markSQC1.user.userName ~ ' ' ~ row.markSQC1.user.userLastName : '' }}
                                 </td>
-                                <td></td>
+                                {# <td></td> #}
 
                                 {# <td>
                             {% if row.markSQC1 %}
@@ -115,7 +113,7 @@
                             </tr>
                         {% endif %}
                     {% endfor %}
-                    <tr style="font-size: 0.7em;" class="table-secondary">
+                    {# <tr style="font-size: 0.7em;" class="table-secondary">
                         <th colspan="" class="text-center">TOTAL</th>
                         {% set i = 0 %}
                         {% set totalCredits = 0 %}
@@ -153,8 +151,8 @@
                             {% endfor %}
                             {{ grandTotal ? grandTotal|number_format(2, '.', ',') : 0 }}
                         </th>
-                    </tr>
-                    <tr class="table-dark text-white fw-bold" style="font-size: 0.7em;">
+                    </tr> #}
+                    {# <tr class="table-dark text-white fw-bold" style="font-size: 0.7em;">
                         <th colspan="2" class="text-center" style=" ">
                             AVERAGE
                         </th>
@@ -168,8 +166,8 @@
                         <th colspan="2" class="text-center">
                             PRINCIPAL SIGNATURE
                         </th>
-                    </tr>
-                    <tr style="font-size: 0.7em;" >
+                    </tr> #}
+                    {# <tr style="font-size: 0.7em;" >
                         <th colspan="" class="text-center">1<sup>st</sup> SEQUENCE</th>
                         <th class="text-center">
                             {% if totalCredits > 0 %}
@@ -184,8 +182,8 @@
                         <th rowspan="3"></th>
                         <th rowspan="3"></th>
                         <th rowspan="3" colspan="2"></th>
-                    </tr>
-                    <tr style="font-size: 0.7em;">
+                    </tr> #}
+                    {# <tr style="font-size: 0.7em;">
                         <th colspan="" class="text-center">2<sup>nd</sup> SEQUENCE</th>
                         <th class="text-center" >
                             {% if totalCredits > 0 %}
@@ -196,8 +194,8 @@
                             {% endif %}
                         </th>
                         <th class="text-center">1</th>
-                    </tr>
-                    <tr style="font-size: 0.7em;">
+                    </tr> #}
+                    {# <tr style="font-size: 0.7em;">
                         <th colspan="" class="text-center fw-bold table-secondary h6">TERM AVERAGE</th>
                         <th class="text-center fw-bold table-secondary h5">
                             {% if totalCredits > 0 %}
@@ -210,7 +208,7 @@
                         <th class="text-center fw-bold table-secondary h5" >
                             1
                         </th>
-                    </tr>
+                    </tr> #}
                     </tbody>
                 </table>
             {% else %}
@@ -231,7 +229,7 @@
         </button>
         <a href="{{ path('app_report_cart', {'id': student.id}) }}" class=" btn btn-sm btn-secondary mb-2">Report</a>
 
-        <a href="{{ path('app_student_edit', {'id': student.id}) }}" class=" btn btn-sm btn-primary bi bi-pencil mb-2">edit</a>
+        <a href="{{ path('app_student_edit', {'id': student.id, 'class' : student.classe.id}) }}" class=" btn btn-sm btn-primary bi bi-pencil mb-2">edit</a>
 
         {{ include('student/_delete_form.html.twig') }}
 

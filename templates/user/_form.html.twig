@@ -25,7 +25,11 @@
             <label for="password" class="form-label fw-bold">Subject</label>
             {{ form_widget(form.subjct, {'attr': {'class': 'form-select', 'multiple' : 'multiple' }}) }}
         </div>
-        <div class="col-md-12 mb-3 me-1">
+        <div class="col-md-6 mb-3 me-1">
+            <label for="password" class="form-label fw-bold">Status</label>
+            {{ form_widget(form.status, {'attr': {'class': 'form-controle' }}) }}
+        </div>
+        <div class="col-md-6 mb-3 me-1">
             <label for="roles" class="form-label fw-bold">Role(s)</label>
             {{ form_widget(form.roll, {'attr': {'class': 'form-select fw-bold p-2', 'multiple': 'multiple'}}) }}
         </div>

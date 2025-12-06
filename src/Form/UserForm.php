@@ -6,6 +6,7 @@ use App\Entity\Role;
 use App\Entity\Subject;
 use App\Entity\User;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -31,6 +32,17 @@ class UserForm extends AbstractType
                 'choice_label' => 'roleLabel',
                 'expanded' => true,
                 'multiple' => true,
+            ])
+            ->add('status', ChoiceType::class, [
+                'choices' => [
+                    'Active' => 'A',
+                    'Not active' => 'NA',
+                    'Suspended' => 'S',
+                ],
+                // The key setting to render as radio buttons:
+                'expanded' => true,
+                'multiple' => false, // Ensure only one can be selected
+                'label' => 'Status',
             ])
         ;
     }

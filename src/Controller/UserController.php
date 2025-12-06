@@ -14,9 +14,27 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/user')]
 final class UserController extends AbstractController
 {
+    
     #[Route(name: 'app_user_index', methods: ['GET'])]
     public function index(UserRepository $userRepository): Response
     {
+        if($this->getUser() == null){
+            return $this->redirectToRoute('app_login');
+        }
+        // Determine current user's roles in a safe way. The User entity exposes getRoles()
+        $currentUser = $this->getUser();
+        $roles = [];
+        if (method_exists($currentUser, 'getRoles')) {
+            $roles = $currentUser->getRoles();
+        }
+
+        // Accept both raw codes (e.g. 'ADMIN') or Symfony-style (e.g. 'ROLE_ADMIN')
+        $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN'];
+        $hasAccess = (bool) array_intersect($roles, $allowed);
+        if (!$hasAccess) {
+            $this->addFlash('error', 'You do not have permission to access this page.');
+            return $this->redirectToRoute('app_home');
+        }
         return $this->render('user/index.html.twig', [
             'users' => $userRepository->findAll(),
         ]);
@@ -30,6 +48,8 @@ final class UserController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $password = $user->getPassword();
+            $user->setPassword(password_hash($password, PASSWORD_DEFAULT));
             $entityManager->persist($user);
             if( $entityManager->flush() === null){
                 $this->addFlash('success', 'The user has been created successfully.');
@@ -65,12 +85,14 @@ final class UserController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();
-
-            $this->addFlash('success', 'The user has been updated successfully.');
+            if( $entityManager->flush() === null){
+                $this->addFlash('success', 'The user has been updated successfully.');
+            }else{
+                $this->addFlash('error', 'There was an error updating the user. Please try again.');
+                return $this->redirectToRoute('app_user_edit', ['id' => $user->getId()], Response::HTTP_SEE_OTHER);
+            }
 
             return $this->redirectToRoute('app_user_index', [], Response::HTTP_SEE_OTHER);
-        }else {
-            $this->addFlash('error', 'There was an error updating the user. Please try again.');
         }
 
         return $this->render('user/edit.html.twig', [

@@ -13,10 +13,14 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class ReportCartController extends AbstractController
 {
+    
     #[Route('/report/cart/{id}', name: 'app_report_cart', methods: ['GET'])]
     public function index(Student $id, EntityManagerInterface $entityManager): Response
     {
-        $marksData = [];
+        if($this->getUser() == null){
+            return $this->redirectToRoute('app_login');
+        }
+        $marksData = []; 
         $subjects = $entityManager->getRepository(Subject::class)->findAll();
         foreach($subjects as $subject){
             $markSQC1 = $entityManager->getRepository(Mark::class)->findOneBy([
@@ -34,11 +38,12 @@ final class ReportCartController extends AbstractController
                 ])
             ]);
             $student = $entityManager->getRepository(Student::class)->find($id);
-            $classe = $student->getClasse();
+            $speciality = $student->getSpeciality();
 
             // Nombre total d'élèves dans la classe
             $totalStudents = $entityManager->getRepository(Student::class)->count([
-                'classe' => $classe
+                'speciality' => $speciality,
+                'classe'=>$student->getClasse()
             ]);
 
             // Optionnel : Nombre de filles et garçons
@@ -63,10 +68,24 @@ final class ReportCartController extends AbstractController
                 'bien' => 'Bien',
                 'excellent' => 'Excellent'
             );
+            // determine credit: prefer mark's credit, otherwise subject's first credit if present
+            $credit = null;
+            if ($markSQC1 && $markSQC1->getCredit()) {
+                $credit = $markSQC1->getCredit();
+            } elseif ($markSQC2 && $markSQC2->getCredit()) {
+                $credit = $markSQC2->getCredit();
+            } else {
+                $subjectCredits = $subject->getCredits();
+                if (!$subjectCredits->isEmpty()) {
+                    $credit = $subjectCredits->first();
+                }
+            }
+
             $marksData[] = [
                 'subject' => $subject,
                 'markSQC1' => $markSQC1,
                 'markSQC2' => $markSQC2,
+                'credit' => $credit,
                 'appreciation' => $appreciation,
                 'code' => $code
             ];
@@ -87,10 +106,19 @@ final class ReportCartController extends AbstractController
             $subjectId = $subject->getId();
 
             // Initialiser la structure pour cette matière
-            if (!isset($subjectDetails[$subjectId])) {
+                if (!isset($subjectDetails[$subjectId])) {
+                // Determine subject-level coefficient from Credit if available
+                $subjectCreditValue = $subject->getCoefficient();
+                $subjectCredits = $subject->getCredits();
+                if (!$subjectCredits->isEmpty()) {
+                    $firstCredit = $subjectCredits->first();
+                    if ($firstCredit) {
+                        $subjectCreditValue = $firstCredit->getValue();
+                    }
+                }
                 $subjectDetails[$subjectId] = [
                     'nom' => $subject->getSubjectLabel(),
-                    'coefficient' => $subject->getCoefficient(),
+                    'coefficient' => $subjectCreditValue,
                     'notes' => [
                         'SQC1' => null,
                         'SQC2' => null
@@ -126,7 +154,8 @@ final class ReportCartController extends AbstractController
 
         // --- Compute class averages and determine rank ---
         $classStudents = $entityManager->getRepository(Student::class)->findBy([
-            'classe' => $classe
+            'speciality' => $speciality,
+            'classe' => $student->getClasse()
         ]);
 
         $studentAverages = [];
@@ -142,8 +171,21 @@ final class ReportCartController extends AbstractController
             foreach ($marks as $m) {
                 $sId = $m->getSubject()->getId();
                 if (!isset($subjectsAgg[$sId])) {
+                    // prefer credit value stored on the mark, otherwise subject coefficient
+                    $coef = $m->getSubject()->getCoefficient();
+                    if ($m->getCredit()) {
+                        $c = $m->getCredit()->getValue();
+                        if ($c !== null) $coef = $c;
+                    } else {
+                        // fallback to subject's first credit if any
+                        $sCredits = $m->getSubject()->getCredits();
+                        if (!$sCredits->isEmpty()) {
+                            $firstC = $sCredits->first();
+                            if ($firstC) $coef = $firstC->getValue();
+                        }
+                    }
                     $subjectsAgg[$sId] = [
-                        'coef' => $m->getSubject()->getCoefficient(),
+                        'coef' => $coef,
                         's1' => null,
                         's2' => null
                     ];
@@ -186,6 +228,13 @@ final class ReportCartController extends AbstractController
                 break;
             }
         }
+
+
+// Liste des matières
+        $matieres = ['MATH', 'FR', 'ANG', 'HIST', 'ECM', 'INFO', 'EPS', 'TM', 'SVT'];
+
+// Liste des classes
+        $classes = ['SIXIEME', 'CINQIEME', 'QUATRIEME', 'TROISIEME', 'SECONDE', 'PREMIERE', 'TERMINALE'];
 
         return $this->render('report_cart/index.html.twig', [
             'student' => $id,

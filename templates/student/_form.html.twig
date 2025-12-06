@@ -30,22 +30,24 @@
                 <label for="parentEmail" class="form-label fw-bold">Parent email</label>
                 {{ form_widget(form.parentEmail, {'attr': {'class': 'form-control'}}) }}
             </div>
-            <div class=" col-md-4 ">
-                <label for="parentPhone" class="form-label fw-bold">Class</label>
-                {{ form_widget(form.classe, {'attr': {'class': 'form-control'}}) }}
-            </div>
+{#            <div class=" col-md-4 ">#}
+{#                <label for="parentPhone" id="classe" class="form-label fw-bold">Class</label>#}
+{#                {{ form_widget(form.classe, {'attr': {'class': 'form-control'}}) }}#}
+{#            </div>#}
             <div class=" col-md-4 ">
                 <label for="parentEmail" class="form-label fw-bold">User</label>
                 {{ form_widget(form.user, {'attr': {'class': 'form-control'}}) }}
             </div>
-            <div class=" col-md-8 ">
+            <div class=" col-md-4 ">
                 <label for="speciality" class="form-label fw-bold">Speciality</label>
-                {{ form_widget(form.speciality, {'attr': {'class': 'form-control', 'list': 'specialities'}}) }}
-                {# <datalist id="specialities">
-                    {% for speciality in specialities %}
-                        <option value="{{ speciality.specialityLabel }}"></option>
-                    {% endfor %}
-                </datalist> #}
+{#                {{ form_widget(form.speciality, {'attr': {'class': 'form-control'}}) }}#}
+                <select name="speciality" class="form-select">
+                    {% if specialities is not empty %}
+                        {% for speciality in specialities %}
+                            <option value="{{ speciality.id }}">{{ speciality.specialityCode }}</option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
             </div>
         </div>
         <hr>

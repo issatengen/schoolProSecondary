@@ -7,6 +7,7 @@ use App\Entity\Subject;
 use App\Entity\Sequence;
 use App\Entity\Speciality;
 use App\Entity\Mark;
+use App\Entity\Classe;
 use App\Form\StudentForm;
 use App\Repository\StudentRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -18,27 +19,52 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/student')]
 final class StudentController extends AbstractController
 {
+
     #[Route(name: 'app_student_index', methods: ['GET'])]
-    public function index(StudentRepository $studentRepository): Response
+    public function index(StudentRepository $studentRepository, EntityManagerInterface $entityManager ): Response
     {
+        if($this->getUser() == null){
+            return $this->redirectToRoute('app_login');
+        }
         return $this->render('student/index.html.twig', [
             'students' => $studentRepository->findAll(),
+            'classes' => $entityManager->getRepository(Classe::class)->findAll(),
         ]);
     }
 
-    #[Route('/new', name: 'app_student_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    #[Route('/new{id}', name: 'app_student_new', methods: ['GET', 'POST'])]
+    public function new($id, Request $request, EntityManagerInterface $entityManager): Response
     {
+        if($this->getUser() == null){
+            return $this->redirectToRoute('app_login');
+        }
         $student = new Student();
         $form = $this->createForm(StudentForm::class, $student);
         $form->handleRequest($request);
-        $specialities = $entityManager->getRepository(Speciality::class)->findAll();
+        $classeId = $entityManager->getRepository(Classe::class)->find($id);
+        $speciality = $request->request->get('speciality');
+        if($speciality){
+            $specialityId = $entityManager->getRepository(Speciality::class)->find($speciality);
+        }else{
+            $specialityId = 1;
+        }
+        $dql="
+            SELECT s
+            FROM App\Entity\Speciality s
+            JOIN s.class c
+            WHERE c.id = :classeId
+        ";
+        $query = $entityManager->createQuery($dql);
+        $query->setParameter('classeId', $id);
+        $specialities = $query->getResult();
 
         if ($form->isSubmitted() && $form->isValid()) {
 
             // Generate and set matricule
             $matricule = 'PS'.date('Y') . strtoupper(bin2hex(random_bytes(4))); 
             $student->setMatricule($matricule);
+            $student->setSpeciality($specialityId);
+            $student->setClasse($classeId);
             $entityManager->persist($student);
             $entityManager->flush();
             if($entityManager->flush() === null){
@@ -54,12 +80,17 @@ final class StudentController extends AbstractController
             'student' => $student,
             'form' => $form,
             'specialities' => $specialities,
+            'classe' => $entityManager->getRepository(Classe::class)->find($id),
+
         ]);
     }
 
     #[Route('/{id}', name: 'app_student_show', methods: ['GET'])]
     public function show(Student $student, EntityManagerInterface $entityManager): Response
     {
+        if($this->getUser() == null){
+            return $this->redirectToRoute('app_login');
+        }
         // Get all subjects for this student (adjust as needed for your schema)
         $subjects = $entityManager->getRepository(Subject::class)->findAll();
 
@@ -89,11 +120,25 @@ final class StudentController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/edit', name: 'app_student_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Student $student, EntityManagerInterface $entityManager): Response
+    #[Route('/{id}/edit/{class}', name: 'app_student_edit', methods: ['GET', 'POST'])]
+    public function edit($class, Request $request, Student $student, EntityManagerInterface $entityManager): Response
     {
+        if($this->getUser() == null){
+            return $this->redirectToRoute('app_login');
+        }
         $form = $this->createForm(StudentForm::class, $student);
         $form->handleRequest($request);
+        $classeId = $entityManager->getRepository(Classe::class)->find($class);
+
+        $dql="
+            SELECT s
+            FROM App\Entity\Speciality s
+            JOIN s.class c
+            WHERE c.id = :classeId
+        ";
+        $query = $entityManager->createQuery($dql);
+        $query->setParameter('classeId', $class);
+        $specialities = $query->getResult();
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();
@@ -109,6 +154,8 @@ final class StudentController extends AbstractController
         return $this->render('student/edit.html.twig', [
             'student' => $student,
             'form' => $form,
+            'specialities' => $specialities,
+            'classe' => $entityManager->getRepository(Classe::class)->find($class),
         ]);
     }
 
