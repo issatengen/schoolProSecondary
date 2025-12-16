@@ -1,13 +1,13 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}New Mark{% endblock %}
+{% block title %}LogixXYZ | {{ trans['new_score'] }}{% endblock %}
 
 {% block body %}
     <div class="pagetitle">
-        <h1>Add Grade</h1>
+        <h1>{{ trans['new_score'] }}</h1>
         <nav>
             <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item"><a href="#">{{ trans['home'] }}</a></li>
             <li class="breadcrumb-item"><a href="{{ path('app_classe_index') }}" class="bg-success text-white">{{ student.classe.classLabel }}</a></li>
             <li class="breadcrumb-item active"><a href="{{ path('app_classe_show', {'id': student.classe.id}) }}" class="bg-success text-white fw-bold">{{ student.classe.classCode ~' '~ student.speciality.specialityCode }}</a></li>
             <li class="breadcrumb-item active"><a href="{{ path('app_student_show', {'id': student.id}) }}" class="bg-primary text-white fw-bold">{{ student.studentName ~' '~ student.studentLastName }}</a></li>

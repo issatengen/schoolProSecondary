@@ -27,10 +27,7 @@ class MarkForm extends AbstractType
                 'class' => Sequence::class,
                 'choice_label' => 'sequenceLabel',
             ])
-            ->add('user', EntityType::class, [
-                'class' => User::class,
-                'choice_label' => 'userName',
-            ])
+
             ->add('credit', EntityType::class, [
                 'class' => Credit::class,
                 'choice_label' => 'value',

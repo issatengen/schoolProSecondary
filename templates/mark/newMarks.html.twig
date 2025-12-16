@@ -1,13 +1,13 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LogiXYZ | New Mark{% endblock %}
+{% block title %}LogiXYZ | {{ trans['new_scores'] }}{% endblock %}
 
 {% block body %}
     <div class="pagetitle">
         <h1>Add Grade</h1>
         <nav>
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="#">Home</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('/') }}">{{ trans['home'] }}</a></li>
                 <li class="breadcrumb-item"><a href="{{ path('app_classe_index') }}" class="bg-success text-white">{{ classe.classCode }}</a></li>
             </ol>
         </nav>
@@ -15,7 +15,7 @@
     
     <hr> 
     {% set studentCount = students|length %}
-    <h5 class="mb-4">Adding marks for {{ studentCount }} students</h5>
+    <h5 class="mb-4">{{ studentCount }} {{ trans['students'] }}</h5>
     
     <div class="bg-white p-4 rounded shadow-sm">
         {{ form_start(form, {
@@ -31,14 +31,9 @@
                 {{ form_errors(form.sequence) }}
             </div>
             <div class="col-md-3">
-                <label for="subject" class="form-label fw-bold">Subject</label>
+                <label for="subject" class="form-label fw-bold">{{ trans['subject'] }}</label>
                 {{ form_widget(form.subject, {'attr': {'class': 'form-control'}}) }}
                 {{ form_errors(form.subject) }}
-            </div>
-            <div class="col-md-3">
-                <label for="user" class="form-label fw-bold">Teacher</label>
-                {{ form_widget(form.user, {'attr': {'class': 'form-control'}}) }}
-                {{ form_errors(form.user) }}
             </div>
             <div class="col-md-3">
                 <label for="credit" class="form-label fw-bold">Coef</label>
@@ -54,7 +49,7 @@
                 <div class="row mb-3 align-items-center">
                     <div class="col-md-6">
                         <label class="form-label fw-bold">
-                            {{ student.studentName }} {{ student.studentLastName }}
+                            <span class="badge bg-dark">{{ student.speciality.specialityCode }}</span> {{ student.studentName }} {{ student.studentLastName }}
                         </label>
                     </div>
                     <div class="col-md-4">
@@ -73,7 +68,7 @@
         <div class="mt-4">
             <button type="submit" class="btn btn-primary">
                 <i class="bi bi-database"></i>
-                Save All Marks
+                {{ trans['save'] }}
             </button>
             <a href="{{ path('app_mark_index') }}" class="btn btn-secondary">Cancel</a>
         </div>

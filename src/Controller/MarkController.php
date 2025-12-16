@@ -198,7 +198,7 @@ final class MarkController extends AbstractController
             
             $sequence = $form->get('sequence')->getData();
             $subject = $form->get('subject')->getData();
-            $user = $form->get('user')->getData();
+            $user = $this->getUser();
             $credit = $form->get('credit')->getData();
 
             $created = 0;

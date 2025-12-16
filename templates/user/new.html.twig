@@ -1,15 +1,15 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LogixXYZ | New User{% endblock %}
+{% block title %}LogixXYZ | {{ trans['new_accoung'] }}{% endblock %}
 
 {% block body %}
     <div class="pagetitle">
-        <h1>Create new user</h1>
+        <h1>{{ trans['add_user'] }}</h1>
         <nav>
             <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item"><a href="{{ path('app_user_index') }}">Users</a></li>
-            <li class="breadcrumb-item active">Create new user</li>
+            <li class="breadcrumb-item"><a href="#">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_user_index') }}">{{ trans['users'] }}</a></li>
+            <li class="breadcrumb-item active">{{ trans['add_user'] }}</li>
             </ol>
         </nav>
     </div><!-- End Page Title -->

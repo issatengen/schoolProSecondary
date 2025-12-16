@@ -1,31 +1,31 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LogixXYZ | Grades{% endblock %}
+{% block title %}LogixXYZ | {{ trans['scores'] }}{% endblock %}
 
 {% block body %}
     <div class="pagetitle">
         <h1>Grades</h1>
         <nav>
             <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item active">Grades</li>
+            <li class="breadcrumb-item"><a href="#">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item active">{{ trans['scores'] }}</li>
             </ol>
         </nav>
     </div><!-- End Page Title -->
     <div class="row">
         <div class="col-md-6">
-            <input type="search" id="search" class="datatable-input form-control" placeholder="Search class">
+            <input type="search" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}">
         </div>
         <div class="col-md-3"></div>
         <div class="col-md-3" title="Exporter">
             <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
-                <a href="#" class="btn btn-danger btn-group-sm" title="Print / Imprimer">
+                <a href="#" class="btn btn-danger btn-group-sm" title="{{ trans['print'] }}">
                     <i class="bi bi-printer"></i>
                 </a>
                 <a href="#" class="btn btn-success btn-group-sm" title="Excel">
                     <i class="bi bi-file-excel"></i>
                 </a>
-                <a href="#" class="btn btn-primary btn-group-sm" id="add" title="Add / Ajouter">
+                <a href="#" class="btn btn-primary btn-group-sm" id="add" title="{{ trans['add'] }}">
                     <i class="bi bi-person-plus-fill"></i>
                 </a>
             </div>
@@ -49,12 +49,12 @@
         <table class="table table-bordered" id="table">
             <thead>
                 <tr>
-                    <th>Ref</th>
-                    <th>Class</th>
-                    <th>grade</th>
+                    <th>#</th>
+                    <th>{{ trans['class'] }}</th>
+                    <th>{{ trans['score'] }}</th>
                     <th>Sequence</th>
-                    <th>Subject</th>
-                    <th>Teacher</th>
+                    <th>{{ trans['subject'] }}</th>
+                    <th>{{ trans['teacher'] }}</th>
                     <th>Date</th>
                     <th>actions</th>
                 </tr>
@@ -76,13 +76,13 @@
                     <td>{{ mark.user.userName ~ ' ' ~ mark.user.userLastName }}</td>
                     <td>{{ mark.date ? mark.date|date('Y-m-d') : '' }}</td>
                     <td>
-                        <a href="{{ path('app_mark_show', {'id': mark.id}) }}" class="btn btn-info bi bi-eye btn-sm" title="Show | Afficher"></a>
-                        <a href="{{ path('app_mark_edit', {'id': mark.id}) }}" class="btn btn-primary bi bi-pencil btn-sm" title="Edit | Modifier"></a>
+                        <a href="{{ path('app_mark_show', {'id': mark.id}) }}" class="btn btn-info bi bi-eye btn-sm" title="{{ trans['show'] }}"></a>
+                        <a href="{{ path('app_mark_edit', {'id': mark.id}) }}" class="btn btn-primary bi bi-pencil btn-sm" title="{{ trans['edit'] }}"></a>
                     </td>
                 </tr>
             {% else %}
                 <tr>
-                    <td colspan="4">no records found</td>
+                    <td colspan="4">{{ trans['no_data'] }}</td>
                 </tr>
             {% endfor %}
             </tbody>

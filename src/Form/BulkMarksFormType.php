@@ -26,11 +26,6 @@ class BulkMarksFormType extends AbstractType
                 'choice_label' => 'subjectLabel',
                 'required' => true,
             ])
-            ->add('user', EntityType::class, [
-                'class' => User::class,
-                'choice_label' => 'userName',
-                'required' => true,
-            ])
             ->add('credit', EntityType::class, [
                 'class' => Credit::class,
                 'choice_label' => 'value',
