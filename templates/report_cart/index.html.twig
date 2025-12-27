@@ -157,15 +157,15 @@
         <table class="table table-bordered border-black" style="font-size: 0.6rem">
             <thead>
             <tr>
-                <th width="15%">{% if hasEnglishSubject %}SUBJECTS AND TEACHER'S NAME{% else %}MATIÈRES ET NOM DE L'ENSEIGNANT{% endif %}</th>
-                <th width="30%">{% if hasEnglishSubject %}EVALUATED COMPETENCIES{% else %}COMPÉTENCES ÉVALUÉES{% endif %}</th>
-                <th width="6%">{% if hasEnglishSubject %}M/20{% else %}N/20{% endif %}</th>
-                <th width="6%">M/20</th>
-                <th width="5%">{% if hasEnglishSubject %}Coef{% else %}Coef{% endif %}</th>
-                <th width="6%">{% if hasEnglishSubject %}M × coef{% else %}M × coef{% endif %}</th>
-                <th width="6%">{% if hasEnglishSubject %}SCORE{% else %}COTE{% endif %}</th>
-                <th width="8%">[Min – Max]</th>
-                <th width="18%">{% if hasEnglishSubject %}Teacher's Comments and Signature{% else %}Appréciations et Visa de l'enseignant{% endif %}</th>
+                <th style="width: 10%" scope="col">{% if hasEnglishSubject %}SUBJECTS AND TEACHER'S NAME{% else %}MATIÈRES ET NOM DE L'ENSEIGNANT{% endif %}</th>
+                <th style="width: 40%" scope="col">{% if hasEnglishSubject %}EVALUATED COMPETENCIES{% else %}COMPÉTENCES ÉVALUÉES{% endif %}</th>
+                <th style="width: 6%" scope="col">{% if hasEnglishSubject %}M/20{% else %}N/20{% endif %}</th>
+                <th style="width: 6%" scope="col">M/20</th>
+                <th style="width: 5%" scope="col">{% if hasEnglishSubject %}Coef{% else %}Coef{% endif %}</th>
+                <th style="width: 6%" scope="col">{% if hasEnglishSubject %}M × coef{% else %}M × coef{% endif %}</th>
+                <th style="width: 6%" scope="col">{% if hasEnglishSubject %}SCORE{% else %}COTE{% endif %}</th>
+                <th style="width: 8%" scope="col">[Min – Max]</th>
+                <th style="width: 10%" scope="col">{% if hasEnglishSubject %}Teacher's Comments and Signature{% else %}Appréciations et Visa de l'enseignant{% endif %}</th>
             </tr>
             </thead>
             <tbody>
@@ -205,6 +205,15 @@
                     {% set coef = mark.subject.getCredits()|first.getValue() %}
                 {% else %}
                     {% set coef = 0 %}
+                {% endif %}
+                {% if mark.evaluatedCompetences is defined and mark.evaluatedCompetences|length > 0 %}
+                    {% set evalCompetence1 = mark.evaluatedCompetences[0].description|default('') %}
+                    {% set evalCompetence2 = mark.evaluatedCompetences[1].description|default('') %}
+                    {% set evalCompetence3 = mark.evaluatedCompetences[2].description|default('') %}
+                {% else %}
+                    {% set evalCompetence1 = '' %}
+                    {% set evalCompetence2 = '' %}
+                    {% set evalCompetence3 = '' %}
                 {% endif %}
                 
                 {% if (mark1 > 0 or mark2 > 0) %}
@@ -248,16 +257,9 @@
                     {% if (mark1 > 0 or mark2 > 0) %}
                         <tr class="subject-row">
                             <td rowspan="2">{% if hasEnglishSubject %}ENGLISH LANGUAGE{% else %}ANGLAIS{% endif %}<br>{% if hasEnglishSubject %}Mr/Mrs{% else %}M/Mme{% endif %} <br><b>{{ teacherName }}</b></td>
-                            {% if hasEnglishSubject %}
-                                {% set angP1 = "Use appropriate language resources to listen, speak, read and write about national integration; diversity acceptance." %}
-                                {% set angP2 = "Use appropriate language resources to listen, speak, read and write about consumption habits and how they impact economic and social life." %}
-                            {% else %}
-                                {% set angP1 = "Utiliser les ressources linguistiques appropriées pour écouter, parler, lire et écrire sur l'intégration nationale ; l'acceptation de la diversité." %}
-                                {% set angP2 = "Utiliser les ressources linguistiques appropriées pour écouter, parler, lire et écrire sur les habitudes de consommation et leur impact sur la vie économique et sociale." %}
-                            {% endif %}
                             <td class="competency-cell">
-                                {{ angP1|slice(0,90) ~ '...' }}
-                            </td>
+                                {{ evalCompetence1|slice(0,90) ~ '...' }}
+                            </td> 
                             <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
                             <td rowspan="2" class="text-center">{{ avg }}</td>
                             <td rowspan="2" class="text-center">{{ coef }}</td>
@@ -268,7 +270,7 @@
                         </tr>
                         <tr class="subject-row">
                             <td class="competency-cell">
-                                {{ angP2|slice(0,90) ~ '...' }}
+                                {{ evalCompetence2|slice(0,90) ~ '...' }}
                             </td>
                             <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                         </tr>
@@ -280,14 +282,7 @@
                     {% if (mark1 > 0 or mark2 > 0) %}
                     <tr class="subject-row">
                         <td rowspan="2">{% if hasEnglishSubject %}COMPUTER SCIENCE{% else %}INFORMATIQUE{% endif %}<br>{% if hasEnglishSubject %}Mr/Mrs{% else %}M/Mme{% endif %} <br><b>{{ teacherName }}</b></td>
-                        {% if hasEnglishSubject %}
-                            {% set infoP1 = "Describe the architecture of a microcomputer and perform small maintenance tasks on it." %}
-                            {% set infoP2 = "Produce a data organization according to a specific format or data structure." %}
-                        {% else %}
-                            {% set infoP1 = "Décrire l'architecture d'un microordinateur et y effectuer des petites tâches d'entretien." %}
-                            {% set infoP2 = "Produire une organisation de données selon un format ou une structure de données spécifique." %}
-                        {% endif %}
-                        <td class="competency-cell">{{ infoP1 }}</td>
+                        <td class="competency-cell">{{ evalCompetence1 }}</td>
                         <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
                         <td rowspan="2" class="text-center">{{ avg }}</td>
                         <td rowspan="2" class="text-center">{{ coef }}</td>
@@ -297,7 +292,7 @@
                         <td rowspan="2">{{ code }}</td>
                     </tr>
                     <tr class="subject-row">
-                        <td class="competency-cell">{{ infoP2 }}</td>
+                        <td class="competency-cell">{{ evalCompetence2 }}</td>
                         <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                     </tr>
                     {% endif %}
@@ -327,14 +322,7 @@
                     {% if (mark1 > 0 or mark2 > 0) %}
                     <tr class="subject-row">
                         <td rowspan="2">{% if hasEnglishSubject %}FRENCH{% else %}FRANÇAIS{% endif %}<br>{% if hasEnglishSubject %}Mr/Mrs{% else %}M/Mme{% endif %} <br><b>{{ teacherName }}</b></td>
-                        {% if hasEnglishSubject %}
-                            {% set franP1 = "Produce a descriptive text in writing and, orally, an image commentary." %}
-                            {% set franP2 = "Produce, in writing, a narrative text and, orally, an oral report." %}
-                        {% else %}
-                            {% set franP1 = "Produire à l'écrit, un texte descriptif et, à l'oral, un commentaire de l'image." %}
-                            {% set franP2 = "Produire, à l'écrit, un texte narratif et, à l'oral, un compte rendu oral." %}
-                        {% endif %}
-                        <td class="competency-cell">{{ franP1 }}</td>
+                        <td class="competency-cell">{{ evalCompetence1 }}</td>
                         <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
                         <td rowspan="2" class="text-center">{{ avg }}</td>
                         <td rowspan="2" class="text-center">{{ coef }}</td>
@@ -344,7 +332,7 @@
                         <td rowspan="2">{{ code }}</td>
                     </tr>
                     <tr class="subject-row">
-                        <td class="competency-cell">{{ franP2 }}</td>
+                        <td class="competency-cell">{{ evalCompetence2 }}</td>
                         <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                     </tr>
                     {% endif %}
@@ -355,14 +343,8 @@
                     {% if (mark1 > 0 or mark2 > 0) %}
                     <tr class="subject-row">
                         <td rowspan="2">{% if hasEnglishSubject %}GERMAN{% else %}ALLEMAND{% endif %}<br>{% if hasEnglishSubject %}Mr/Mrs{% else %}M/Mme{% endif %} <br><b>{{ teacherName }}</b></td>
-                        {% if hasEnglishSubject %}
-                            {% set allP1 = "Understand and produce short written texts/statements of at least 50 words, related to daily life and family and social life." %}
-                            {% set allP2 = "Understand and produce short oral texts/statements related to daily life and family and social life." %}
-                        {% else %}
-                            {% set allP1 = "Comprendre et produire de courts textes/énoncés écrits d'au moins 50 mots, relatifs à la vie quotidienne et à la vie familiale et sociale." %}
-                            {% set allP2 = "Comprendre et produire de courts textes/énoncés oraux relatifs à la vie quotidienne et à la vie familiale et sociale." %}
-                        {% endif %}
-                        <td class="competency-cell">{{ allP1 }}</td>
+
+                        <td class="competency-cell">{{ evalCompetence1 }}</td>
                         <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
                         <td rowspan="2" class="text-center">{{ avg }}</td>
                         <td rowspan="2" class="text-center">{{ coef }}</td>
@@ -372,7 +354,7 @@
                         <td rowspan="2">{{ code }}</td>
                     </tr>
                     <tr class="subject-row">
-                        <td class="competency-cell">{{ allP2 }}</td>
+                        <td class="competency-cell">{{ evalCompetence2 }}</td>
                         <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                     </tr>
                     {% endif %}
@@ -383,14 +365,8 @@
                     {% if (mark1 > 0 or mark2 > 0) %}
                     <tr class="subject-row">
                         <td rowspan="2">{% if hasEnglishSubject %}SPANISH{% else %}ESPAGNOL{% endif %}<br>{% if hasEnglishSubject %}Mr/Mrs{% else %}M/Mme{% endif %} <br><b>{{ teacherName }}</b></td>
-                        {% if hasEnglishSubject %}
-                            {% set espP1 = "Understand and produce written messages of at least 50 words, related to family and society, environment, health and well-being." %}
-                            {% set espP2 = "Understand and produce oral messages related to family and society, environment, health and well-being." %}
-                        {% else %}
-                            {% set espP1 = "Comprendre et produire des messages écrits d'au moins 50 mots, relatifs à la famille et la société, à l'environnement, la santé et le bien-être." %}
-                            {% set espP2 = "Comprendre et produire des messages oraux relatifs à la famille et la société, à l'environnement, la santé et le bien-être." %}
-                        {% endif %}
-                        <td class="competency-cell">{{ espP1 }}</td>
+                    
+                        <td class="competency-cell">{{ evalCompetence1 }}</td>
                         <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
                         <td rowspan="2" class="text-center">{{ avg }}</td>
                         <td rowspan="2" class="text-center">{{ coef }}</td>
@@ -400,7 +376,7 @@
                         <td rowspan="2">{{ code }}</td>
                     </tr>
                     <tr class="subject-row">
-                        <td class="competency-cell">{{ espP2 }}</td>
+                        <td class="competency-cell">{{ evalCompetence2 }}</td>
                         <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                     </tr>
                     {% endif %}
@@ -412,11 +388,7 @@
                     <tr class="subject-row">
                         <td>{% if hasEnglishSubject %}CITIZENSHIP EDUCATION{% else %}ÉDUCATION À LA CITOYENNETÉ ET À LA MORALE{% endif %}<br>{% if hasEnglishSubject %}Mr/Mrs{% else %}M/Mme{% endif %} <br><b>{{ teacherName }}</b></td>
                         <td class="competency-cell">
-                            {% if hasEnglishSubject %}
-                                Educate the masses and get involved in the electoral process.
-                            {% else %}
-                                Éduquer les masses et s'impliquer dans le processus électoral.
-                            {% endif %}
+                            {{ evalCompetence1 }}]]
                         </td>
                         <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
                         <td class="text-center">{{ avg }}</td>
@@ -434,14 +406,8 @@
                     {% if (mark1 > 0 or mark2 > 0) %}
                     <tr class="subject-row">
                         <td rowspan="2">{% if hasEnglishSubject %}GEOGRAPHY{% else %}GÉOGRAPHIE{% endif %}<br>{% if hasEnglishSubject %}Mr/Mrs{% else %}M/Mme{% endif %} <br><b>{{ teacherName }}</b></td>
-                        {% if hasEnglishSubject %}
-                            {% set geoP1 = "Manage the environment sustainably." %}
-                            {% set geoP2 = "Manage human resources." %}
-                        {% else %}
-                            {% set geoP1 = "Gérer durablement l'environnement." %}
-                            {% set geoP2 = "Gérer les ressources humaines." %}
-                        {% endif %}
-                        <td class="competency-cell">{{ geoP1 }}</td>
+                        
+                        <td class="competency-cell">{{ evalCompetence1 }}</td>
                         <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
                         <td rowspan="2" class="text-center">{{ avg }}</td>
                         <td rowspan="2" class="text-center">{{ coef }}</td>
@@ -451,7 +417,7 @@
                         <td rowspan="2">{{ code }}</td>
                     </tr>
                     <tr class="subject-row">
-                        <td class="competency-cell">{{ geoP2 }}</td>
+                        <td class="competency-cell">{{ evalCompetence2 }}</td>
                         <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                     </tr>
                     {% endif %}
@@ -462,14 +428,8 @@
                     {% if (mark1 > 0 or mark2 > 0) %}
                     <tr class="subject-row">
                         <td rowspan="2">{% if hasEnglishSubject %}HISTORY{% else %}HISTOIRE{% endif %}<br>{% if hasEnglishSubject %}Mr/Mrs{% else %}M/Mme{% endif %} <br><b>{{ teacherName }}</b></td>
-                        {% if hasEnglishSubject %}
-                            {% set histP1 = "Fight against foreign domination." %}
-                            {% set histP2 = "Prevent and resolve conflicts." %}
-                        {% else %}
-                            {% set histP1 = "Lutter contre la domination étrangère." %}
-                            {% set histP2 = "Prévenir et régler les conflits." %}
-                        {% endif %}
-                        <td class="competency-cell">{{ histP1 }}</td>
+                        
+                        <td class="competency-cell">{{ evalCompetence1 }}</td>
                         <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
                         <td rowspan="2" class="text-center">{{ avg }}</td>
                         <td rowspan="2" class="text-center">{{ coef }}</td>
@@ -479,7 +439,7 @@
                         <td rowspan="2">{{ code }}</td>
                     </tr>
                     <tr class="subject-row">
-                        <td class="competency-cell">{{ histP2 }}</td>
+                        <td class="competency-cell">{{ evalCompetence2 }}</td>
                         <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                     </tr>
                     {% endif %}
@@ -490,14 +450,8 @@
                     {% if (mark1 > 0 or mark2 > 0) %}
                     <tr class="subject-row">
                         <td rowspan="2">{% if hasEnglishSubject %}MATHEMATICS{% else %}MATHÉMATIQUES{% endif %}<br>{% if hasEnglishSubject %}Mr/Mrs{% else %}M/Mme{% endif %} <br><b>{{ teacherName }}</b></td>
-                        {% if hasEnglishSubject %}
-                            {% set mathP1 = "Solve problem situations related to arithmetic, real numbers, Thales' properties and trigonometry in right triangles." %}
-                            {% set mathP2 = "Communicate using mathematical language in situations related to previously studied concepts." %}
-                        {% else %}
-                            {% set mathP1 = "Résoudre des situations problèmes relatives à l'arithmétique, aux nombres réels, aux propriétés de Thalès et à la trigonométrie dans le triangle rectangle." %}
-                            {% set mathP2 = "Communiquer à l'aide du langage mathématique dans des situations relatives aux notions précédemment étudiées." %}
-                        {% endif %}
-                        <td class="competency-cell">{{ mathP1 }}</td>
+
+                        <td class="competency-cell">{{ evalCompetence1 }}</td>
                         <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
                         <td rowspan="2" class="text-center">{{ avg }}</td>
                         <td rowspan="2" class="text-center">{{ coef }}</td>
@@ -507,7 +461,13 @@
                         <td rowspan="2">{{ code }}</td>
                     </tr>
                     <tr class="subject-row">
-                        <td class="competency-cell">{{ mathP2 }}</td>
+                        <td class="competency-cell">
+                            {% if evalCompetence2 is not empty %}
+                                {{ evalCompetence2 }}
+                            {% else %}
+                                {{ evalCompetence1 }}
+                            {% endif %}
+                        </td>
                         <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                     </tr>
                     {% endif %}
@@ -518,14 +478,8 @@
                     {% if (mark1 > 0 or mark2 > 0) %}
                     <tr class="subject-row">
                         <td rowspan="2">{% if hasEnglishSubject %}PHYSICS{% else %}PCT{% endif %}<br>{% if hasEnglishSubject %}Mr/Mrs{% else %}M/Mme{% endif %} <br><b>{{ teacherName }}</b></td>
-                        {% if hasEnglishSubject %}
-                            {% set pctP1 = "Solve, using the scientific method, problem situations relating to chemical transformations of matter, simple cutting and pulley-belt systems." %}
-                            {% set pctP2 = "Communicate, using scientific language and symbols, about chemical transformations of matter, simple cutting and pulley-belt systems." %}
-                        {% else %}
-                            {% set pctP1 = "Résoudre, en utilisant la méthode scientifique, des situations-problèmes se rapportant aux transformations chimiques de la matière, à la coupe simple et aux systèmes poulies-courroie." %}
-                            {% set pctP2 = "Communiquer, en utilisant le langage et les symboles scientifiques, sur les transformations chimiques de la matière, la coupe simple et les systèmes poulies-courroie." %}
-                        {% endif %}
-                        <td class="competency-cell">{{ pctP1|slice(0,90) }}</td>
+
+                        <td class="competency-cell">{{ evalCompetence1|slice(0,90) }}</td>
                         <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
                         <td rowspan="2" class="text-center">{{ avg }}</td>
                         <td rowspan="2" class="text-center">{{ coef }}</td>
@@ -535,7 +489,7 @@
                         <td rowspan="2">{{ code }}</td>
                     </tr>
                     <tr class="subject-row">
-                        <td class="competency-cell">{{ pctP2|slice(0,90) }}</td>
+                        <td class="competency-cell">{{ evalCompetence2|slice(0,90) }}</td>
                         <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                     </tr>
                     {% endif %}
@@ -547,14 +501,8 @@
                     {% if (mark1 > 0 or mark2 > 0) %}
                     <tr class="subject-row">
                         <td rowspan="2">{% if hasEnglishSubject %}LIFE AND EARTH SCIENCES{% else %}SVTEEHB{% endif %}<br>{% if hasEnglishSubject %}Mr/Mrs{% else %}M/Mme{% endif %} <br><b>{{ teacherName }}</b></td>
-                        {% if hasEnglishSubject %}
-                            {% set svtP1 = "Using a scientific approach, communicate orally and in writing to solve problem situations related to the recurrence of anomalies and/or new characteristics in families." %}
-                            {% set svtP2 = "Using a scientific approach, communicate orally and in writing to solve problem situations related to the recurrence of anomalies and/or new characteristics in families and the improvement of individual and community health." %}
-                        {% else %}
-                            {% set svtP1 = "En utilisant une démarche scientifique, communiquer à l'oral et à l'écrit pour résoudre les situations-problèmes relatives à la récurrence des anomalies et/ou des caractères nouveaux dans les familles." %}
-                            {% set svtP2 = "En utilisant une démarche scientifique, communiquer à l'oral et à l'écrit pour résoudre les situations-problèmes relatives à la récurrence des anomalies et/ou des caractères nouveaux dans les familles et l'amélioration de la santé individuelle et des collectivités." %}
-                        {% endif %}
-                        <td class="competency-cell">{{ svtP1|slice(0,90) ~ '...' }}</td>
+                        
+                        <td class="competency-cell">{{ evalCompetence1|slice(0,90) ~ '...' }}</td>
                         <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
                         <td rowspan="2" class="text-center">{{ avg }}</td>
                         <td rowspan="2" class="text-center">{{ coef }}</td>
@@ -564,7 +512,7 @@
                         <td rowspan="2">{{ code }}</td>
                     </tr>
                     <tr class="subject-row">
-                        <td class="competency-cell">{{ svtP2|slice(0,90) ~ '...' }}</td>
+                        <td class="competency-cell">{{ evalCompetence2|slice(0,90) ~ '...' }}</td>
                         <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                     </tr>
                     {% endif %}
@@ -594,16 +542,7 @@
                     {% if (mark1 > 0 or mark2 > 0) %}
                     <tr class="subject-row">
                         <td rowspan="3">{% if hasEnglishSubject %}PHYSICAL AND SPORTS EDUCATION{% else %}ÉDUCATION PHYSIQUE ET SPORTIVE (EPS){% endif %}<br>{% if hasEnglishSubject %}Mr/Mrs{% else %}M/Mme{% endif %} <br><b>{{ teacherName }}</b></td>
-                        {% if hasEnglishSubject %}
-                            {% set epsP1 = "Perform a sprint and an endurance-speed race." %}
-                            {% set epsP2 = "Manipulate, coordinate and perform one of the two types of shot put (translational or rotational throw) as well as the different phases." %}
-                            {% set epsP3 = "Perform a high jump using one of the following two techniques (ventral roll or Fosbury flop)." %}
-                        {% else %}
-                            {% set epsP1 = "Réaliser une course de vitesse et une course d'endurance-vitesse." %}
-                            {% set epsP2 = "Manipuler, coordonner et réaliser l'un des deux types de lancer du poids (lancer en translation ou en rotation) ainsi que les différentes phases." %}
-                            {% set epsP3 = "Exécuter un saut en hauteur en utilisant l'une des deux techniques suivantes (rouleau ventral ou Fosbury flop)." %}
-                        {% endif %}
-                        <td class="competency-cell">{{ epsP1 }}</td>
+                        <td class="competency-cell">{{ evalCompetence1 }}</td>
                         <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
                         <td rowspan="3" class="text-center">{{ avg }}</td>
                         <td rowspan="3" class="text-center">{{ coef }}</td>
@@ -613,11 +552,11 @@
                         <td rowspan="3">{{ code }}</td>
                     </tr>
                     <tr class="subject-row">
-                        <td class="competency-cell">{{ epsP2 }}</td>
+                        <td class="competency-cell">{{ evalCompetence2 }}</td>
                         <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
                     </tr>
                     <tr class="subject-row">
-                        <td class="competency-cell">{{ epsP3 }}</td>
+                        <td class="competency-cell">{{ evalCompetence3 }}</td>
                         <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                     </tr>
                     {% endif %}
@@ -628,16 +567,8 @@
                 {% if (mark1 > 0 or mark2 > 0) %}
                 <tr class="subject-row">
                     <td rowspan="3">{% if hasEnglishSubject %}MANUAL LABOR{% else %}TRAVAIL MANUEL (TM){% endif %}<br>{% if hasEnglishSubject %}Mr/Mrs{% else %}M/Mme{% endif %} <br><b>{{ teacherName }}</b></td>
-                    {% if hasEnglishSubject %}
-                        {% set tmP1 = "Use materials, equipment and techniques to model and mold a clay pot." %}
-                        {% set tmP2 = "Master the steps of sowing and maintaining legume grain planting." %}
-                        {% set tmP3 = "Install and maintain a fish farm." %}
-                    {% else %}
-                        {% set tmP1 = "Utiliser les matériaux, les matériels et les techniques pour modeler et mouler un pot en argile." %}
-                        {% set tmP2 = "Maîtriser les étapes du semis et d'entretien de la plantation de légumineuses à grains." %}
-                        {% set tmP3 = "Installer et entretenir un élevage de poissons." %}
-                    {% endif %}
-                    <td class="competency-cell">{{ tmP1 }}</td>
+                    
+                    <td class="competency-cell">{{ evalCompetence1 }}</td>
                     <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
                     <td rowspan="3" class="text-center">{{ avg }}</td>
                     <td rowspan="3" class="text-center">{{ coef }}</td>
@@ -647,11 +578,11 @@
                     <td rowspan="3">{{ code }}</td>
                 </tr>
                 <tr class="subject-row">
-                    <td class="competency-cell">{{ tmP2 }}</td>
+                    <td class="competency-cell">{{ evalCompetence2 }}</td>
                     <td class="text-center">{{ mark1 > 0 ? mark1 : ' ' }}</td>
                 </tr>
                 <tr class="subject-row">
-                    <td class="competency-cell">{{ tmP3 }}</td>
+                    <td class="competency-cell">{{ evalCompetence2 }}</td>
                     <td class="text-center">{{ mark2 > 0 ? mark2 : ' ' }}</td>
                 </tr>
                 {% endif %}

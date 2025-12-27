@@ -6,6 +6,7 @@ use App\Entity\Credit;
 use App\Entity\Sequence;
 use App\Entity\Subject;
 use App\Entity\User;
+use App\Entity\EvaluatedCompetence;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -31,6 +32,12 @@ class BulkMarksFormType extends AbstractType
                 'choice_label' => 'value',
                 'required' => true,
             ]);
+            
+        $builder->add('evaluated_competence', EntityType::class, [
+            'class' => EvaluatedCompetence::class,
+            'choice_label' => 'code',
+            'required' => false,
+        ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

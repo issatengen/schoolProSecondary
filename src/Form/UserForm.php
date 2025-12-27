@@ -5,6 +5,7 @@ namespace App\Form;
 use App\Entity\Role;
 use App\Entity\Subject;
 use App\Entity\User;
+use App\Entity\Language;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\AbstractType;
@@ -21,6 +22,11 @@ class UserForm extends AbstractType
             ->add('userName')
             ->add('userLastName')
             ->add('phone')
+            ->add('language', EntityType::class, [
+                'class' => Language::class,
+                'choice_label' => 'label',
+                'required' => True,
+            ])
             ->add('subjct', EntityType::class, [
                 'class' => Subject::class,
                 'choice_label' => 'subjectLabel',
@@ -43,6 +49,11 @@ class UserForm extends AbstractType
                 'expanded' => true,
                 'multiple' => false, // Ensure only one can be selected
                 'label' => 'Status',
+            ])
+            ->add('language', EntityType::class, [
+                'class' => Language::class,
+                'choice_label' => 'label',
+                'required' => True,
             ])
         ;
     }

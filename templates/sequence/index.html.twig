@@ -7,7 +7,7 @@
         <h1>Sequences</h1>
         <nav>
             <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('/') }}">{{ trans['home'] }}</a></li>
             <li class="breadcrumb-item active">Sequences</li>
             </ol>
         </nav>
@@ -37,9 +37,10 @@
         <table class="table table-bordered table-hover table-sm" id="table">
             <thead>
                 <tr>
-                    <th>Id</th>
+                    <th>#</th>
                     <th>Code</th>
                     <th>Label</th>
+                    <th>School Year</th>
                     <th>actions</th>
                 </tr>
             </thead>
@@ -49,6 +50,7 @@
                     <td>{{ sequence.id }}</td>
                     <td>{{ sequence.sequenceCode }}</td>
                     <td>{{ sequence.sequenceLabel }}</td>
+                    <td>{{ sequence.schoolYear.schoolYearLabel }}</td>
                     <td>
                         <a href="{{ path('app_sequence_show', {'id': sequence.id}) }}" class="btn btn-info bi bi-eye btn-sm">show</a>
                         <a href="{{ path('app_sequence_edit', {'id': sequence.id}) }}" class="btn btn-primary bi bi-pencil btn-sm">edit</a>

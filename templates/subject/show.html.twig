@@ -1,14 +1,14 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LogixXYZ | Subject {{ subject.subjectLabel }}{% endblock %}
+{% block title %}LogixXYZ | {{ trans['subject'] }} {{ subject.subjectLabel }}{% endblock %}
 
 {% block body %}
     <div class="pagetitle">
-        <h1>Subjects</h1>
+        <h1>{{ trans['subject'] }}</h1>
         <nav>
             <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item"><a href="{{ path('app_subject_index') }}">Subjects</a></li>
+            <li class="breadcrumb-item"><a href="{{path('/')}}">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_subject_index') }}">{{ trans['subjects'] }}</a></li>
             <li class="breadcrumb-item active">Edit subject</li>
             </ol>
         </nav>
@@ -22,15 +22,15 @@
                 <td>{{ subject.id }}</td>
             </tr>
             <tr>
-                <th>SubjectCode</th>
+                <th>{{ trans['code'] }}</th>
                 <td>{{ subject.subjectCode }}</td>
             </tr>
             <tr>
-                <th>SubjectLabel</th>
+                <th>{{ trans['label'] }}</th>
                 <td>{{ subject.subjectLabel }}</td>
             </tr>
             <tr>
-                <th>SubjectDescription</th>
+                <th>{{ trans['description'] }}</th>
                 <td>{{ subject.subjectDescription }}</td>
             </tr>
             <tr>
@@ -42,7 +42,7 @@
 
     <a href="{{ path('app_subject_index') }}">back to list</a>
 
-    <a href="{{ path('app_subject_edit', {'id': subject.id}) }}">edit</a>
+    <a href="{{ path('app_subject_edit', {'id': subject.id}) }}">{{ trans['edit'] }}</a>
 
     {{ include('subject/_delete_form.html.twig') }}
 {% endblock %}

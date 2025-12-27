@@ -6,6 +6,7 @@ use App\Entity\Classe;
 use App\Entity\Student;
 use App\Entity\User;
 use App\Entity\Speciality;
+use App\Entity\Language;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\AbstractType;
@@ -43,6 +44,11 @@ class StudentForm extends AbstractType
                 'attr' => [
                     'list' => 'specialities',
                 ],
+            ])
+            ->add('language', EntityType::class, [
+                'class' => Language::class,
+                'choice_label' => 'label',
+                'required' => True,
             ])
         ;
     }

@@ -1,13 +1,13 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LogiXYZ | Class {{ classe.classLabel }}{% endblock %}
+{% block title %}LogiXYZ | {{ trans['class'] }} {{ classe.classLabel }}{% endblock %}
 
 {% block body %}
     <div class="pagetitle">
         <h1>{{ classe.classLabel ~ '(' ~ classe.classCode ~ ')' }}</h1>
         <nav>
             <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('/') }}">{{ trans['home'] }}</a></li>
             <li class="breadcrumb-item"> <a href="{{ path('app_classe_index') }}">Classes</a></li>
             <li class="breadcrumb-item active">{{ classe.classLabel }}</li>
             <li class="breadcrumb-item">
@@ -25,7 +25,7 @@
     </div><!-- End Page Title -->
     <div class="row">
         <div class="col-md-6">
-            <input list="students" id="search" class="datatable-input form-control" placeholder="Search Student">
+            <input list="students" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}">
             <datalist id="students">
                 {% if students is not empty %}
                     {% for student in students %}
@@ -37,17 +37,17 @@
         <div class="col-md-3"></div>
         <div class="col-md-3" title="Exporter">
             <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
-                <a href="#" class="btn btn-danger btn-group-sm" title="Print / Imprimer">
-                    <i class="bi bi-printer"></i>
+                <a href="#" class="btn btn-outline-secondary btn-group-lg" title="{{ trans['print'] }}">
+                    <i class="bi bi-printer-fill"></i>
                 </a>
-                <a href="#" class="btn btn-success btn-group-sm" title="Excel">
+                <a href="#" class="btn btn-outline-secondary btn-group-lg" title="Excel">
                     <i class="bi bi-file-excel"></i>
                 </a>
-                <a href="{{ path('app_mark_classe_new', {'newMarks' : classe.id}) }}" class="btn btn-warning btn-group-sm" title="Add Marks for whole class / Ajouter des notes à toutes la classe">
+                <a href="{{ path('app_mark_classe_new', {'newMarks' : classe.id}) }}" class="btn btn-outline-secondary btn-group-lg" title="Add Marks for whole class / Ajouter des notes à toutes la classe">
                     <i class="bi bi-bookmark-plus"></i>
                 </a>
             </div>
-            <a href="{{ path('app_student_new', {'id' : classe.id}) }}" class="btn btn-primary btn-group-sm" title="Add Student / Ajouter un élève">
+            <a href="{{ path('app_student_new', {'id' : classe.id}) }}" class="btn btn-outline-secondary btn-group-lg" title="Add Student / Ajouter un élève">
                 <i class="bi bi-person-plus-fill"></i>
             </a>
         </div>
@@ -58,38 +58,65 @@
         <table class="table table-bordered table-hover table-sm" id="table">
             <thead>
                 <tr>
-                    <th>Ref</th>
-                    <th>Name & LastName</th>
-                    <th>Date Of Birth</th>
-                    <th>speciality</th>
-                    <th>Sex</th>
-                    <th>Address</th>
-                    <th>actions</th>
+                    <th style="width: 13%" scope="col">#</th>
+                    <th style="width: 35%" scope="col">{{ trans['name'] }} & {{ trans['last_name'] }}</th>
+                    <th style="width: 15%" scope="col">{{ trans['dateOfBirth'] }}</th>
+                    <th style="width: 12%" scope="col">{{ trans['speciality'] }}</th>
+                    <th style="width: 10%" scope="col">{{ trans['sex'] }}</th>
+                    <th style="width: 15%" scope="col">{{ trans['address'] }}</th>
+                    <th style="width: 15%" scope="col">actions</th>
                 </tr>
             </thead>
             <tbody>
                 {% if students is not empty %}
                     {% for student in students %}
-                        <tr>
-                            <td>{{ student.matricule }} </td>
-                            <td>{{ student.studentName ~ ' ' ~ student.studentLastName }} </td>
+                        <tr title="{{ student.studentName ~ ' ' ~ student.studentLastName }}">
+                            <td title="{{ student.studentName ~ ' ' ~ student.studentLastName }}">{{ student.matricule }} </td>
+                            <td class="badge">{{ student.studentName ~ ' ' ~ student.studentLastName }} </td>
                             <td>{{ student.dateOfBirth ? student.dateOfBirth|date('Y-m-d') : '' }} </td>
                             <td>{{ student.speciality.specialityCode }}</td>
                             <td>{{ student.sex }}</td>
                             <td>{{ student.address }}</td>
                             <td>
                                 <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
-                                    <a href="#" class="btn btn-danger btn-group-sm btn-sm" title="Print / Imprimer">
-                                        <i class="bi bi-printer"></i>
-                                    </a>
-                                    <a href="{{ path('app_mark_new', {'student': student.id}) }}" class="btn btn-sm btn-group-sm btn-warning" title="Add grade(Marks)">
+                                    <a href="{{ path('app_mark_new', {'student': student.id}) }}" class="btn btn-sm btn-group-sm btn-secondary" title="Add grade(Marks)">
                                         <i class="bi bi-bookmark-plus" title="Ajouter une note"></i>
                                     </a>
-                                    <a href="{{ path('app_student_show', {'id': student.id }) }}" class="btn btn-sm btn-group-sm btn-info" title="View / Afficher">
+                                    <a href="{{ path('app_student_show', {'id': student.id }) }}" class="btn btn-sm btn-group-sm btn-secondary" title="View / Afficher">
                                         <i class="bi bi-eye"></i>
                                     </a>
-                                    <a href="{{ path('app_student_edit', {'id': student.id, 'class': classe.id }) }}" class="btn btn-group-sm btn-primary btn-sm" title="Edit / Modifier">
+                                    <a href="{{ path('app_student_edit', {'id': student.id, 'class': classe.id }) }}" class="btn btn-group-sm btn-secondary btn-sm" title="Edit / Modifier">
                                         <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a class="dropdown btn-group-sm">
+                                        <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <i class="bi bi-printer-fill"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li>
+                                                <button class="dropdown-item" onclick="
+                                                        const printPage=window.open('{{ path('app_report_cart', {'id': student.id}) }}');
+                                                        printPage.print();
+
+                                                        return false;
+                                                        ">
+                                                    {{ trans['firstTerm'] }}
+                                                    <i class="bi bi-printer-fill"></i>
+                                                </button>
+                                            </li>
+                                            <li>
+                                                <button class="dropdown-item" onclick="">
+                                                    {{ trans['secondTerm'] }}
+                                                    <i class="bi bi-printer-fill"></i>
+                                                </button>
+                                            </li>
+                                            <li>
+                                                <button class="dropdown-item" onclick="">
+                                                    {{ trans['thirthTerm'] }}
+                                                    <i class="bi bi-printer-fill"></i>
+                                                </button>
+                                            </li>
+                                        </ul>
                                     </a>
                                 </div>
                             </td>

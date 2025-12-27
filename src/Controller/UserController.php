@@ -33,7 +33,7 @@ final class UserController extends AbstractController
         $hasAccess = (bool) array_intersect($roles, $allowed);
         if (!$hasAccess) {
             $this->addFlash('error', 'You do not have permission to access this page.');
-            return $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('/');
         }
         return $this->render('user/index.html.twig', [
             'users' => $userRepository->findAll(),

@@ -180,6 +180,7 @@
             <li class="dropdown-header">
               <h6>{{ app.user.userName|slice(0,1) ~ '. ' ~ app.user.userLastName }}</h6>
               <span>
+                {{ app.request.defaultLocale }}
                {% set status=['Active', 'Not Active', 'Suspended'] %}
                 {% if app.user.status == 'A' %}
                     <span class="badge bg-success">{{ status[0] }}</span>

@@ -2,7 +2,9 @@
 
 namespace App\Controller;
 
+use App\Entity\Classe;
 use App\Entity\Student;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -100,5 +102,10 @@ final class DashboardController extends AbstractController
             'subjectRanks' => $subjectRanks,
             'students' => $students,
         ]);
+    }
+    #[Route('/contact', name: 'app_contact', methods: ['GET'])]
+    public function contact(EntityManagerInterface $entityManager): Response
+    {
+        return $this->render('dashboard/contact.html.twig', []);
     }
 }

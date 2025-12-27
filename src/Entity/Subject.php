@@ -57,6 +57,12 @@ class Subject
     #[ORM\ManyToMany(targetEntity: Credit::class, mappedBy: 'subjects')]
     private Collection $credits;
 
+    /**
+     * @var Collection<int, EvaluatedCompetence>
+     */
+    #[ORM\OneToMany(targetEntity: EvaluatedCompetence::class, mappedBy: 'subject')]
+    private Collection $evaluatedCompetences;
+
     public function __construct()
     {
         $this->users = new ArrayCollection();
@@ -64,6 +70,7 @@ class Subject
         $this->user = new ArrayCollection();
         $this->classe = new ArrayCollection();
         $this->credits = new ArrayCollection();
+        $this->evaluatedCompetences = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -233,6 +240,36 @@ class Subject
     {
         if ($this->credits->removeElement($credit)) {
             $credit->removeSubject($this);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, EvaluatedCompetence>
+     */
+    public function getEvaluatedCompetences(): Collection
+    {
+        return $this->evaluatedCompetences;
+    }
+
+    public function addEvaluatedCompetence(EvaluatedCompetence $evaluatedCompetence): static
+    {
+        if (!$this->evaluatedCompetences->contains($evaluatedCompetence)) {
+            $this->evaluatedCompetences->add($evaluatedCompetence);
+            $evaluatedCompetence->setSubject($this);
+        }
+
+        return $this;
+    }
+
+    public function removeEvaluatedCompetence(EvaluatedCompetence $evaluatedCompetence): static
+    {
+        if ($this->evaluatedCompetences->removeElement($evaluatedCompetence)) {
+            // set the owning side to null (unless already changed)
+            if ($evaluatedCompetence->getSubject() === $this) {
+                $evaluatedCompetence->setSubject(null);
+            }
         }
 
         return $this;

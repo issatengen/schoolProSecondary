@@ -1,32 +1,32 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LogixXYZ | Subject{% endblock %}
+{% block title %}LogixXYZ | {{ trans['subjects'] }}{% endblock %}
 
 {% block body %}
     <div class="pagetitle">
-        <h1>Subjects</h1>
+        <h1>{{ trans['subjects'] }}</h1>
         <nav>
             <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ path('/') }}">Home</a></li>
-            <li class="breadcrumb-item active">Subjects</li>
+            <li class="breadcrumb-item"><a href="{{ path('/') }}">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item active">{{ trans['subjects'] }}</li>
             </ol>
         </nav>
     </div><!-- End Page Title -->
     <div class="row">
         <div class="col-md-6">
-            <input type="search" id="search" class="datatable-input form-control" placeholder="Search class">
+            <input type="search" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}">
         </div>
         <div class="col-md-3"></div>
         <div class="col-md-3" title="Exporter">
             <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
-                <a href="#" class="btn btn-danger btn-group-sm" title="Print / Imprimer">
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['print'] }}">
                     <i class="bi bi-printer"></i>
                 </a>
-                <a href="#" class="btn btn-success btn-group-sm" title="Excel">
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="Excel">
                     <i class="bi bi-file-excel"></i>
                 </a>
             </div>
-            <a href="{{ path('app_subject_new') }}" class="btn btn-primary btn-group-sm" title="Add class / Ajouter une classe">
+            <a href="{{ path('app_subject_new') }}" class="btn btn-outline-secondary btn-group-sm" title="Add class / Ajouter une classe">
                 <i class="bi bi-person-plus-fill"></i>
             </a>
         </div>
@@ -63,17 +63,17 @@
                    </td>
                     <td>{{ subject.coefficient }}</td>
                     <td>
-                        <a href="{{ path('app_subject_show', {'id': subject.id}) }}" class="btn btn-sm btn-info" title="Show Subject to edit or delete">
+                        <a href="{{ path('app_subject_show', {'id': subject.id}) }}" class="btn btn-sm btn-secondary" title="Show Subject to edit or delete">
                             <i class="bi bi-eye-fill"></i>
                         </a>
-                        <a href="{{ path('app_subject_edit', {'id': subject.id}) }}" class="btn btn-sm btn-primary" title="Edit subject informations">
+                        <a href="{{ path('app_subject_edit', {'id': subject.id}) }}" class="btn btn-sm btn-secondary" title="Edit subject informations">
                             <i class="bi bi-pencil-square"></i>
                         </a>
                     </td>
                 </tr>
             {% else %}
                 <tr>
-                    <td colspan="6">no records found</td>
+                    <td colspan="6">{{ trans['no_data'] }}</td>
                 </tr>
             {% endfor %}
             </tbody>

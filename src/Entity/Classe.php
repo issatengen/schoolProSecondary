@@ -39,11 +39,18 @@ class Classe
     #[ORM\ManyToMany(targetEntity: Speciality::class, mappedBy: 'class')]
     private Collection $specialities;
 
+    /**
+     * @var Collection<int, EvaluatedCompetence>
+     */
+    #[ORM\OneToMany(targetEntity: EvaluatedCompetence::class, mappedBy: 'classe')]
+    private Collection $evaluatedCompetences;
+
     public function __construct()
     {
         $this->students = new ArrayCollection();
         $this->subjects = new ArrayCollection();
         $this->specialities = new ArrayCollection();
+        $this->evaluatedCompetences = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -154,6 +161,36 @@ class Classe
     {
         if ($this->specialities->removeElement($speciality)) {
             $speciality->removeClass($this);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, EvaluatedCompetence>
+     */
+    public function getEvaluatedCompetences(): Collection
+    {
+        return $this->evaluatedCompetences;
+    }
+
+    public function addEvaluatedCompetence(EvaluatedCompetence $evaluatedCompetence): static
+    {
+        if (!$this->evaluatedCompetences->contains($evaluatedCompetence)) {
+            $this->evaluatedCompetences->add($evaluatedCompetence);
+            $evaluatedCompetence->setClasse($this);
+        }
+
+        return $this;
+    }
+
+    public function removeEvaluatedCompetence(EvaluatedCompetence $evaluatedCompetence): static
+    {
+        if ($this->evaluatedCompetences->removeElement($evaluatedCompetence)) {
+            // set the owning side to null (unless already changed)
+            if ($evaluatedCompetence->getClasse() === $this) {
+                $evaluatedCompetence->setClasse(null);
+            }
         }
 
         return $this;

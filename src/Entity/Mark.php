@@ -24,6 +24,10 @@ class Mark
     #[ORM\JoinColumn(nullable: false)]
     private ?Subject $subject = null;
 
+    #[ORM\ManyToOne(inversedBy: 'marks')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?EvaluatedCompetence $evaluated_competence = null;
+
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private ?Sequence $sequence = null;
@@ -39,6 +43,9 @@ class Mark
     #[ORM\ManyToOne(inversedBy: 'marks')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Credit $credit = null;
+
+    // #[ORM\Column(type: Types::TEXT, nullable: true)]
+    // private ?string $competence = null;
 
     public function getId(): ?int
     {
@@ -77,6 +84,18 @@ class Mark
     public function setSubject(?Subject $subject): static
     {
         $this->subject = $subject;
+
+        return $this;
+    }
+
+    public function getEvaluatedCompetence(): ?EvaluatedCompetence
+    {
+        return $this->evaluated_competence;
+    }
+
+    public function setEvaluatedCompetence(?EvaluatedCompetence $evaluated_competence): static
+    {
+        $this->evaluated_competence = $evaluated_competence;
 
         return $this;
     }
@@ -128,4 +147,16 @@ class Mark
 
         return $this;
     }
+
+    // public function getCompetence(): ?string
+    // {
+    //     return $this->competence;
+    // }
+
+    // public function setCompetence(?string $competence): static
+    // {
+    //     $this->competence = $competence;
+
+    //     return $this;
+    // }
 }

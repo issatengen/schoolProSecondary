@@ -4,7 +4,7 @@
 
 {% block body %}
     <div class="pagetitle">
-        <h1>Add Grade</h1>
+        <h1>{{ trans['new_scores'] }}</h1>
         <nav>
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="{{ path('/') }}">{{ trans['home'] }}</a></li>
@@ -26,7 +26,7 @@
         
         <div class="row mb-4">
             <div class="col-md-3">
-                <label for="sequence" class="form-label fw-bold">Sequence</label>
+                <label for="sequence" class="form-label fw-bold">{{ trans['sequence'] }}</label>
                 {{ form_widget(form.sequence, {'attr': {'class': 'form-control'}}) }}
                 {{ form_errors(form.sequence) }}
             </div>
@@ -39,6 +39,11 @@
                 <label for="credit" class="form-label fw-bold">Coef</label>
                 {{ form_widget(form.credit, {'attr': {'class': 'form-control'}}) }}
                 {{ form_errors(form.credit) }}
+            </div>
+            <div class="col-md-3">
+                <label for="competence" class="form-label fw-bold">{{ trans['competence'] }}</label>
+                {{ form_widget(form.evaluated_competence, {'attr': {'class': 'form-control'}}) }}
+                {{ form_errors(form.evaluated_competence) }}
             </div>
         </div>
         

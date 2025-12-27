@@ -8,6 +8,7 @@ use App\Entity\Sequence;
 use App\Entity\Student;
 use App\Entity\Subject; 
 use App\Entity\User;
+use App\Entity\EvaluatedCompetence;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -19,6 +20,10 @@ class MarkForm extends AbstractType
     {
         $builder
             ->add('value')
+            ->add('evaluated_competence', EntityType::class, [
+                'class' => EvaluatedCompetence::class,
+                'choice_label' => 'code',
+            ])
             ->add('subject', EntityType::class, [
                 'class' => Subject::class,
                 'choice_label' => 'subjectLabel',

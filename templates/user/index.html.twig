@@ -7,7 +7,7 @@
         <h1>{{ trans['users'] }}</h1>
         <nav>
             <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('/') }}">{{ trans['home'] }}</a></li>
             <li class="breadcrumb-item active">{{ trans['users'] }}</li>
             </ol>
         </nav>
@@ -19,14 +19,14 @@
         <div class="col-md-3"></div>
         <div class="col-md-3" title="{{ trans['export'] }}">
             <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
-                <a href="#" class="btn btn-danger btn-group-sm" title="{{ trans['print'] }}">
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['print'] }}">
                     <i class="bi bi-printer"></i>
                 </a>
-                <a href="#" class="btn btn-success btn-group-sm" title="Excel">
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="Excel">
                     <i class="bi bi-file-excel"></i>
                 </a>
             </div>
-            <a href="{{ path('app_user_new') }}" class="btn btn-primary btn-group-sm" title="Add class / Ajouter une classe">
+            <a href="{{ path('app_user_new') }}" class="btn btn-outline-secondary btn-group-sm" title="Add class / Ajouter une classe">
                 <i class="bi bi-person-plus-fill"></i>
             </a>
         </div>
@@ -37,8 +37,7 @@
      <table class="table table-bordered table-hover table-sm" id="table">
         <thead>
             <tr>
-                <th>{{ trans['name'] }}</th>
-                <th>{{ trans['last_name'] }}</th>
+                <th>{{ trans['name'] }} & {{ trans['last_name'] }}(s)</th>
                 <th>{{ trans['email'] }}</th>
                 <th>{{ trans['password'] }}</th>
                 <th>{{ trans['phone'] }}</th>
@@ -48,9 +47,8 @@
         </thead>
         <tbody>
         {% for user in users %}
-            <tr>
-                <td>{{ user.userName }}</td>
-                <td>{{ user.userLastName }}</td>
+            <tr title="{{ user.language.label }}">
+                <td>{{ user.userName }} {{ user.userLastName }}</td>
                 <td>{{ user.email }}</td>
                 {# <td>{{ user.password }}</td> #}
                 <td>*******</td>
@@ -77,10 +75,10 @@
                     {% endfor %}
                 </td>
                 <td>
-                    <a href="{{ path('app_user_show', {'id': user.id}) }}" class="btn btn-sm btn-info" title="{{ trans['show'] }}">
+                    <a href="{{ path('app_user_show', {'id': user.id}) }}" class="btn btn-sm btn-secondary" title="{{ trans['show'] }}">
                         <i class="bi bi-eye-fill"></i>
                     </a>
-                    <a href="{{ path('app_user_edit', {'id': user.id}) }}" class="btn btn-sm btn-primary" title="{{ trans['edit'] }}">
+                    <a href="{{ path('app_user_edit', {'id': user.id}) }}" class="btn btn-sm btn-secondary" title="{{ trans['edit'] }}">
                         <i class="bi bi-pencil-square"></i>
                     </a>
                 </td>

@@ -2,10 +2,12 @@
 
 namespace App\Controller;
 
+use App\Entity\Classe;
 use App\Entity\Student;
 use App\Entity\Subject;
 use App\Entity\Sequence;
 use App\Entity\Mark;
+use App\Entity\EvaluatedCompetence;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -28,17 +30,24 @@ final class ReportCartController extends AbstractController
                 'student' => $id,
                 'sequence' => $entityManager->getRepository(Sequence::class)->findOneBy([
                     'sequenceCode' => 'SQC1'
-                ])
+                ]),
             ]);
             $markSQC2 = $entityManager->getRepository(Mark::class)->findOneBy([
                 'subject' => $subject,
                 'student' => $id,
                 'sequence' => $entityManager->getRepository(Sequence::class)->findOneBy([
                     'sequenceCode' => 'SQC2'
-                ])
+                ]),
             ]);
+
             $student = $entityManager->getRepository(Student::class)->find($id);
             $speciality = $student->getSpeciality();
+
+            // Recuperation de la classe de l'eleve
+            $evaluated_competences = $entityManager->getRepository(EvaluatedCompetence::class)->findBy([
+                'subject' => $subject,
+                'classe' => $student->getClasse()
+            ]);
 
             // Nombre total d'élèves dans la classe
             $totalStudents = $entityManager->getRepository(Student::class)->count([
@@ -87,7 +96,8 @@ final class ReportCartController extends AbstractController
                 'markSQC2' => $markSQC2,
                 'credit' => $credit,
                 'appreciation' => $appreciation,
-                'code' => $code
+                'code' => $code,
+                'evaluatedCompetences' => $evaluated_competences
             ];
         }
 
