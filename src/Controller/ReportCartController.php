@@ -2,7 +2,6 @@
 
 namespace App\Controller;
 
-use App\Entity\Classe;
 use App\Entity\Student;
 use App\Entity\Subject;
 use App\Entity\Sequence;
@@ -31,23 +30,17 @@ final class ReportCartController extends AbstractController
                 'sequence' => $entityManager->getRepository(Sequence::class)->findOneBy([
                     'sequenceCode' => 'SQC1'
                 ]),
+                'evaluated_competence' =>$entityManager->getRepository(EvaluatedCompetence::class)->
             ]);
             $markSQC2 = $entityManager->getRepository(Mark::class)->findOneBy([
                 'subject' => $subject,
                 'student' => $id,
                 'sequence' => $entityManager->getRepository(Sequence::class)->findOneBy([
                     'sequenceCode' => 'SQC2'
-                ]),
+                ])
             ]);
-
             $student = $entityManager->getRepository(Student::class)->find($id);
             $speciality = $student->getSpeciality();
-
-            // Recuperation de la classe de l'eleve
-            $evaluated_competences = $entityManager->getRepository(EvaluatedCompetence::class)->findBy([
-                'subject' => $subject,
-                'classe' => $student->getClasse()
-            ]);
 
             // Nombre total d'élèves dans la classe
             $totalStudents = $entityManager->getRepository(Student::class)->count([
@@ -94,10 +87,10 @@ final class ReportCartController extends AbstractController
                 'subject' => $subject,
                 'markSQC1' => $markSQC1,
                 'markSQC2' => $markSQC2,
+                'evaluated_competence' => ($markSQC1 && $markSQC1->getEvaluatedCompetence()) ? $markSQC1->getEvaluatedCompetence() : (($markSQC2 && $markSQC2->getEvaluatedCompetence()) ? $markSQC2->getEvaluatedCompetence() : null),
                 'credit' => $credit,
                 'appreciation' => $appreciation,
-                'code' => $code,
-                'evaluatedCompetences' => $evaluated_competences
+                'code' => $code
             ];
         }
 
