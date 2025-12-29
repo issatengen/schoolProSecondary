@@ -28,86 +28,87 @@
     </div>
     <hr>
 
-    <div class="row mb-4">
-        <div class="col-sm-6 col-md-3 shadow-sm rounded">
-            <div class="card text-white bg-secondary mb-3">
-                <div class="card-header">
-                    <h5 class="card-title">{{ trans['students'] }}</h5>
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-6">
-                            <p class="card-text display-6 fw-bold">{{ totalStudents }}</p>
+    {% for role in app.user.roll %}
+        {% if role.roleCode in public_user %}
+            <div class="row mb-4">
+                <div class="col-sm-6 col-md-3 shadow-sm rounded">
+                    <div class="card text-white bg-secondary mb-3">
+                        <div class="card-header">
+                            <h5 class="card-title">{{ trans['students'] }}</h5>
                         </div>
-                        <div class="col-6 mt-2" title="View Students / Afficher les étudiants">
-                            <a href="{{ path('app_student_index') }}" class="btn btn-sm badge bg-light">
-                                <i class="bi bi-people text-secondary"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-sm-6 col-md-3 shadow-sm rounded">
-            <div class="card text-white bg-secondary mb-3">
-                <div class="card-header">
-                    <h5 class="card-title">Classes</h5>
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-6">
-                            <p class="card-text display-6 fw-bold">{{ totalClasses }}</p>
-                        </div>
-                        <div class="col-6 mt-2" title="{{  trans['show'] }}">
-                            <a href="{{ path('app_classe_index') }}" class="btn btn-sm badge bg-light">
-                                <i class="bi bi-list-ul text-secondary"></i>
-                            </a>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-6">
+                                    <p class="card-text display-6 fw-bold">{{ totalStudents }}</p>
+                                </div>
+                                <div class="col-6 mt-2" title="View Students / Afficher les étudiants">
+                                    <a href="{{ path('app_student_index') }}" class="btn btn-sm badge bg-light">
+                                        <i class="bi bi-people text-secondary"></i>
+                                    </a>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-        <div class="col-sm-6 col-md-3 shadow-sm rounded">
-            <div class="card text-white bg-secondary mb-3">
-                <div class="card-header">
-                    <h5 class="card-title">{{ trans['subjects'] }}</h5>
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-6">
-                            <p class="card-text display-6 fw-bold">{{ totalSubjects }}</p>
+                <div class="col-sm-6 col-md-3 shadow-sm rounded">
+                    <div class="card text-white bg-secondary mb-3">
+                        <div class="card-header">
+                            <h5 class="card-title">Classes</h5>
                         </div>
-                        <div class="col-6 mt-2" title="{{ trans['show']}}">
-                            <a href="{{ path('app_subject_index') }}" class="btn btn-sm badge bg-light">
-                                <i class="bi bi-list-ul text-secondary"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-sm-6 col-md-3 shadow-sm rounded">
-            <div class="card text-white bg-secondary mb-3">
-                <div class="card-header">
-                    <h5 class="card-title">{{ trans['employees'] }}</h5>
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-6">
-                            <p class="card-text display-6 fw-bold">{{ totalUsers }}</p>
-                        </div>
-                        <div class="col-6 mt-2" title="View Users / Afficher le personnel">
-                            <a href="{{ path('app_user_index') }}" class="btn btn-sm badge bg-light">
-                                <i class="bi bi-people-fill text-secondary"></i>
-                            </a>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-6">
+                                    <p class="card-text display-6 fw-bold">{{ totalClasses }}</p>
+                                </div>
+                                <div class="col-6 mt-2" title="{{  trans['show'] }}">
+                                    <a href="{{ path('app_classe_index') }}" class="btn btn-sm badge bg-light">
+                                        <i class="bi bi-list-ul text-secondary"></i>
+                                    </a>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
+                <div class="col-sm-6 col-md-3 shadow-sm rounded">
+                    <div class="card text-white bg-secondary mb-3">
+                        <div class="card-header">
+                            <h5 class="card-title">{{ trans['subjects'] }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-6">
+                                    <p class="card-text display-6 fw-bold">{{ totalSubjects }}</p>
+                                </div>
+                                <div class="col-6 mt-2" title="{{ trans['show']}}">
+                                    <a href="{{ path('app_subject_index') }}" class="btn btn-sm badge bg-light">
+                                        <i class="bi bi-list-ul text-secondary"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-3 shadow-sm rounded">
+                    <div class="card text-white bg-secondary mb-3">
+                        <div class="card-header">
+                            <h5 class="card-title">{{ trans['employees'] }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-6">
+                                    <p class="card-text display-6 fw-bold">{{ totalUsers }}</p>
+                                </div>
+                                <div class="col-6 mt-2" title="View Users / Afficher le personnel">
+                                    <a href="{{ path('app_user_index') }}" class="btn btn-sm badge bg-light">
+                                        <i class="bi bi-people-fill text-secondary"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
         </div>
-    </div>
-
-    <div class="row">
+        <div class="row">
         <div class="col-lg-6 mb-4">
             <div class="card">
                 <div class="card-header"> {{ trans['lastStudentsRegistered'] }}</div>
@@ -180,7 +181,6 @@
             </div>
         </div>
     </div>
-
     <div class="row">
         <div class="col-12">
             <div class="card">
@@ -227,5 +227,62 @@
             </div>
         </div>
     </div>
+            {% else %}
+                {% for subjects in app.user.subjct %}
+                    {% set totalSubjects = subjects|length %}
+                    <div class="col-sm-6 col-md-3 shadow-sm rounded">
+                    <div class="card text-white bg-secondary mb-3">
+                        <div class="card-header">
+                            <h5 class="card-title">{{ trans['subject'] ~ '(s)' }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="card-text" >
+                                    <span class="badge bg-light text-primary-emphasis">{{ subjects.subjectCode }} {{ subjects.subjectLabel }}</span>
+                                </div>
+                                <div class="col-6">
+                                    <p class="card-text display-6 fw-bold">{{ totalSubjects }}</p>
+                                </div>
+                                <div class="col-6 mt-2" title="{{  trans['show'] }}">
+                                    <a href="{{ path('app_subject_index') }}" class="btn btn-sm badge bg-light">
+                                        <i class="bi bi-list-ul text-secondary"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+{#                <div class="col-sm-6 col-md-3 shadow-sm rounded">#}
+{#                    <div class="card text-white bg-secondary mb-3">#}
+{#                        <div class="card-header">#}
+{#                            <h5 class="card-title">{{ trans['subjects'] }}</h5>#}
+{#                        </div>#}
+{#                        <div class="card-body">#}
+{#                            <div class="row">#}
+{#                                <div class="col-6">#}
+{#                                    <p class="card-text display-6 fw-bold">{{ totalSubjects }}</p>#}
+{#                                </div>#}
+{#                                <div class="col-6 mt-2" title="{{ trans['show']}}">#}
+{#                                    <a href="{{ path('app_subject_index') }}" class="btn btn-sm badge bg-light">#}
+{#                                        <i class="bi bi-list-ul text-secondary"></i>#}
+{#                                    </a>#}
+{#                                </div>#}
+{#                            </div>#}
+{#                        </div>#}
+{#                    </div>#}
+{#                </div>#}
+                {% endfor %}
+        {% endif %}
+
+    {% endfor %}
 </div>
+    <script>
+        const show_subject=document.getElementById('show-subject');
+        show_subject.style.display='none';
+        show_subject.addEventListener('mouseover', hideShow);
+        function hideShow(){
+            this.style.display='block';
+        }
+    </script>
 {% endblock %}
+

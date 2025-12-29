@@ -1,54 +1,115 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LogixXYZ | Class{% endblock %}
+{% block title %}LogixXYZ | {{ trans['classes'] }}{% endblock %}
 
 {% block body %}
+    {% set has_public_access = false %}
+    {% for role in app.user.roll %}
+        {% if role.roleCode in public_user %}
+            {% set has_public_access = true %}
+        {% endif %}
+    {% endfor %}
     <div class="pagetitle">
         <h1>Classes</h1>
         <nav>
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="#">Home</a></li>
-                <li class="breadcrumb-item active">Classes</li>
+                <li class="breadcrumb-item"><a href="{{ path('/') }}">{{ trans['home'] }}</a></li>
+                <li class="breadcrumb-item active">{{ trans['classes'] }}</li>
             </ol>
         </nav>
     </div><!-- End Page Title -->
     <div class="row">
         <div class="col-md-6">
-            <input type="search" id="search" class="datatable-input form-control" placeholder="Search class">
+            <input type="search" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}">
         </div>
         <div class="col-md-3"></div>
-        <div class="col-md-3" title="Exporter">
-            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
-                <a href="#" class="btn btn-danger btn-group-sm" title="Print / Imprimer">
-                    <i class="bi bi-printer"></i>
-                </a>
-                <a href="#" class="btn btn-success btn-group-sm" title="Excel">
-                    <i class="bi bi-file-excel"></i>
+
+        {% if has_public_access %}
+            <div class="col-md-3" title="Exporter">
+                <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                    <a href="#" class="btn btn-outline-dark btn-group-sm" title="{{ trans['print'] }}">
+                        <i class="bi bi-printer"></i>
+                    </a>
+                    <a href="#" class="btn btn-outline-dark btn-group-sm" title="Excel">
+                        <i class="bi bi-file-excel"></i>
+                    </a>
+                </div>
+                <a href="{{ path('app_classe_new') }}" class="btn btn-primary btn-group-sm" title="Add class / Ajouter une classe">
+                    <i class="bi bi-person-plus-fill"></i>
                 </a>
             </div>
-            <a href="{{ path('app_classe_new') }}" class="btn btn-primary btn-group-sm" title="Add class / Ajouter une classe">
-                <i class="bi bi-person-plus-fill"></i>
-            </a>
-        </div>
+        {% endif %}
+
     </div>
     <hr>
 
     <div class="bg-white p-4 rounded shadow-sm">
         <table class="table table-bordered table-hover table-sm align-middle" id="table">
             <thead>
-                <tr>
-                    <th>Code</th>
-                    <th title="Libellé">Label</th>
-                    <th title="Spécialités">Specialities</th>
-                    <th>actions</th>
-                </tr>
+            <tr>
+                <th style="width: 15%;">{{ trans['code'] }}</th>
+                <th style="width: 20%;" title="Libellé">{{ trans['label'] }}</th>
+                <th style="width: 50%;" title="Spécialités">{{ trans['specialities'] }}</th>
+                {% if has_public_access %}
+                    <th style="width: 15%;">actions</th>
+                {% endif %}
+            </tr>
             </thead>
             <tbody>
-            {% if classes is not empty %}
+            {# Check if user has public access role #}
+
+            {% if has_public_access %}
+                {# Show ALL classes for public users #}
                 {% for classe in classes %}
+                    <tr title="{{ classe.classLabel }}">
+                        <td>
+                            <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="btn btn-sm btn-outline-dark">
+                                {{ classe.classCode }}
+                            </a>
+                        </td>
+                        <td>{{ classe.classLabel }}</td>
+                        <td>
+                            {% if classe.specialities is not empty %}
+                                {% for speciality in classe.specialities %}
+                                    {{ speciality.specialityLabel }}{% if not loop.last %}, {% endif %}
+                                {% endfor %}
+                            {% else %}
+                                {% set message = 'Aucune spécialité' %}
+                                <span class="fade-text" title="{{ message }}">
+                                        {{ message|length() > 12 ? message|slice(0,12) ~ '...' : message }}
+                                    </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="btn btn-sm btn-outline-dark" title="Show Class to edit or delete">
+                                <i class="bi bi-eye-fill"></i>
+                            </a>
+                            <a href="{{ path('app_classe_edit', {'id': classe.id}) }}" class="btn btn-sm btn-outline-dark" title="Edit class informations">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4">no records found</td>
+                    </tr>
+                {% endfor %}
+            {% else %}
+                {# For teachers: Show only classes from their subjects #}
+                {% set teacher_classes = [] %}
+                {% for subject in app.user.subjct %}
+                    {% for classe in subject.classe %}
+                        {% if classe not in teacher_classes %}
+                            {% set teacher_classes = teacher_classes|merge([classe]) %}
+                        {% endif %}
+                    {% endfor %}
+                {% endfor %}
+
+                {% if teacher_classes is not empty %}
+                    {% for classe in teacher_classes %}
                         <tr title="{{ classe.classLabel }}">
                             <td>
-                                <a href="{{ path('app_classe_show', {'id': classe.id}) }}" style="text-decoration: none; color: inherit;" class="badge bg-light">
+                                <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="btn btn-sm btn-outline-dark">
                                     {{ classe.classCode }}
                                 </a>
                             </td>
@@ -61,28 +122,23 @@
                                 {% else %}
                                     {% set message = 'Aucune spécialité' %}
                                     <span class="fade-text" title="{{ message }}">
-                                        {{ message|length() > 12 ? message|slice(0,12) ~ '...' : message   }}
-                                    </span>
+                                            {{ message|length() > 12 ? message|slice(0,12) ~ '...' : message }}
+                                        </span>
                                 {% endif %}
                             </td>
-                            <td>
-                                <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="btn btn-sm btn-info" title="Show Class to edit or delete">
-                                    <i class="bi bi-eye-fill"></i>
-                                </a>
-                                <a href="{{ path('app_classe_edit', {'id': classe.id}) }}" class="btn btn-sm btn-primary" title="Edit class informations">
-                                    <i class="bi bi-pencil-square"></i>
-                                </a>
-                            </td>
                         </tr>
-                {% endfor %}
-            {% else %}
-                <tr>
-                    <td colspan="4">no records found</td>
-                </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="4">You are not assigned to any classes yet.</td>
+                    </tr>
+                {% endif %}
             {% endif %}
             </tbody>
         </table>
     </div>
 
-    <a href="{{ path('app_classe_new') }}" class="btn btn-primary btn-sm float-start mt-2 mb-3">Add Class</a>
+    {% if has_public_access %}
+        <a href="{{ path('app_classe_new') }}" class="btn btn-primary btn-sm float-start mt-2 mb-3">Add Class</a>
+    {% endif %}
 {% endblock %}

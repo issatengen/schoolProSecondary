@@ -20,10 +20,10 @@ class MarkForm extends AbstractType
     {
         $builder
             ->add('value')
-            ->add('evaluated_competence', EntityType::class, [
-                'class' => EvaluatedCompetence::class,
-                'choice_label' => 'code',
-            ])
+//            ->add('evaluated_competence', EntityType::class, [
+//                'class' => EvaluatedCompetence::class,
+//                'choice_label' => 'code',
+//            ])
             ->add('subject', EntityType::class, [
                 'class' => Subject::class,
                 'choice_label' => 'subjectLabel',

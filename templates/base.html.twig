@@ -63,6 +63,7 @@
                 'show': 'Afficher',
                 'signout': 'Se déconnecter',
                 'speciality': 'Specialité',
+                'specialities':'Specialiés',
                 'student': 'Elève',
                 'students': 'Elèves',
                 'status':'Statut',
@@ -142,6 +143,7 @@
                 'show': 'Display',
                 'signout': 'Sign Out',
                 'speciality': 'Speciality',
+                'specialities':'Specialities',
                 'student': 'Student',
                 'students': 'Students',
                 'status':'Status',
@@ -160,12 +162,13 @@
                 'welcome': 'Welcome'
             } %}
         {% endif %}
+        {% set public_user=['ADMIN', 'SUPERADMIN'] %}
         <meta charset="UTF-8">
         <title>{% block title %}LogixXYZ{{ trans['welcome'] }}!{% endblock %}</title>
         <meta content="width=device-width, initial-scale=1.0" name="viewport">
         <!-- Favicons -->
-        <link href="{{ asset('img/suzanna_logo.png') }}" rel="icon">
-        <link href="{{ asset('img/suzanna_logo.png') }}" rel="apple-touch-icon">
+        <link href="{{ asset('img/CreateTech.png') }}" rel="icon">
+        <link href="{{ asset('img/CreateTech.png') }}" rel="apple-touch-icon">
 
         <!-- Google Fonts -->
         <link href="https://fonts.gstatic.com" rel="preconnect">

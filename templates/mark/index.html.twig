@@ -3,12 +3,19 @@
 {% block title %}LogixXYZ | {{ trans['scores'] }}{% endblock %}
 
 {% block body %}
+    {# First, determine if user has public access #}
+    {% set has_public_access = false %}
+    {% for role in app.user.roll %}
+        {% if role.roleCode in public_user %}
+            {% set has_public_access = true %}
+        {% endif %}
+    {% endfor %}
     <div class="pagetitle">
         <h1>{{ trans['scores'] }}</h1>
         <nav>
             <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">{{ trans['home'] }}</a></li>
-            <li class="breadcrumb-item active">{{ trans['scores'] }}</li>
+                <li class="breadcrumb-item"><a href="{{ path('/') }}">{{ trans['home'] }}</a></li>
+                <li class="breadcrumb-item active">{{ trans['scores'] }}</li>
             </ol>
         </nav>
     </div><!-- End Page Title -->
@@ -19,72 +26,92 @@
         <div class="col-md-3"></div>
         <div class="col-md-3" title="Exporter">
             <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
-                <a href="#" class="btn btn-danger btn-group-sm" title="{{ trans['print'] }}">
+                <a href="#" class="btn btn-outline-dark btn-group-sm" title="{{ trans['print'] }}">
                     <i class="bi bi-printer"></i>
                 </a>
-                <a href="#" class="btn btn-success btn-group-sm" title="Excel">
+                <a href="#" class="btn btn-outline-dark btn-group-sm" title="Excel">
                     <i class="bi bi-file-excel"></i>
-                </a>
-                <a href="#" class="btn btn-primary btn-group-sm" id="add" title="{{ trans['add'] }}">
-                    <i class="bi bi-person-plus-fill"></i>
                 </a>
             </div>
         </div>
     </div>
-{#    <div id="new-add">#}
-{#        <input  placeholder="Select class" list="class" style="border-radius: 5px; border: 0.5px dot-dash">#}
-{#        <datalist id="class">#}
-{#            {% if classes is not empty %}#}
-{#                {% for class in classes %}#}
-{#                    <option title="{{ class.classLabel }}">{{ class.classCode }}</option>#}
-{#                {% endfor %}#}
-{#            {% else %}#}
-{#                <span>No class found</span>#}
-{#            {% endif %}#}
-{#        </datalist>#}
-{#    </div>#}
-    <hr> 
+    <hr>
 
     <div class="bg-white p-4 rounded shadow-sm">
-        <table class="table table-bordered" id="table">
+        <table class="table table-bordered table-striped table-hover" id="table">
             <thead>
-                <tr>
-                    <th>#</th>
-                    <th>{{ trans['class'] }}</th>
-                    <th>{{ trans['score'] }}</th>
-                    <th>Sequence</th>
-                    <th>{{ trans['subject'] }}</th>
-                    <th>{{ trans['teacher'] }}</th>
-                    <th>Date</th>
-                    <th>actions</th>
-                </tr>
+            <tr >
+                <th>#</th>
+                <th>{{ trans['class'] }}</th>
+                <th>{{ trans['score'] }}</th>
+                <th>Sequence</th>
+                <th>{{ trans['subject'] }}</th>
+                <th>{{ trans['teacher'] }}</th>
+                <th>Date</th>
+                <th>actions</th>
+            </tr>
             </thead>
             <tbody>
-            {% for mark in marks %}
-                <tr>
-                    <td title="{{ mark.student.studentName ~ ' ' ~ mark.student.studentLastName }}">
-                        <span class="bg-light">{{ mark.student.matricule }}</span>
-                    </td>
-                    <td>
-                        <a href="{{ path('app_classe_show', {'id' : mark.student.classe.id} ) }}" class="badge bg-info">
-                            {{ mark.student.classe.classLabel }}
-                        </a>
-                    </td>
-                    <td>{{ mark.value }}</td>
-                    <td>{{ mark.sequence.sequenceLabel }}</td>
-                    <td>{{ mark.subject.subjectLabel }}</td>
-                    <td>{{ mark.user.userName ~ ' ' ~ mark.user.userLastName }}</td>
-                    <td>{{ mark.date ? mark.date|date('Y-m-d') : '' }}</td>
-                    <td>
-                        <a href="{{ path('app_mark_show', {'id': mark.id}) }}" class="btn btn-info bi bi-eye btn-sm" title="{{ trans['show'] }}"></a>
-                        <a href="{{ path('app_mark_edit', {'id': mark.id}) }}" class="btn btn-primary bi bi-pencil btn-sm" title="{{ trans['edit'] }}"></a>
-                    </td>
-                </tr>
+
+            {% if has_public_access %}
+                {# Public user: Show all marks #}
+                {% if marks|length > 0 %}
+                    {% for mark in marks %}
+                        <tr>
+                            <td title="{{ mark.student.studentName ~ ' ' ~ mark.student.studentLastName }}">
+                                <span class="bg-light">{{ mark.student.matricule }}</span>
+                            </td>
+                            <td>
+                                <a href="{{ path('app_classe_show', {'id' : mark.student.classe.id} ) }}" class="badge bg-info">
+                                    {{ mark.student.classe.classLabel }}
+                                </a>
+                            </td>
+                            <td>{{ mark.value }}</td>
+                            <td>{{ mark.sequence.sequenceLabel }}</td>
+                            <td>{{ mark.subject.subjectLabel }}</td>
+                            <td>{{ mark.user.userName ~ ' ' ~ mark.user.userLastName }}</td>
+                            <td>{{ mark.date ? mark.date|date('Y-m-d') : '' }}</td>
+                            <td>
+                                <a href="{{ path('app_mark_show', {'id': mark.id}) }}" class="btn btn-outline-dark bi bi-eye btn-sm" title="{{ trans['show'] }}"></a>
+                                <a href="{{ path('app_mark_edit', {'id': mark.id}) }}" class="btn btn-outline-dark bi bi-pencil btn-sm" title="{{ trans['edit'] }}"></a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8">{{ trans['no_data'] }}</td>
+                    </tr>
+                {% endif %}
             {% else %}
-                <tr>
-                    <td colspan="4">{{ trans['no_data'] }}</td>
-                </tr>
-            {% endfor %}
+                {# Teacher: Show only their marks #}
+                {% if app.user.marks|length > 0 %}
+                    {% for mark in app.user.marks %}
+                        <tr>
+                            <td title="{{ mark.student.studentName ~ ' ' ~ mark.student.studentLastName }}">
+                                <span class="bg-light">{{ mark.student.matricule }}</span>
+                            </td>
+                            <td>
+                                <a href="{{ path('app_classe_show', {'id' : mark.student.classe.id} ) }}" class="badge bg-secondary">
+                                    {{ mark.student.classe.classLabel }}
+                                </a>
+                            </td>
+                            <td>{{ mark.value }}</td>
+                            <td>{{ mark.sequence.sequenceLabel }}</td>
+                            <td>{{ mark.subject.subjectLabel }}</td>
+                            <td>{{ mark.user.userName ~ ' ' ~ mark.user.userLastName }}</td>
+                            <td>{{ mark.date ? mark.date|date('Y-m-d') : '' }}</td>
+                            <td>
+                                <a href="{{ path('app_mark_show', {'id': mark.id}) }}" class="btn btn-outline-dark bi bi-eye btn-sm" title="{{ trans['show'] }}"></a>
+                                <a href="{{ path('app_mark_edit', {'id': mark.id}) }}" class="btn btn-outline-dark bi bi-pencil btn-sm" title="{{ trans['edit'] }}"></a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8">No marks found for your account.</td>
+                    </tr>
+                {% endif %}
+            {% endif %}
             </tbody>
         </table>
     </div>
