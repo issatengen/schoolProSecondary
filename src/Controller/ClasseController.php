@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Classe;
+use App\Entity\Term;
 use App\Form\ClasseForm;
 use App\Repository\ClasseRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -64,9 +65,14 @@ final class ClasseController extends AbstractController
         if(count($students) === 0){
             $this->addFlash('info', 'No students are enrolled in this class yet.');
         }
+        
+        // Get all available terms for the dropdown
+        $terms = $entityManager->getRepository(Term::class)->findAll();
+        
         return $this->render('classe/show.html.twig', [
             'classe' => $classe,
             'students' => $students,
+            'terms' => $terms,
         ]);
     }
 

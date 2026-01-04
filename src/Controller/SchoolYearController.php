@@ -37,6 +37,7 @@ final class SchoolYearController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $schoolYear->setCurentYear(new \DateTime());
             $entityManager->persist($schoolYear);
             $entityManager->flush();
             $this->addFlash('success', 'The school year has been created successfully.');

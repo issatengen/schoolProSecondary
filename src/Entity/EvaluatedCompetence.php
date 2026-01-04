@@ -33,7 +33,7 @@ class EvaluatedCompetence
     /**
      * @var Collection<int, Mark>
      */
-    #[ORM\OneToMany(targetEntity: Mark::class, mappedBy: 'evaluated_competence')]
+    #[ORM\OneToMany(targetEntity: Mark::class, mappedBy: 'EvaluatedCompetence')]
     private Collection $marks;
 
     public function __construct()

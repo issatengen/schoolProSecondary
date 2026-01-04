@@ -1,16 +1,16 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LogixXYZ | New Student{% endblock %}
+{% block title %}LogixXYZ | {{ trans['add_student'] }}{% endblock %}
 
 {% block body %}
     <div class="pagetitle">
-        <h1>Add student</h1>
+        <h1>{{ trans['add_student'] }}</h1>
         <nav>
             <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('/') }}">{{ trans['home'] }}</a></li>
             <li class="breadcrumb-item">
                 <a href="{{ path('app_student_index') }}">
-                    Students
+                    {{ trans['students'] }}
                 </a>
             </li>
             <li class="breadcrumb-item">
@@ -18,7 +18,7 @@
                     {{ classe ? classe.classCode : ' ' }}
                 </a>
             </li>
-            <li class="breadcrumb-item active">Add student</li>
+            <li class="breadcrumb-item active">{{ trans['add_student'] }}</li>
             </ol>
         </nav>
     </div><!-- End Page Title -->

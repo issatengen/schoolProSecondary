@@ -34,7 +34,10 @@ final class MarkController extends AbstractController
     public function new($student, Request $request, EntityManagerInterface $entityManager): Response
     {
         $mark = new Mark();
-        $form = $this->createForm(MarkForm::class, $mark);
+        $form = $this->createForm(MarkForm::class, $mark, [
+            'user' => $this->getUser(),
+            'show_all_subjects' => $this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_SUPERADMIN'),
+        ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -44,6 +47,7 @@ final class MarkController extends AbstractController
                 throw $this->createNotFoundException('No student found for id '.$student);
             }
             $mark->setStudent($stud);
+            $mark->setUser($this->getUser());
 
 
             $entityManager->persist($mark);
@@ -51,7 +55,7 @@ final class MarkController extends AbstractController
                 $entityManager->flush();
                 $this->addFlash('success', 'The mark has been created successfully.');
             } catch (\Exception $e) {
-                $this->addFlash('error', 'There was an error creating the mark. Please try again.');
+                $this->addFlash('error', 'There was an error creating the mark. Please try again.'. $e->getMessage());
             }
 
             return $this->redirectToRoute('app_student_show', ['id' => $stud->getId()], Response::HTTP_SEE_OTHER);
@@ -187,7 +191,10 @@ final class MarkController extends AbstractController
     #[Route('/newMarks/{newMarks}', name: 'app_mark_classe_new', methods: ['GET', 'POST'])]
     public function newMarks($newMarks, Request $request, EntityManagerInterface $entityManager): Response
     {
-        $form = $this->createForm(BulkMarksFormType::class);
+        $form = $this->createForm(BulkMarksFormType::class, null, [
+            'user' => $this->getUser(),
+            'show_all_subjects' => $this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_SUPERADMIN'),
+        ]);
         $form->handleRequest($request);
 
         $studentsClass = $entityManager->getRepository(Student::class)->findBy(['classe' => $newMarks]);
@@ -233,7 +240,7 @@ final class MarkController extends AbstractController
             try {
                 if ($created > 0) {
                     $entityManager->flush();
-                    $this->addFlash('success', sprintf('%d marks have been created successfully.', $created));
+                    $this->addFlash('success', sprintf('%d marks have been created successfully by %s.', $created, $this->getUser()->getUserName()));
                     return $this->redirectToRoute('app_mark_index', [], Response::HTTP_SEE_OTHER);
                 } else {
                     $this->addFlash('warning', 'No valid marks were provided.');
@@ -263,7 +270,10 @@ final class MarkController extends AbstractController
     #[Route('/{id}/edit', name: 'app_mark_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Mark $mark, EntityManagerInterface $entityManager): Response
     {
-        $form = $this->createForm(MarkForm::class, $mark);
+        $form = $this->createForm(MarkForm::class, $mark, [
+            'user' => $this->getUser(),
+            'show_all_subjects' => $this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_SUPERADMIN'),
+        ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {

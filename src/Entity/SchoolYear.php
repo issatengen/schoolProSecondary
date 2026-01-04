@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\SchoolYearRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: SchoolYearRepository::class)]
@@ -23,6 +24,9 @@ class SchoolYear
      */
     #[ORM\OneToMany(targetEntity: Sequence::class, mappedBy: 'schoolYear')]
     private Collection $sequences;
+
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    private ?\DateTime $curentYear = null;
 
     public function __construct()
     {
@@ -72,6 +76,18 @@ class SchoolYear
                 $sequence->setSchoolYear(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getCurentYear(): ?\DateTime
+    {
+        return $this->curentYear;
+    }
+
+    public function setCurentYear(?\DateTime $curentYear): static
+    {
+        $this->curentYear = $curentYear;
 
         return $this;
     }

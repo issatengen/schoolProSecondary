@@ -15,7 +15,7 @@ class Mark
     private ?int $id = null;
 
     #[ORM\Column]
-    private ?int $value = null;
+    private ?float $value = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $date = null;
@@ -24,9 +24,9 @@ class Mark
     #[ORM\JoinColumn(nullable: false)]
     private ?Subject $subject = null;
 
-    #[ORM\ManyToOne(inversedBy: 'marks')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?EvaluatedCompetence $evaluated_competence = null;
+    // #[ORM\ManyToOne(inversedBy: 'evaluated_competence')]
+    // #[ORM\JoinColumn(nullable: false)]
+    // private ?EvaluatedCompetence $evaluated_competence = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
@@ -52,12 +52,12 @@ class Mark
         return $this->id;
     }
 
-    public function getValue(): ?int
+    public function getValue(): ?float
     {
         return $this->value;
     }
 
-    public function setValue(int $value): static
+    public function setValue(float $value): static
     {
         $this->value = $value;
 
@@ -88,17 +88,17 @@ class Mark
         return $this;
     }
 
-    public function getEvaluatedCompetence(): ?EvaluatedCompetence
-    {
-        return $this->evaluated_competence;
-    }
+    // public function getEvaluatedCompetence(): ?EvaluatedCompetence
+    // {
+    //     return $this->evaluated_competence;
+    // }
 
-    public function setEvaluatedCompetence(?EvaluatedCompetence $evaluated_competence): static
-    {
-        $this->evaluated_competence = $evaluated_competence;
+    // public function setEvaluatedCompetence(?EvaluatedCompetence $evaluated_competence): static
+    // {
+    //     $this->evaluated_competence = $evaluated_competence;
 
-        return $this;
-    }
+    //     return $this;
+    // }
 
     public function getSequence(): ?Sequence
     {

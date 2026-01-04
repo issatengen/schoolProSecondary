@@ -38,12 +38,14 @@ final class TermController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->persist($term);
-            $entityManager->flush();
-            $this->addFlash('success', 'The term has been created successfully.');
+
+            if ($entityManager->flush() === null) {
+                $this->addFlash('success', 'The term has been created successfully.');
+            }else {
+                $this->addFlash('error', 'There was an error creating the term. Please try again.');
+            }
 
             return $this->redirectToRoute('app_term_index', [], Response::HTTP_SEE_OTHER);
-        }else {
-            $this->addFlash('error', 'There was an error creating the term. Please try again.');
         }
 
         return $this->render('term/new.html.twig', [
@@ -71,11 +73,14 @@ final class TermController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();
-            $this->addFlash('success', 'The term has been updated successfully.');
+
+            if ($entityManager->flush() === null) {
+                $this->addFlash('success', 'The term has been updated successfully.');
+            }else {
+                $this->addFlash('error', 'There was an error updating the term. Please try again.');
+            }
 
             return $this->redirectToRoute('app_term_index', [], Response::HTTP_SEE_OTHER);
-        }else {
-            $this->addFlash('error', 'There was an error updating the term. Please try again.');
         }
 
         return $this->render('term/edit.html.twig', [

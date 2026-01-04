@@ -382,3 +382,15 @@ delete_edit.style.display='none';
 display_list.addEventListener('mouseover', function (){
   delete_edit.style.display='';
 });
+
+// Printing function
+function printPage(url) {
+  let printWindow = window.open(url);
+  printWindow.onload = function() {
+    printWindow.print();
+  };
+
+  printWindow.onafterprint = function(){
+    printWindow.close();
+  }
+}

@@ -19,6 +19,7 @@ class StudentForm extends AbstractType
     {
         $builder
             ->add('studentName')
+            ->add('matricule')
             ->add('studentLastName')
             ->add('dateOfBirth')
             ->add('sex', ChoiceType::class, [
@@ -33,10 +34,10 @@ class StudentForm extends AbstractType
 //                'class' => Classe::class,
 //                'choice_label' => 'classLabel',
 //            ])
-            ->add('user', EntityType::class, [
-                'class' => User::class,
-                'choice_label' => 'userName',
-            ])
+//            ->add('user', EntityType::class, [
+//                'class' => User::class,
+//                'choice_label' => 'userName',
+//            ])
             ->add('speciality', EntityType::class, [
                 'class' => Speciality::class,
                 'choice_label' => 'specialityLabel',

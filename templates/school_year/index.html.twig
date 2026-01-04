@@ -1,25 +1,25 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}SchoolYear index{% endblock %}
+{% block title %} LogixXYZ | {{ trans['school_year'] }}{% endblock %}
 
 {% block body %}
     <div class="pagetitle">
         <h1>School Year</h1>
         <nav>
             <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item active">School Years</li>
+            <li class="breadcrumb-item"><a href="{{ path('/') }}">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item active">{{ trans['school_year'] }}s</li>
             </ol>
         </nav>
     </div><!-- End Page Title -->
     <div class="row">
         <div class="col-md-6">
-            <input type="search" id="search" class="datatable-input form-control" placeholder="Search class">
+            <input type="search" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}">
         </div>
         <div class="col-md-3"></div>
         <div class="col-md-3" title="Exporter">
             <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
-                <a href="#" class="btn btn-danger btn-group-sm" title="Print / Imprimer">
+                <a href="#" class="btn btn-danger btn-group-sm" title="{{ trans['print'] }}">
                     <i class="bi bi-printer"></i>
                 </a>
                 <a href="#" class="btn btn-success btn-group-sm" title="Excel">
@@ -38,7 +38,8 @@
             <thead>
                 <tr>
                     <th>Id</th>
-                    <th>SchoolYearLabel</th>
+                    <th>{{ trans['code'] }}</th>
+                    <th>{{ trans['label'] }}</th>
                     <th>actions</th>
                 </tr>
             </thead>
@@ -46,6 +47,7 @@
             {% for school_year in school_years %}
                 <tr>
                     <td>{{ school_year.id }}</td>
+                    <td>{{ school_year.curentYear|date('Y')  }}</td>
                     <td>{{ school_year.schoolYearLabel }}</td>
                     <td>
                         <a href="{{ path('app_school_year_show', {'id': school_year.id}) }}" class="btn btn-sm btn-info" title="Show term to edit or delete">
@@ -58,7 +60,7 @@
                 </tr>
             {% else %}
                 <tr>
-                    <td colspan="3">no records found</td>
+                    <td colspan="3">{{ trans['no_data'] }}</td>
                 </tr>
             {% endfor %}
             </tbody>

@@ -1,4 +1,6 @@
-<form method="post" action="{{ path('app_student_delete', {'id': student.id}) }}" onsubmit="return confirm('Are you sure you want to delete this item?');">
+<form method="post" action="{{ path('app_student_delete', {'id': student.id}) }}" onsubmit="return confirm('{{ trans['sureToDelete'] }}');">
     <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ student.id) }}">
-    <button class="btn btn-danger btn-sm bi bi-trash">Delete</button>
+    <button class="btn btn-lg " title="{{ trans['delete'] }}">
+        <i class="bi bi-trash h2"></i>
+    </button>
 </form>

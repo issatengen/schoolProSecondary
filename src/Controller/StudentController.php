@@ -60,9 +60,8 @@ final class StudentController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
 
-            // Generate and set matricule
-            $matricule = 'PS'.date('Y') . strtoupper(bin2hex(random_bytes(4))); 
-            $student->setMatricule($matricule);
+            $user = $this->getUser();
+            $student->setUser($user);
             $student->setSpeciality($specialityId);
             $student->setClasse($classeId);
             $entityManager->persist($student);

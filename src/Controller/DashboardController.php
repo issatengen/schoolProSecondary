@@ -91,6 +91,110 @@ final class DashboardController extends AbstractController
             $subjectRanks[$subject->getSubjectLabel()] = array_slice($perf, 0, 3);
         }
 
+        // Calculate class performance metrics
+        $classes = $classeRepo->findAll();
+        $classMetrics = [];
+        $classLabels = [];
+        $classAverages = [];
+        $classPassRates = [];
+        
+        foreach ($classes as $classe) {
+            $classStudents = $studentRepo->findBy(['classe' => $classe]);
+            $classStudentsCount = count($classStudents);
+            
+            if ($classStudentsCount === 0) {
+                $classMetrics[] = [
+                    'class' => $classe,
+                    'studentCount' => 0,
+                    'average' => 0,
+                    'passRate' => 0,
+                    'passCount' => 0,
+                    'failCount' => 0
+                ];
+                $classLabels[] = $classe->getClassLabel() ?: $classe->getClassCode();
+                $classAverages[] = 0;
+                $classPassRates[] = 0;
+                continue;
+            }
+            
+            $totalAvg = 0;
+            $passCount = 0;
+            $failCount = 0;
+            $passThreshold = 10; // Pass if average >= 10
+            
+            foreach ($classStudents as $student) {
+                $studentMarks = $markRepo->findBy(['student' => $student]);
+                $subjectsAgg = [];
+                
+                foreach ($studentMarks as $m) {
+                    $sId = $m->getSubject()->getId();
+                    if (!isset($subjectsAgg[$sId])) {
+                        $subjectsAgg[$sId] = ['coef' => $m->getSubject()->getCoefficient(), 's1' => null, 's2' => null];
+                    }
+                    $seq = $m->getSequence()->getSequenceCode();
+                    if ($seq === 'SQC1') $subjectsAgg[$sId]['s1'] = $m->getValue();
+                    if ($seq === 'SQC2') $subjectsAgg[$sId]['s2'] = $m->getValue();
+                }
+                
+                $weightedSum = 0;
+                $totalCoef = 0;
+                foreach ($subjectsAgg as $sub) {
+                    if ($sub['s1'] !== null || $sub['s2'] !== null) {
+                        $v1 = $sub['s1'] ?? 0;
+                        $v2 = $sub['s2'] ?? 0;
+                        $avg = ($v1 + $v2) / 2;
+                        $weightedSum += $avg * $sub['coef'];
+                        $totalCoef += $sub['coef'];
+                    }
+                }
+                
+                $studentAvg = $totalCoef > 0 ? ($weightedSum / $totalCoef) : 0;
+                $totalAvg += $studentAvg;
+                
+                if ($studentAvg >= $passThreshold) {
+                    $passCount++;
+                } else {
+                    $failCount++;
+                }
+            }
+            
+            $classAverage = $totalAvg / $classStudentsCount;
+            $passRate = ($passCount / $classStudentsCount) * 100;
+            
+            $classMetrics[] = [
+                'class' => $classe,
+                'studentCount' => $classStudentsCount,
+                'average' => round($classAverage, 2),
+                'passRate' => round($passRate, 1),
+                'passCount' => $passCount,
+                'failCount' => $failCount
+            ];
+            
+            $classLabels[] = $classe->getClassLabel() ?: $classe->getClassCode();
+            $classAverages[] = round($classAverage, 2);
+            $classPassRates[] = round($passRate, 1);
+        }
+
+        // Calculate overall statistics
+        $totalAverageMarks = 0;
+        $marksCount = 0;
+        $passCount = 0;
+        $failCount = 0;
+        $allMarks = $markRepo->findAll();
+        
+        foreach ($allMarks as $mark) {
+            $totalAverageMarks += $mark->getValue();
+            $marksCount++;
+            if ($mark->getValue() >= 10) {
+                $passCount++;
+            } else {
+                $failCount++;
+            }
+        }
+        
+        $overallAverage = $marksCount > 0 ? ($totalAverageMarks / $marksCount) : 0;
+        $overallPassRate = $marksCount > 0 ? (($passCount / $marksCount) * 100) : 0;
+
         return $this->render('dashboard/index.html.twig', [
             'controller_name' => 'DashboardController',
             'totalStudents' => $totalStudents,
@@ -101,6 +205,14 @@ final class DashboardController extends AbstractController
             'topStudents' => $topStudents,
             'subjectRanks' => $subjectRanks,
             'students' => $students,
+            'classMetrics' => $classMetrics,
+            'classLabels' => $classLabels,
+            'classAverages' => $classAverages,
+            'classPassRates' => $classPassRates,
+            'overallAverage' => round($overallAverage, 2),
+            'overallPassRate' => round($overallPassRate, 1),
+            'totalPassCount' => $passCount,
+            'totalFailCount' => $failCount,
         ]);
     }
     #[Route('/contact', name: 'app_contact', methods: ['GET'])]

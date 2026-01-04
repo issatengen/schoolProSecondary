@@ -38,17 +38,18 @@
     <hr>
 
     <div class="bg-white p-4 rounded shadow-sm">
-        <table class="table table-bordered table-striped table-hover" id="table">
-            <thead>
+        <div style="overflow-x: auto;">
+            <table class="table table-bordered table-striped table-hover" id="table">
+                <thead>
             <tr >
-                <th>#</th>
-                <th>{{ trans['class'] }}</th>
-                <th>{{ trans['score'] }}</th>
-                <th>Sequence</th>
-                <th>{{ trans['subject'] }}</th>
-                <th>{{ trans['teacher'] }}</th>
-                <th>Date</th>
-                <th>actions</th>
+                <th style="width=12.5%">#</th>
+                <th style="width=12.5%; white-space: nowrap;">{{ trans['class'] }}</th>
+                <th style="width=12.5%; white-space: nowrap;">{{ trans['score'] }}</th>
+                <th style="width=12.5%; white-space: nowrap;">Sequence</th>
+                <th style="width=12.5%; white-space: nowrap;">{{ trans['subject'] }}</th>
+                <th style="width=12.5%; white-space: nowrap;">{{ trans['teacher'] }}</th>
+                <th style="width=12.5%; white-space: nowrap;">Date</th>
+                <th style="white-space: nowrap;">actions</th>
             </tr>
             </thead>
             <tbody>
@@ -58,11 +59,11 @@
                 {% if marks|length > 0 %}
                     {% for mark in marks %}
                         <tr>
-                            <td title="{{ mark.student.studentName ~ ' ' ~ mark.student.studentLastName }}">
-                                <span class="bg-light">{{ mark.student.matricule }}</span>
+                            <td title="{{ mark.student.matricule }}">
+                                <span class="bg-light">{{mark.student.studentName ~ ' ' ~ mark.student.studentLastName }}</span>
                             </td>
                             <td>
-                                <a href="{{ path('app_classe_show', {'id' : mark.student.classe.id} ) }}" class="badge bg-info">
+                                <a href="{{ path('app_classe_show', {'id' : mark.student.classe.id} ) }}" class="btn btn-sm shadow border">
                                     {{ mark.student.classe.classLabel }}
                                 </a>
                             </td>
@@ -87,11 +88,11 @@
                 {% if app.user.marks|length > 0 %}
                     {% for mark in app.user.marks %}
                         <tr>
-                            <td title="{{ mark.student.studentName ~ ' ' ~ mark.student.studentLastName }}">
-                                <span class="bg-light">{{ mark.student.matricule }}</span>
+                            <td title="{{ mark.student.matricule }}">
+                                <span class="bg-light">{{ mark.student.studentName ~ ' ' ~ mark.student.studentLastName }}</span>
                             </td>
                             <td>
-                                <a href="{{ path('app_classe_show', {'id' : mark.student.classe.id} ) }}" class="badge bg-secondary">
+                                <a href="{{ path('app_classe_show', {'id' : mark.student.classe.id} ) }}" class="btn btn-sm shadow border">
                                     {{ mark.student.classe.classLabel }}
                                 </a>
                             </td>
@@ -114,5 +115,6 @@
             {% endif %}
             </tbody>
         </table>
+        </div>
     </div>
 {% endblock %}
