@@ -46,6 +46,13 @@
                 </select>
             </div>
             <div class=" col-md-4 ">
+                <label for="user" class="form-label fw-bold">Register</label>
+                <select name="registration" class="form-select">
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                </select>
+            </div>
+            <div class=" col-md-4 ">
                 <label for="language" id="language" class="form-label fw-bold">{{ trans['language'] }}</label>
                 {{ form_widget(form.language, {'attr': {'class': 'form-control'}}) }}
             </div>

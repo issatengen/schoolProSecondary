@@ -53,12 +53,12 @@ final class MarkController extends AbstractController
             $entityManager->persist($mark);
             try {
                 $entityManager->flush();
-                $this->addFlash('success', 'The mark has been created successfully.');
+                $this->addFlash('success', sprintf('The mark for the student %s has been created successfully.', $stud->getstudentName()));
             } catch (\Exception $e) {
                 $this->addFlash('error', 'There was an error creating the mark. Please try again.'. $e->getMessage());
             }
 
-            return $this->redirectToRoute('app_student_show', ['id' => $stud->getId()], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('app_mark_index', [], Response::HTTP_SEE_OTHER);
         }
 
         $coefSubject = [

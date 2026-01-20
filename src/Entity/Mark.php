@@ -44,6 +44,9 @@ class Mark
     #[ORM\JoinColumn(nullable: false)]
     private ?Credit $credit = null;
 
+    #[ORM\ManyToOne(inversedBy: 'marks')]
+    private ?Registration $registration = null;
+
     // #[ORM\Column(type: Types::TEXT, nullable: true)]
     // private ?string $competence = null;
 
@@ -159,4 +162,16 @@ class Mark
 
     //     return $this;
     // }
+
+    public function getRegistration(): ?Registration
+    {
+        return $this->registration;
+    }
+
+    public function setRegistration(?Registration $registration): static
+    {
+        $this->registration = $registration;
+
+        return $this;
+    }
 }

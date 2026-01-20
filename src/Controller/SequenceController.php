@@ -74,11 +74,13 @@ final class SequenceController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();
-            $this->addFlash('success', 'The sequence has been updated successfully.');
+            if($entityManager->flush() === null){
+                $this->addFlash('success', 'The sequence has been updated successfully.');
+            }else{
+                $this->addFlash('error', 'There was an error updating the sequence. Please try again.');
+            }
 
             return $this->redirectToRoute('app_sequence_index', [], Response::HTTP_SEE_OTHER);
-        }else {
-            $this->addFlash('error', 'There was an error updating the sequence. Please try again.');
         }
 
         return $this->render('sequence/edit.html.twig', [

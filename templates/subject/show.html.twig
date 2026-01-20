@@ -40,9 +40,17 @@
         </tbody>
     </table>
 
-    <a href="{{ path('app_subject_index') }}">back to list</a>
+    {% set has_public_access = false %}
+    {% for role in app.user.roll %}
+        {% if role.roleCode in public_user %}
+            {% set has_public_access = true %}
+        {% endif %}
+    {% endfor %}
+    {% if has_public_access %}
+        <a href="{{ path('app_subject_index') }}" class="btn btn-outline-secondary"><i class="bi bi-list-ol"></i></a>
 
-    <a href="{{ path('app_subject_edit', {'id': subject.id}) }}">{{ trans['edit'] }}</a>
+        <a href="{{ path('app_subject_edit', {'id': subject.id}) }}" class="btn btn-outline-secondary">{{ trans['edit'] }}</a>
+    {% endif %}
 
     {{ include('subject/_delete_form.html.twig') }}
 {% endblock %}

@@ -1,42 +1,24 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LogixXYZ | {{ trans['dashboard'] }}{% endblock %}
+{% block title %}Dashboard{% endblock %}
 
 {% block body %}
-
-{% set has_public_access = false %}
-{% for role in app.user.roll %}
-    {% if role.roleCode in public_user %}
-        {% set has_public_access = true %}
-    {% endif %}
-{% endfor %}
-<div class="container-fluid mt-4">
-    <!-- Header Section -->
-    <div class="row mb-4">
-        <div class="col-md-8">
-            <h1 class="h3 mb-0" style="font-weight: 700;">{{ trans['dashboard'] }}</h1>
-            <p class="text-muted small mt-1">{{ trans['welcome'] }} • Last updated: {{ 'now'|date('d/m/Y H:i') }}</p>
+    <div class="container-fluid mt-4">
+        <!-- Header Section -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h1 class="h3 mb-0" style="font-weight: 700;">Tableau de Bord</h1>
+                <p class="text-muted small mt-1">Bienvenue {{ app.user.userName }} • Dernière mise à jour: {{ 'now'|date('d/m/Y H:i') }}</p>
+            </div>
+            <div class="col-md-4">
+                <form class="search-form d-flex align-items-center" method="POST" action="#">
+                    <input list="students" id="search" placeholder="Rechercher un étudiant..."
+                           title="Rechercher" class="datatable-input form-control form-control-sm">
+                </form>
+            </div>
         </div>
-        <div class="col-md-4 search-bar">
-            <form class="search-form d-flex align-items-center" method="POST" action="#">
-                <input list="students" id="search" placeholder="Search Students" title="{{ trans['search'] }}" class="datatable-input form-control form-control-sm">
-                <datalist id="students">
-                    {% if students is not empty %}
-                        {% for student in students %}
-                            <option>
-                                <a href="{{ path('app_student_show', {'id' : student.id}) }}">
-                                    {{ student.studentName ~ ' ' ~ student.studentLastName ~ ' - ' ~ student.classe.classCode ~ ' ' ~ student.speciality.specialityCode }}
-                                </a>
-                            </option>
-                        {% endfor %}
-                    {% endif %}
-                </datalist>
-            </form>
-        </div>
-    </div>
-    <hr class="mb-4">
+        <hr class="mb-4">
 
-    {% if has_public_access %}
         <!-- KPI Cards Section -->
         <div class="row mb-4">
             <div class="col-sm-6 col-md-3">
@@ -44,13 +26,13 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <p class="text-muted small mb-1">Total Students</p>
+                                <p class="text-muted small mb-1">Total Étudiants</p>
                                 <h3 class="mb-0" style="font-weight: 700;">{{ totalStudents }}</h3>
                             </div>
                             <i class="bi bi-people-fill text-success" style="font-size: 1.5rem; opacity: 0.5;"></i>
                         </div>
                         <small class="text-muted">
-                            <a href="{{ path('app_student_index') }}" class="text-decoration-none">View all →</a>
+                            <a href="{{ path('app_student_index') }}" class="text-decoration-none">Voir tous →</a>
                         </small>
                     </div>
                 </div>
@@ -67,7 +49,7 @@
                             <i class="bi bi-building text-info" style="font-size: 1.5rem; opacity: 0.5;"></i>
                         </div>
                         <small class="text-muted">
-                            <a href="{{ path('app_classe_index') }}" class="text-decoration-none">View all →</a>
+                            <a href="{{ path('app_classe_index') }}" class="text-decoration-none">Voir toutes →</a>
                         </small>
                     </div>
                 </div>
@@ -78,13 +60,13 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <p class="text-muted small mb-1">Subjects</p>
+                                <p class="text-muted small mb-1">Matières</p>
                                 <h3 class="mb-0" style="font-weight: 700;">{{ totalSubjects }}</h3>
                             </div>
                             <i class="bi bi-book-fill text-warning" style="font-size: 1.5rem; opacity: 0.5;"></i>
                         </div>
                         <small class="text-muted">
-                            <a href="{{ path('app_subject_index') }}" class="text-decoration-none">View all →</a>
+                            <a href="{{ path('app_subject_index') }}" class="text-decoration-none">Voir toutes →</a>
                         </small>
                     </div>
                 </div>
@@ -95,13 +77,13 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <p class="text-muted small mb-1">Staff Members</p>
+                                <p class="text-muted small mb-1">Personnel</p>
                                 <h3 class="mb-0" style="font-weight: 700;">{{ totalUsers }}</h3>
                             </div>
-                            <i class="bi bi-people text-danger" style="font-size: 1.5rem; opacity: 0.5;"></i>
+                            <i class="bi bi-people text-purple" style="font-size: 1.5rem; opacity: 0.5;"></i>
                         </div>
                         <small class="text-muted">
-                            <a href="{{ path('app_user_index') }}" class="text-decoration-none">View all →</a>
+                            <a href="{{ path('app_user_index') }}" class="text-decoration-none">Voir tous →</a>
                         </small>
                     </div>
                 </div>
@@ -113,33 +95,33 @@
             <div class="col-md-6">
                 <div class="card border-0 shadow-sm">
                     <div class="card-header bg-white border-bottom p-3">
-                        <h6 class="mb-0" style="font-weight: 600;">Overall Performance</h6>
+                        <h6 class="mb-0" style="font-weight: 600;">Performance Globale</h6>
                     </div>
                     <div class="card-body">
                         <div class="row text-center">
                             <div class="col-6">
                                 <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 15px;">
-                                    <p class="text-muted small mb-1">Class Average</p>
+                                    <p class="text-muted small mb-1">Moyenne Générale</p>
                                     <h4 class="mb-0" style="font-weight: 700; color: #2196F3;">{{ overallAverage }}/20</h4>
                                 </div>
                             </div>
                             <div class="col-6">
                                 <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 15px;">
-                                    <p class="text-muted small mb-1">Pass Rate</p>
+                                    <p class="text-muted small mb-1">Taux de Réussite</p>
                                     <h4 class="mb-0" style="font-weight: 700; color: #4CAF50;">{{ overallPassRate }}%</h4>
                                 </div>
                             </div>
                         </div>
                         <div style="background: #e8f5e9; padding: 15px; border-radius: 8px; margin-top: 10px;">
-                            <p class="text-muted small mb-2">Pass/Fail Distribution</p>
+                            <p class="text-muted small mb-2">Répartition Réussite/Échec</p>
                             <div class="d-flex gap-2">
                                 <div style="flex: 1; text-align: center;">
                                     <p class="mb-1" style="font-weight: 600; color: #4CAF50;">{{ totalPassCount }}</p>
-                                    <small class="text-muted">Passed</small>
+                                    <small class="text-muted">Réussites</small>
                                 </div>
                                 <div style="flex: 1; text-align: center;">
                                     <p class="mb-1" style="font-weight: 600; color: #f44336;">{{ totalFailCount }}</p>
-                                    <small class="text-muted">Failed</small>
+                                    <small class="text-muted">Échecs</small>
                                 </div>
                             </div>
                         </div>
@@ -150,7 +132,7 @@
             <div class="col-md-6">
                 <div class="card border-0 shadow-sm">
                     <div class="card-header bg-white border-bottom p-3">
-                        <h6 class="mb-0" style="font-weight: 600;">Class Success Rates</h6>
+                        <h6 class="mb-0" style="font-weight: 600;">Taux de Réussite par Classe</h6>
                     </div>
                     <div class="card-body">
                         <div style="max-height: 280px; overflow-y: auto;">
@@ -159,7 +141,7 @@
                                     <div style="margin-bottom: 12px;">
                                         <div class="d-flex justify-content-between align-items-center mb-1">
                                             <small style="font-weight: 500;">{{ metric.class.classLabel ?: metric.class.classCode }}</small>
-                                            <span class="badge" style="background-color: {% if metric.passRate >= 70 %}#4CAF50{% elseif metric.passRate >= 50 %}#FF9800{% else %}#f44336{% endif %};">{{ metric.passRate }}%</span>
+                                            <span class="badge" style="background-color: {% if metric.passRate >= 70 %}#4CAF50{% elseif metric.passRate >= 50 %}#FF9800{% else %}#f44336{% endif %};">{{ metric.passRate|round(1) }}%</span>
                                         </div>
                                         <div style="background: #e0e0e0; height: 6px; border-radius: 3px; overflow: hidden;">
                                             <div style="background-color: {% if metric.passRate >= 70 %}#4CAF50{% elseif metric.passRate >= 50 %}#FF9800{% else %}#f44336{% endif %}; height: 100%; width: {{ metric.passRate }}%; border-radius: 3px;"></div>
@@ -167,7 +149,7 @@
                                     </div>
                                 {% endfor %}
                             {% else %}
-                                <p class="text-muted text-center small py-3">No data available</p>
+                                <p class="text-muted text-center small py-3">Aucune donnée disponible</p>
                             {% endif %}
                         </div>
                     </div>
@@ -180,7 +162,7 @@
             <div class="col-lg-6">
                 <div class="card border-0 shadow-sm">
                     <div class="card-header bg-white border-bottom p-3">
-                        <h6 class="mb-0" style="font-weight: 600;">Class Averages</h6>
+                        <h6 class="mb-0" style="font-weight: 600;">Moyennes par Classe</h6>
                     </div>
                     <div class="card-body">
                         <canvas id="classAveragesChart" height="200"></canvas>
@@ -191,7 +173,7 @@
             <div class="col-lg-6">
                 <div class="card border-0 shadow-sm">
                     <div class="card-header bg-white border-bottom p-3">
-                        <h6 class="mb-0" style="font-weight: 600;">Pass Rate by Class</h6>
+                        <h6 class="mb-0" style="font-weight: 600;">Taux de Réussite par Classe</h6>
                     </div>
                     <div class="card-body">
                         <canvas id="classPassRatesChart" height="200"></canvas>
@@ -205,42 +187,50 @@
             <div class="col-lg-6 mb-4">
                 <div class="card border-0 shadow-sm">
                     <div class="card-header bg-white border-bottom p-3">
-                        <h6 class="mb-0" style="font-weight: 600;">Top 5 Students</h6>
+                        <h6 class="mb-0" style="font-weight: 600;">Top 5 Étudiants</h6>
                     </div>
                     <div class="card-body p-0">
                         <div class="table-responsive">
                             <table class="table table-sm mb-0">
                                 <thead style="background: #f5f5f5; border-bottom: 1px solid #e0e0e0;">
-                                    <tr>
-                                        <th class="text-muted small" style="font-weight: 600;">Rank</th>
-                                        <th class="text-muted small" style="font-weight: 600;">Name</th>
-                                        <th class="text-end text-muted small" style="font-weight: 600;">Average</th>
-                                    </tr>
+                                <tr>
+                                    <th class="text-muted small" style="font-weight: 600;">Rang</th>
+                                    <th class="text-muted small" style="font-weight: 600;">Nom</th>
+                                    <th class="text-muted small" style="font-weight: 600;">Classe</th>
+                                    <th class="text-end text-muted small" style="font-weight: 600;">Moyenne</th>
+                                </tr>
                                 </thead>
                                 <tbody>
-                                    {% if topStudents is empty %}
-                                        <tr><td colspan="3" class="text-center py-3 text-muted small">{{ trans['no_data'] }}</td></tr>
-                                    {% else %}
-                                        {% for item in topStudents %}
-                                            <tr style="border-bottom: 1px solid #f0f0f0;">
-                                                <td>
-                                                    {% if loop.index == 1 %}
-                                                        <span class="badge bg-warning text-dark">🥇</span>
-                                                    {% elseif loop.index == 2 %}
-                                                        <span class="badge bg-secondary">🥈</span>
-                                                    {% elseif loop.index == 3 %}
-                                                        <span class="badge" style="background-color: #CD7F32;">🥉</span>
-                                                    {% else %}
-                                                        <span class="badge bg-light text-dark">#{{ loop.index }}</span>
-                                                    {% endif %}
-                                                </td>
-                                                <td class="small">{{ item.student.getStudentName() }} {{ item.student.getStudentLastName() }}</td>
-                                                <td class="text-end small">
-                                                    <span style="font-weight: 600; color: #2196F3;">{{ item.avg|number_format(2, '.', ',') }}</span>
-                                                </td>
-                                            </tr>
-                                        {% endfor %}
-                                    {% endif %}
+                                {% if topStudents is empty %}
+                                    <tr><td colspan="4" class="text-center py-3 text-muted small">Aucune donnée</td></tr>
+                                {% else %}
+                                    {% for item in topStudents %}
+                                        <tr style="border-bottom: 1px solid #f0f0f0;">
+                                            <td>
+                                                {% if loop.index == 1 %}
+                                                    <span class="badge bg-warning text-dark">🥇</span>
+                                                {% elseif loop.index == 2 %}
+                                                    <span class="badge bg-secondary">🥈</span>
+                                                {% elseif loop.index == 3 %}
+                                                    <span class="badge" style="background-color: #CD7F32;">🥉</span>
+                                                {% else %}
+                                                    <span class="badge bg-light text-dark">#{{ loop.index }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="small">{{ item.student.studentName }} {{ item.student.studentLastName }}</td>
+                                            <td class="small">
+                                                {% if item.student.classe %}
+                                                    {{ item.student.classe.classCode }}
+                                                {% else %}
+                                                    -
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-end small">
+                                                <span style="font-weight: 600; color: #2196F3;">{{ item.avg }}</span>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% endif %}
                                 </tbody>
                             </table>
                         </div>
@@ -251,38 +241,38 @@
             <div class="col-lg-6 mb-4">
                 <div class="card border-0 shadow-sm">
                     <div class="card-header bg-white border-bottom p-3">
-                        <h6 class="mb-0" style="font-weight: 600;">Recently Registered</h6>
+                        <h6 class="mb-0" style="font-weight: 600;">Derniers Inscrits</h6>
                     </div>
                     <div class="card-body p-0">
                         <div class="table-responsive">
                             <table class="table table-sm mb-0">
                                 <thead style="background: #f5f5f5; border-bottom: 1px solid #e0e0e0;">
-                                    <tr>
-                                        <th class="text-muted small" style="font-weight: 600;">#</th>
-                                        <th class="text-muted small" style="font-weight: 600;">Matricule</th>
-                                        <th class="text-muted small" style="font-weight: 600;">Name</th>
-                                        <th class="text-muted small" style="font-weight: 600;">Class</th>
-                                    </tr>
+                                <tr>
+                                    <th class="text-muted small" style="font-weight: 600;">#</th>
+                                    <th class="text-muted small" style="font-weight: 600;">Matricule</th>
+                                    <th class="text-muted small" style="font-weight: 600;">Nom</th>
+                                    <th class="text-muted small" style="font-weight: 600;">Classe</th>
+                                </tr>
                                 </thead>
                                 <tbody>
-                                    {% if recentStudents is empty %}
-                                        <tr><td colspan="4" class="text-center py-3 text-muted small">{{ trans['no_data'] }}</td></tr>
-                                    {% else %}
-                                        {% for s in recentStudents %}
-                                            <tr style="border-bottom: 1px solid #f0f0f0;">
-                                                <td><small>{{ loop.index }}</small></td>
-                                                <td><small class="text-muted">{{ s.getMatricule() }}</small></td>
-                                                <td><small>{{ s.getStudentName() }} {{ s.getStudentLastName() }}</small></td>
-                                                <td>
-                                                    {% if s.getClasse() %}
-                                                        <small class="badge bg-light text-dark">{{ s.getClasse().getClassLabel() ?: s.getClasse().getClassCode() }}</small>
-                                                    {% else %}
-                                                        <small class="text-muted">—</small>
-                                                    {% endif %}
-                                                </td>
-                                            </tr>
-                                        {% endfor %}
-                                    {% endif %}
+                                {% if recentStudents is empty %}
+                                    <tr><td colspan="4" class="text-center py-3 text-muted small">Aucune donnée</td></tr>
+                                {% else %}
+                                    {% for s in recentStudents %}
+                                        <tr style="border-bottom: 1px solid #f0f0f0;">
+                                            <td><small>{{ loop.index }}</small></td>
+                                            <td><small class="text-muted">{{ s.matricule }}</small></td>
+                                            <td><small>{{ s.studentName }} {{ s.studentLastName }}</small></td>
+                                            <td>
+                                                {% if s.classe %}
+                                                    <small class="badge bg-light text-dark">{{ s.classe.classCode }}</small>
+                                                {% else %}
+                                                    <small class="text-muted">—</small>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% endif %}
                                 </tbody>
                             </table>
                         </div>
@@ -293,25 +283,24 @@
 
         <!-- Best Per Subject Section -->
         {% if subjectRanks is not empty %}
-        <div class="row mb-4">
-            <div class="col-12">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-header bg-white border-bottom p-3">
-                        <h6 class="mb-0" style="font-weight: 600;">Top Performers by Subject</h6>
-                    </div>
-                    <div class="card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table mb-0">
-                                <thead style="background: #f5f5f5; border-bottom: 2px solid #e0e0e0;">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-bottom p-3">
+                            <h6 class="mb-0" style="font-weight: 600;">Meilleurs par Matière</h6>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table mb-0">
+                                    <thead style="background: #f5f5f5; border-bottom: 2px solid #e0e0e0;">
                                     <tr>
-                                        <th class="text-muted small" style="font-weight: 600; padding: 15px;">Subject</th>
-                                        <th class="text-muted small" style="font-weight: 600; padding: 15px;">Rank</th>
-                                        <th class="text-muted small" style="font-weight: 600; padding: 15px;">Student Name</th>
-                                        <th class="text-end text-muted small" style="font-weight: 600; padding: 15px;">Average</th>
+                                        <th class="text-muted small" style="font-weight: 600; padding: 15px;">Matière</th>
+                                        <th class="text-muted small" style="font-weight: 600; padding: 15px;">Rang</th>
+                                        <th class="text-muted small" style="font-weight: 600; padding: 15px;">Étudiant</th>
+                                        <th class="text-end text-muted small" style="font-weight: 600; padding: 15px;">Note</th>
                                     </tr>
-                                </thead>
-                                <tbody>
-                                    {% set rowCount = 0 %}
+                                    </thead>
+                                    <tbody>
                                     {% for label, performers in subjectRanks %}
                                         {% if performers is not empty %}
                                             {% for p in performers %}
@@ -331,147 +320,131 @@
                                                         {% endif %}
                                                     </td>
                                                     <td style="padding: 15px;">
-                                                        <small>{{ p.student.getStudentName() }} {{ p.student.getStudentLastName() }}</small>
+                                                        <small>{{ p.student.studentName }} {{ p.student.studentLastName }}</small>
                                                     </td>
                                                     <td class="text-end" style="padding: 15px;">
-                                                        <span style="font-weight: 600; color: #4CAF50; font-size: 0.95rem;">{{ p.avg|number_format(2, '.', ',') }}</span>
+                                                        <span style="font-weight: 600; color: #4CAF50; font-size: 0.95rem;">{{ p.avg }}</span>
                                                     </td>
                                                 </tr>
                                             {% endfor %}
                                         {% else %}
                                             <tr style="border-bottom: 1px solid #f0f0f0;">
                                                 <td style="padding: 15px; font-weight: 600; color: #2196F3;">{{ label }}</td>
-                                                <td colspan="3" class="text-center text-muted small py-3">No data available</td>
+                                                <td colspan="3" class="text-center text-muted small py-3">Aucune donnée</td>
                                             </tr>
                                         {% endif %}
                                     {% endfor %}
-                                </tbody>
-                            </table>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
         {% endif %}
+    </div>
 
-        {% else %}
-        <!-- Teacher View -->
-        <div class="row mb-4">
-            {% for subjects in app.user.subjct %}
-                {% set totalSubjects = subjects|length %}
-                <div class="col-md-4 mb-3">
-                    <div class="card border shadow-sm h-100" style="border-left: 4px solid #FF9800;">
-                        <div class="card-body">
-                            <p class="text-muted small mb-2">Subject Assigned</p>
-                            <h5 class="mb-2" style="font-weight: 600;">{{ subjects.subjectCode }}</h5>
-                            <h6 class="text-muted small mb-3">{{ subjects.subjectLabel }}</h6>
-                            <a href="{{ path('app_subject_show', {'id': subjects.id}) }}" class="btn btn-sm btn-outline-primary">{{ trans['show'] }} →</a>
-                        </div>
-                    </div>
-                </div>
-            {% endfor %}
-        </div>
-    {% endif %}
-</div>
+    <!-- Chart.js Script -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Class Averages Chart
+            const classLabels = {{ classLabels|json_encode|raw }};
+            const classAveragesData = {{ classAverages|json_encode|raw }};
 
-<!-- Chart.js Script -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Class Averages Chart
-    const classLabels = {{ classLabels|json_encode|raw }};
-    const classAveragesData = {{ classAverages|json_encode|raw }};
-    
-    if (classLabels.length > 0 && document.getElementById('classAveragesChart')) {
-        const ctx = document.getElementById('classAveragesChart').getContext('2d');
-        new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: classLabels,
-                datasets: [{
-                    label: 'Average Score (out of 20)',
-                    data: classAveragesData,
-                    backgroundColor: [
-                        '#2196F3', '#4CAF50', '#FF9800', '#f44336',
-                        '#9C27B0', '#00BCD4', '#FFEB3B', '#795548'
-                    ],
-                    borderRadius: 6,
-                    borderSkipped: false
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: true,
-                plugins: {
-                    legend: { display: false }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        max: 20,
-                        ticks: { font: { size: 11 } }
+            if (classLabels.length > 0 && document.getElementById('classAveragesChart')) {
+                const ctx = document.getElementById('classAveragesChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: classLabels,
+                        datasets: [{
+                            label: 'Moyenne (sur 20)',
+                            data: classAveragesData,
+                            backgroundColor: [
+                                '#2196F3', '#4CAF50', '#FF9800', '#f44336',
+                                '#9C27B0', '#00BCD4', '#FFEB3B', '#795548'
+                            ],
+                            borderRadius: 6,
+                            borderSkipped: false
+                        }]
                     },
-                    x: {
-                        ticks: { font: { size: 10 } }
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 20,
+                                ticks: { font: { size: 11 } }
+                            },
+                            x: {
+                                ticks: { font: { size: 10 } }
+                            }
+                        }
                     }
-                }
+                });
+            }
+
+            // Pass Rates Chart
+            const classPassRatesData = {{ classPassRates|json_encode|raw }};
+
+            if (classLabels.length > 0 && document.getElementById('classPassRatesChart')) {
+                const ctx2 = document.getElementById('classPassRatesChart').getContext('2d');
+                new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: classLabels,
+                        datasets: [{
+                            data: classPassRatesData,
+                            backgroundColor: [
+                                '#4CAF50', '#2196F3', '#FF9800', '#f44336',
+                                '#9C27B0', '#00BCD4', '#FFEB3B', '#795548'
+                            ],
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { font: { size: 11 } } }
+                        }
+                    }
+                });
             }
         });
-    }
+    </script>
 
-    // Pass Rates Chart
-    const classPassRatesData = {{ classPassRates|json_encode|raw }};
-    
-    if (classLabels.length > 0 && document.getElementById('classPassRatesChart')) {
-        const ctx2 = document.getElementById('classPassRatesChart').getContext('2d');
-        new Chart(ctx2, {
-            type: 'doughnut',
-            data: {
-                labels: classLabels,
-                datasets: [{
-                    data: classPassRatesData,
-                    backgroundColor: [
-                        '#4CAF50', '#2196F3', '#FF9800', '#f44336',
-                        '#9C27B0', '#00BCD4', '#FFEB3B', '#795548'
-                    ],
-                    borderColor: '#fff',
-                    borderWidth: 2
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: true,
-                plugins: {
-                    legend: { position: 'bottom', labels: { font: { size: 11 } } }
-                }
-            }
-        });
-    }
-});
-</script>
+    <style>
+        .card {
+            transition: all 0.3s ease;
+        }
 
-<style>
-    .card {
-        transition: all 0.3s ease;
-    }
-    
-    .card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 16px rgba(0,0,0,0.1) !important;
-    }
-    
-    .table-responsive {
-        border-radius: 8px;
-    }
-    
-    .table tbody tr:last-child {
-        border-bottom: none !important;
-    }
-    
-    .badge {
-        font-size: 0.75rem;
-        padding: 0.35em 0.65em;
-    }
-</style>
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1) !important;
+        }
+
+        .table-responsive {
+            border-radius: 8px;
+        }
+
+        .table tbody tr:last-child {
+            border-bottom: none !important;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 0.35em 0.65em;
+        }
+
+        .text-purple {
+            color: #9C27B0;
+        }
+    </style>
 {% endblock %}
-

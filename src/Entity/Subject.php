@@ -63,6 +63,18 @@ class Subject
     #[ORM\OneToMany(targetEntity: EvaluatedCompetence::class, mappedBy: 'subject')]
     private Collection $evaluatedCompetences;
 
+    /**
+     * @var Collection<int, Coefficient>
+     */
+    #[ORM\OneToMany(targetEntity: Coefficient::class, mappedBy: 'subject')]
+    private Collection $coefficients;
+
+    /**
+     * @var Collection<int, SubjectGroup>
+     */
+    #[ORM\ManyToMany(targetEntity: SubjectGroup::class, mappedBy: 'subject')]
+    private Collection $subjectGroups;
+
     public function __construct()
     {
         $this->users = new ArrayCollection();
@@ -71,6 +83,8 @@ class Subject
         $this->classe = new ArrayCollection();
         $this->credits = new ArrayCollection();
         $this->evaluatedCompetences = new ArrayCollection();
+        $this->coefficients = new ArrayCollection();
+        $this->subjectGroups = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -270,6 +284,63 @@ class Subject
             if ($evaluatedCompetence->getSubject() === $this) {
                 $evaluatedCompetence->setSubject(null);
             }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Coefficient>
+     */
+    public function getCoefficients(): Collection
+    {
+        return $this->coefficients;
+    }
+
+    public function addCoefficient(Coefficient $coefficient): static
+    {
+        if (!$this->coefficients->contains($coefficient)) {
+            $this->coefficients->add($coefficient);
+            $coefficient->setSubject($this);
+        }
+
+        return $this;
+    }
+
+    public function removeCoefficient(Coefficient $coefficient): static
+    {
+        if ($this->coefficients->removeElement($coefficient)) {
+            // set the owning side to null (unless already changed)
+            if ($coefficient->getSubject() === $this) {
+                $coefficient->setSubject(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, SubjectGroup>
+     */
+    public function getSubjectGroups(): Collection
+    {
+        return $this->subjectGroups;
+    }
+
+    public function addSubjectGroup(SubjectGroup $subjectGroup): static
+    {
+        if (!$this->subjectGroups->contains($subjectGroup)) {
+            $this->subjectGroups->add($subjectGroup);
+            $subjectGroup->addSubject($this);
+        }
+
+        return $this;
+    }
+
+    public function removeSubjectGroup(SubjectGroup $subjectGroup): static
+    {
+        if ($this->subjectGroups->removeElement($subjectGroup)) {
+            $subjectGroup->removeSubject($this);
         }
 
         return $this;

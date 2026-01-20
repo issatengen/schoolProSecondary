@@ -1,0 +1,43 @@
+
+<div class="me-5 border p-4 bg-white rounded shadow-sm">
+    {{ form_start(form) }}
+        <div class="row">
+            <div class="col-md-4 ">
+                <label for="name" class="form-label fw-bold">{{ trans['name'] }}</label>
+                {{ form_widget(form.name, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-4 ">
+                <label for="code" class="form-label fw-bold">{{ trans['code'] }}</label>
+                {{ form_widget(form.code, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-4 ">
+                <label for="address" class="form-label fw-bold">{{ trans['address'] }}</label>
+                {{ form_widget(form.address, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-4 ">
+                <label for="city" class="form-label fw-bold">City</label>
+                {{ form_widget(form.city, {'attr': {'class': 'form-control'}}) }}
+            </div>
+           <div class=" col-md-4 ">
+               <label for="logo" class="form-label fw-bold">Logo</label>
+               {{ form_widget(form.logo, {'attr': {'class': 'form-control', 'title': 'Logo'}}) }}
+           </div>
+           <div class=" col-md-8 ">
+               <label for="users" class="form-label fw-bold">Users</label>
+               {{ form_widget(form.users, {'attr': {'title': 'Users', 'multiple': true}}) }}
+           </div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col-md-6">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="bi bi-check-circle"></i>
+                    {{ trans['save'] }}
+                </button>
+                <a href="{{ path('app_mark_index') }}" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-x-circle"></i>
+                    Cancel
+                </a>
+            </div>
+        </div>
+    {{ form_end(form) }}

@@ -8,6 +8,7 @@ use App\Entity\Sequence;
 use App\Entity\Speciality;
 use App\Entity\Mark;
 use App\Entity\Classe;
+use App\Entity\Registration;
 use App\Form\StudentForm;
 use App\Repository\StudentRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -39,6 +40,7 @@ final class StudentController extends AbstractController
             return $this->redirectToRoute('app_login');
         }
         $student = new Student();
+        $registration = new Registration();
         $form = $this->createForm(StudentForm::class, $student);
         $form->handleRequest($request);
         $classeId = $entityManager->getRepository(Classe::class)->find($id);
@@ -60,12 +62,23 @@ final class StudentController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
 
+            $registrationData = $request->request->get('registration');
+            
+            if($registrationData == 'Yes'){
+                $code = 'REG'. date('Ymd');
+                $registration->setCode($code);
+                $registration->setDate(new \DateTime(date('Y-m-d H:i:s')));
+                $registration->setStatus('A');
+                $registration->setStudent($student);
+
+                $student->addRegistration($registration);
+            }
             $user = $this->getUser();
             $student->setUser($user);
             $student->setSpeciality($specialityId);
             $student->setClasse($classeId);
             $entityManager->persist($student);
-            $entityManager->flush();
+            $entityManager->flush(); 
             if($entityManager->flush() === null){
                 $this->addFlash('success', 'The student has been created successfully.');
             }else{

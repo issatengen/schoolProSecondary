@@ -11,10 +11,10 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/subject')]
+#[Route('/subjects')]
 final class SubjectController extends AbstractController
 {
-    #[Route(name: 'app_subject_index', methods: ['GET'])]
+    #[Route( name: 'app_subject_index', methods: ['GET'])]
     public function index(SubjectRepository $subjectRepository): Response
     {
         if($this->getUser() == null){

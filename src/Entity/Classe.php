@@ -45,6 +45,14 @@ class Classe
     #[ORM\OneToMany(targetEntity: EvaluatedCompetence::class, mappedBy: 'classe')]
     private Collection $evaluatedCompetences;
 
+    #[ORM\ManyToOne(inversedBy: 'schoolYear')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?School $school = null;
+
+    #[ORM\ManyToOne(inversedBy: 'classes')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?SchoolYear $shoolYear = null;
+
     public function __construct()
     {
         $this->students = new ArrayCollection();
@@ -192,6 +200,30 @@ class Classe
                 $evaluatedCompetence->setClasse(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getSchool(): ?School
+    {
+        return $this->school;
+    }
+
+    public function setSchool(?School $school): static
+    {
+        $this->school = $school;
+
+        return $this;
+    }
+
+    public function getShoolYear(): ?SchoolYear
+    {
+        return $this->shoolYear;
+    }
+
+    public function setShoolYear(?SchoolYear $shoolYear): static
+    {
+        $this->shoolYear = $shoolYear;
 
         return $this;
     }

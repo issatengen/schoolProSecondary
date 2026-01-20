@@ -28,9 +28,23 @@ class SchoolYear
     #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
     private ?\DateTime $curentYear = null;
 
+    /**
+     * @var Collection<int, Classe>
+     */
+    #[ORM\OneToMany(targetEntity: Classe::class, mappedBy: 'shoolYear')]
+    private Collection $classes;
+
+    /**
+     * @var Collection<int, Term>
+     */
+    #[ORM\OneToMany(targetEntity: Term::class, mappedBy: 'schoolYear')]
+    private Collection $terms;
+
     public function __construct()
     {
         $this->sequences = new ArrayCollection();
+        $this->classes = new ArrayCollection();
+        $this->terms = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -88,6 +102,66 @@ class SchoolYear
     public function setCurentYear(?\DateTime $curentYear): static
     {
         $this->curentYear = $curentYear;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Classe>
+     */
+    public function getClasses(): Collection
+    {
+        return $this->classes;
+    }
+
+    public function addClass(Classe $class): static
+    {
+        if (!$this->classes->contains($class)) {
+            $this->classes->add($class);
+            $class->setShoolYear($this);
+        }
+
+        return $this;
+    }
+
+    public function removeClass(Classe $class): static
+    {
+        if ($this->classes->removeElement($class)) {
+            // set the owning side to null (unless already changed)
+            if ($class->getShoolYear() === $this) {
+                $class->setShoolYear(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Term>
+     */
+    public function getTerms(): Collection
+    {
+        return $this->terms;
+    }
+
+    public function addTerm(Term $term): static
+    {
+        if (!$this->terms->contains($term)) {
+            $this->terms->add($term);
+            $term->setSchoolYear($this);
+        }
+
+        return $this;
+    }
+
+    public function removeTerm(Term $term): static
+    {
+        if ($this->terms->removeElement($term)) {
+            // set the owning side to null (unless already changed)
+            if ($term->getSchoolYear() === $this) {
+                $term->setSchoolYear(null);
+            }
+        }
 
         return $this;
     }

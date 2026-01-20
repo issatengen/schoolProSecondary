@@ -24,6 +24,10 @@ class Term
     #[ORM\OneToMany(targetEntity: Sequence::class, mappedBy: 'term')]
     private Collection $sequences;
 
+    #[ORM\ManyToOne(inversedBy: 'terms')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?SchoolYear $schoolYear = null;
+
     public function __construct()
     {
         $this->sequences = new ArrayCollection();
@@ -72,6 +76,18 @@ class Term
                 $sequence->setTerm(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getSchoolYear(): ?SchoolYear
+    {
+        return $this->schoolYear;
+    }
+
+    public function setSchoolYear(?SchoolYear $schoolYear): static
+    {
+        $this->schoolYear = $schoolYear;
 
         return $this;
     }

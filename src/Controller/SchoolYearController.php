@@ -40,13 +40,14 @@ final class SchoolYearController extends AbstractController
             $schoolYear->setCurentYear(new \DateTime());
             $entityManager->persist($schoolYear);
             $entityManager->flush();
-            $this->addFlash('success', 'The school year has been created successfully.');
+            if($entityManager->flush() === null){
+                $this->addFlash('success', 'The school year has been created successfully.');
+            }else{
+                $this->addFlash('error', 'There was an error creating the school year. Please try again.');
+            }
 
             return $this->redirectToRoute('app_school_year_index', [], Response::HTTP_SEE_OTHER);
-        }else {
-            $this->addFlash('error', 'There was an error creating the school year. Please try again.');
         }
-
         return $this->render('school_year/new.html.twig', [
             'school_year' => $schoolYear,
             'form' => $form,
@@ -74,12 +75,13 @@ final class SchoolYearController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->flush();
-            $this->addFlash('success', 'The school year has been updated successfully.');
+            if($entityManager->flush() === null){
+                $this->addFlash('success', 'The school year has been updated successfully.');
+            }else{
+                $this->addFlash('error', 'There was an error updating the school year. Please try again.');
+            }
 
             return $this->redirectToRoute('app_school_year_index', [], Response::HTTP_SEE_OTHER);
-        }else {
-            $this->addFlash('error', 'There was an error updating the school year. Please try again.');
         }
 
         return $this->render('school_year/edit.html.twig', [

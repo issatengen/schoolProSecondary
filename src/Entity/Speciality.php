@@ -33,10 +33,28 @@ class Speciality
     #[ORM\OneToMany(targetEntity: Student::class, mappedBy: 'speciality')]
     private Collection $students;
 
+    /**
+     * @var Collection<int, Coefficient>
+     */
+    #[ORM\OneToMany(targetEntity: Coefficient::class, mappedBy: 'speciality')]
+    private Collection $coefficients;
+
+    /**
+     * @var Collection<int, SubjectGroup>
+     */
+    #[ORM\ManyToMany(targetEntity: SubjectGroup::class, mappedBy: 'speciality')]
+    private Collection $subjectGroups;
+
+    #[ORM\ManyToOne(inversedBy: 'speciality')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Level $level = null;
+
     public function __construct()
     {
         $this->class = new ArrayCollection();
         $this->students = new ArrayCollection();
+        $this->coefficients = new ArrayCollection();
+        $this->subjectGroups = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -118,6 +136,75 @@ class Speciality
                 $student->setSpeciality(null);
             }
         }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Coefficient>
+     */
+    public function getCoefficients(): Collection
+    {
+        return $this->coefficients;
+    }
+
+    public function addCoefficient(Coefficient $coefficient): static
+    {
+        if (!$this->coefficients->contains($coefficient)) {
+            $this->coefficients->add($coefficient);
+            $coefficient->setSpeciality($this);
+        }
+
+        return $this;
+    }
+
+    public function removeCoefficient(Coefficient $coefficient): static
+    {
+        if ($this->coefficients->removeElement($coefficient)) {
+            // set the owning side to null (unless already changed)
+            if ($coefficient->getSpeciality() === $this) {
+                $coefficient->setSpeciality(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, SubjectGroup>
+     */
+    public function getSubjectGroups(): Collection
+    {
+        return $this->subjectGroups;
+    }
+
+    public function addSubjectGroup(SubjectGroup $subjectGroup): static
+    {
+        if (!$this->subjectGroups->contains($subjectGroup)) {
+            $this->subjectGroups->add($subjectGroup);
+            $subjectGroup->addSpeciality($this);
+        }
+
+        return $this;
+    }
+
+    public function removeSubjectGroup(SubjectGroup $subjectGroup): static
+    {
+        if ($this->subjectGroups->removeElement($subjectGroup)) {
+            $subjectGroup->removeSpeciality($this);
+        }
+
+        return $this;
+    }
+
+    public function getLevel(): ?Level
+    {
+        return $this->level;
+    }
+
+    public function setLevel(?Level $level): static
+    {
+        $this->level = $level;
 
         return $this;
     }

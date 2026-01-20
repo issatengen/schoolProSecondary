@@ -4,6 +4,7 @@ namespace App\Form;
 
 use App\Entity\Speciality;
 use App\Entity\classe;
+use App\Entity\Level;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -20,6 +21,11 @@ class SpecialityForm extends AbstractType
                 'class' => Classe::class,
                 'choice_label' => 'classCode',
                 'multiple' => true,
+                'expanded' => true,
+            ])
+            ->add('level', EntityType::class, [
+                'class' => Level::class,
+                'choice_label' => 'label',
             ])
         ;
     }

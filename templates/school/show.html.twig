@@ -1,0 +1,77 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}School{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>{{ school.name }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_school_index') }}">Schools</a></li>
+            <li class="breadcrumb-item active">{{ school.name }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <hr>
+
+    <div class="row">
+        <div class="col-md-6">
+            <table class="table table-striped shadow-sm rounded">
+                <tbody>
+                    <tr>
+                        <th>Code</th>
+                        <td>{{ school.code }}</td>
+                    </tr>
+                    <tr>
+                        <th>Address</th>
+                        <td>{{ school.address }}</td>
+                    </tr>
+                    <tr>
+                        <th>City</th>
+                        <td>{{ school.city }}</td>
+                    </tr>
+                    <tr>
+                        <th>Logo</th>
+                        <td>{{ school.logo }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="col-md-6">
+            <h3 class="text-primary-emphasis">Workers <span class="badge bg-primary-subtle text-primary-emphasis">({{ school.users|length }})</span></h3>
+            <ol class="list-group list-group-numbered">
+                {% for user in school.users %}
+                    <a href="{{ path('app_user_show', {'id': user.id}) }}" class="text-decoration-none text-dark">
+                        <li class="shadow-sm rounded bg-white ps-2 mb-1 pb-1 hover-bg-light hover-shadow">
+                          <b>{{ user.userName }} {{ user.userLastName }}</b> - {{ user.email }}
+                          <span class="badge bg-secondary">
+                             {% for subject in user.subjct %}
+                                 {{ subject.subjectLabel }}{% if not loop.last %}, {% endif %}
+                             {% endfor %}
+                          </span>
+                          <span>
+                            {% set status=['Active', 'Not Active', 'Suspended'] %}
+                            {% if user.status == 'A' %}
+                                <span class="badge bg-success">{{ status[0] }}</span>
+                            {% elseif user.status == 'NA' %}
+                                <span class="badge bg-secondary">{{ status[1] }}</span>
+                            {% else %}
+                                {{ status[2] }}
+                            {% endif %}
+                          </span>
+                        </li>
+                    </a>
+                {% else %}
+                    <li>No users found for this school</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <a href="{{ path('app_school_index') }}">back to list</a>
+
+    <a href="{{ path('app_school_edit', {'id': school.id}) }}">edit</a>
+
+    {{ include('school/_delete_form.html.twig') }}
+{% endblock %}

@@ -79,12 +79,19 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\JoinColumn(nullable: false)]
     private ?Language $language = null;
 
+    /**
+     * @var Collection<int, School>
+     */
+    #[ORM\ManyToMany(targetEntity: School::class, inversedBy: 'users')]
+    private Collection $school;
+
     public function __construct()
     {
         $this->students = new ArrayCollection();
         $this->marks = new ArrayCollection();
         $this->subjct = new ArrayCollection();
         $this->roll = new ArrayCollection();
+        $this->school = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -353,6 +360,30 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setLanguage(?Language $language): static
     {
         $this->language = $language;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, School>
+     */
+    public function getSchool(): Collection
+    {
+        return $this->school;
+    }
+
+    public function addSchool(School $school): static
+    {
+        if (!$this->school->contains($school)) {
+            $this->school->add($school);
+        }
+
+        return $this;
+    }
+
+    public function removeSchool(School $school): static
+    {
+        $this->school->removeElement($school);
 
         return $this;
     }

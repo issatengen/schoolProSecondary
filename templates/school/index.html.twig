@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogixXYZ | School{% endblock %}
+
+{% block body %}
+
+    <div class="pagetitle">
+        <h1>Schools</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('/') }}">{{ trans['home'] }}</a></li>
+                <li class="breadcrumb-item active">Schools</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+
+    <div class="row">
+        <div class="col-md-6">
+            <input type="search" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}">
+        </div>
+        <div class="col-md-3"></div>
+        <div class="col-md-3" title="Exporter">
+            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-outline-dark btn-group-sm" title="{{ trans['print'] }}">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="#" class="btn btn-outline-dark btn-group-sm" title="Excel">
+                    <i class="bi bi-file-excel"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    <hr>
+    <div class="bg-white p-4 rounded shadow-sm">
+        <div style="overflow-x: auto;">
+           <table class="table table-bordered table-striped table-hover" id="table">
+                <thead>
+                    <tr>
+                        <th>Id</th>
+                        <th>Name</th>
+                        <th>Code</th>
+                        <th>Address</th>
+                        <th>City</th>
+                        <th>Logo</th>
+                        <th>actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for school in schools %}
+                    <tr>
+                        <td>{{ school.id }}</td>
+                        <td>{{ school.name }}</td>
+                        <td>{{ school.code }}</td>
+                        <td>{{ school.address }}</td>
+                        <td>{{ school.city }}</td>
+                        <td>{{ school.logo }}</td>
+                        <td>
+                            <a href="{{ path('app_school_show', {'id': school.id}) }}" class="btn btn-outline-dark bi bi-eye btn-sm" title="{{ trans['show'] }}"></a>
+                            <a href="{{ path('app_school_edit', {'id': school.id}) }}" class="btn btn-outline-dark bi bi-pencil btn-sm" title="{{ trans['edit'] }}"></a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="7">no records found</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <a href="{{ path('app_school_new') }}">Create new</a>
+{% endblock %}

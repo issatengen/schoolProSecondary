@@ -4,217 +4,349 @@ namespace App\Controller;
 
 use App\Entity\Classe;
 use App\Entity\Student;
+use App\Entity\Subject;
+use App\Entity\Mark;
+use App\Entity\Sequence;
+use App\Entity\Term;
+use App\Entity\User;
+use App\Entity\Speciality;
+use App\Entity\SchoolYear;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Doctrine\Persistence\ManagerRegistry;
 
-final class DashboardController extends AbstractController
+class DashboardController extends AbstractController
 {
     #[Route('/', name: '/')]
-    public function index(ManagerRegistry $doctrine): Response
+    public function index(EntityManagerInterface $entityManager): Response
     {
         if($this->getUser() == null){
             return $this->redirectToRoute('app_login');
         }
-        // gather basic counts
-        $em = $doctrine->getManager();
-        $studentRepo = $em->getRepository(\App\Entity\Student::class);
-        $classeRepo = $em->getRepository(\App\Entity\Classe::class);
-        $subjectRepo = $em->getRepository(\App\Entity\Subject::class);
-        $markRepo = $em->getRepository(\App\Entity\Mark::class);
-        $userRepo = $em->getRepository(\App\Entity\User::class);
-        $students = $em->getRepository(Student::class)->findAll();
 
-        $totalStudents = $studentRepo->count([]);
-        $totalClasses = $classeRepo->count([]);
-        $totalSubjects = $subjectRepo->count([]);
-        $totalUsers = $userRepo->count([]);
+        // Récupérer l'utilisateur connecté
+        $user = $this->getUser();
 
-        // recent students (last 6)
-        $recentStudents = $studentRepo->findBy([], ['id' => 'DESC'], 6);
-
-        // compute top 5 students overall (weighted average across subjects)
-        $allStudents = $studentRepo->findAll();
-        $studentAverages = [];
-        foreach ($allStudents as $student) {
-            $marks = $markRepo->findBy(['student' => $student]);
-            $subjectsAgg = [];
-            foreach ($marks as $m) {
-                $sId = $m->getSubject()->getId();
-                if (!isset($subjectsAgg[$sId])) {
-                    $subjectsAgg[$sId] = ['coef' => $m->getSubject()->getCoefficient(), 's1' => null, 's2' => null];
-                }
-                $seq = $m->getSequence()->getSequenceCode();
-                if ($seq === 'SQC1') $subjectsAgg[$sId]['s1'] = $m->getValue();
-                if ($seq === 'SQC2') $subjectsAgg[$sId]['s2'] = $m->getValue();
+        // Vérifier les rôles de l'utilisateur
+        $hasPublicAccess = false;
+        foreach ($user->getRoll() as $role) {
+            if (in_array($role->getRoleCode(), ['ADMIN', 'DIRECTOR', 'HEAD_TEACHER','SUPERADMIN'])) {
+                $hasPublicAccess = true;
+                break;
             }
-            $weightedSum = 0; $totalCoef = 0;
-            foreach ($subjectsAgg as $sub) {
-                if ($sub['s1'] !== null || $sub['s2'] !== null) {
-                    $v1 = $sub['s1'] ?? 0; $v2 = $sub['s2'] ?? 0;
-                    $avg = ($v1 + $v2) / 2;
-                    $weightedSum += $avg * $sub['coef'];
-                    $totalCoef += $sub['coef'];
-                }
-            }
-            $finalAvg = $totalCoef > 0 ? ($weightedSum / $totalCoef) : 0;
-            $studentAverages[$student->getId()] = ['avg' => $finalAvg, 'student' => $student];
-        }
-        uasort($studentAverages, function($a, $b){ return $b['avg'] <=> $a['avg']; });
-        $topStudents = array_slice($studentAverages, 0, 5);
-
-        // per-subject top performers (top 3 per subject)
-        $subjects = $subjectRepo->findAll();
-        $subjectRanks = [];
-        foreach ($subjects as $subject) {
-            $marks = $markRepo->findBy(['subject' => $subject]);
-            $byStudent = [];
-            foreach ($marks as $m) {
-                $sid = $m->getStudent()->getId();
-                if (!isset($byStudent[$sid])) $byStudent[$sid] = ['s1' => null, 's2' => null, 'student' => $m->getStudent()];
-                $seq = $m->getSequence()->getSequenceCode();
-                if ($seq === 'SQC1') $byStudent[$sid]['s1'] = $m->getValue();
-                if ($seq === 'SQC2') $byStudent[$sid]['s2'] = $m->getValue();
-            }
-            // compute avg per student for this subject
-            $perf = [];
-            foreach ($byStudent as $sid => $data) {
-                $v1 = $data['s1'] ?? 0; $v2 = $data['s2'] ?? 0;
-                // if both null skip
-                if ($data['s1'] === null && $data['s2'] === null) continue;
-                $avg = ($v1 + $v2) / 2;
-                $perf[$sid] = ['avg' => $avg, 'student' => $data['student']];
-            }
-            arsort($perf);
-            $subjectRanks[$subject->getSubjectLabel()] = array_slice($perf, 0, 3);
         }
 
-        // Calculate class performance metrics
-        $classes = $classeRepo->findAll();
+        if ($hasPublicAccess) {
+            // Vue administrateur/directeur
+            return $this->adminDashboard($entityManager);
+        } else {
+            // Vue enseignant
+            return $this->teacherDashboard($entityManager);
+        }
+    }
+
+    private function adminDashboard(EntityManagerInterface $entityManager): Response
+    {
+        // 1. Statistiques principales
+        $totalStudents = $entityManager->getRepository(Student::class)->count([]);
+        $totalClasses = $entityManager->getRepository(Classe::class)->count([]);
+        $totalSubjects = $entityManager->getRepository(Subject::class)->count([]);
+        $totalUsers = $entityManager->getRepository(User::class)->count([]);
+
+        // 2. Récupérer toutes les classes pour les métriques
+        $classes = $entityManager->getRepository(Classe::class)->findAll();
         $classMetrics = [];
         $classLabels = [];
         $classAverages = [];
         $classPassRates = [];
-        
+
+        $overallTotalMarks = 0;
+        $overallTotalCount = 0;
+        $overallPassCount = 0;
+        $overallFailCount = 0;
+
         foreach ($classes as $classe) {
-            $classStudents = $studentRepo->findBy(['classe' => $classe]);
-            $classStudentsCount = count($classStudents);
-            
-            if ($classStudentsCount === 0) {
-                $classMetrics[] = [
-                    'class' => $classe,
-                    'studentCount' => 0,
-                    'average' => 0,
-                    'passRate' => 0,
-                    'passCount' => 0,
-                    'failCount' => 0
-                ];
-                $classLabels[] = $classe->getClassLabel() ?: $classe->getClassCode();
-                $classAverages[] = 0;
-                $classPassRates[] = 0;
-                continue;
-            }
-            
-            $totalAvg = 0;
-            $passCount = 0;
-            $failCount = 0;
-            $passThreshold = 10; // Pass if average >= 10
-            
-            foreach ($classStudents as $student) {
-                $studentMarks = $markRepo->findBy(['student' => $student]);
-                $subjectsAgg = [];
-                
-                foreach ($studentMarks as $m) {
-                    $sId = $m->getSubject()->getId();
-                    if (!isset($subjectsAgg[$sId])) {
-                        $subjectsAgg[$sId] = ['coef' => $m->getSubject()->getCoefficient(), 's1' => null, 's2' => null];
-                    }
-                    $seq = $m->getSequence()->getSequenceCode();
-                    if ($seq === 'SQC1') $subjectsAgg[$sId]['s1'] = $m->getValue();
-                    if ($seq === 'SQC2') $subjectsAgg[$sId]['s2'] = $m->getValue();
-                }
-                
-                $weightedSum = 0;
-                $totalCoef = 0;
-                foreach ($subjectsAgg as $sub) {
-                    if ($sub['s1'] !== null || $sub['s2'] !== null) {
-                        $v1 = $sub['s1'] ?? 0;
-                        $v2 = $sub['s2'] ?? 0;
-                        $avg = ($v1 + $v2) / 2;
-                        $weightedSum += $avg * $sub['coef'];
-                        $totalCoef += $sub['coef'];
+            $students = $entityManager->getRepository(Student::class)->findBy(['classe' => $classe]);
+
+            $classTotalMarks = 0;
+            $classMarkCount = 0;
+            $classPassCount = 0;
+            $classFailCount = 0;
+
+            foreach ($students as $student) {
+                // Récupérer toutes les notes de l'étudiant via ses registrations
+                $registrations = $student->getRegistrations();
+
+                foreach ($registrations as $registration) {
+                    // Récupérer les notes pour chaque registration
+                    $marks = $entityManager->getRepository(Mark::class)->findBy([
+                        'registration' => $registration
+                    ]);
+
+                    foreach ($marks as $mark) {
+                        $classTotalMarks += $mark->getValue();
+                        $classMarkCount++;
+
+                        if ($mark->getValue() >= 10) {
+                            $classPassCount++;
+                            $overallPassCount++;
+                        } else {
+                            $classFailCount++;
+                            $overallFailCount++;
+                        }
                     }
                 }
-                
-                $studentAvg = $totalCoef > 0 ? ($weightedSum / $totalCoef) : 0;
-                $totalAvg += $studentAvg;
-                
-                if ($studentAvg >= $passThreshold) {
-                    $passCount++;
-                } else {
-                    $failCount++;
-                }
             }
-            
-            $classAverage = $totalAvg / $classStudentsCount;
-            $passRate = ($passCount / $classStudentsCount) * 100;
-            
+
+            $classAverage = $classMarkCount > 0 ? $classTotalMarks / $classMarkCount : 0;
+            $passRate = $classMarkCount > 0 ? ($classPassCount / $classMarkCount) * 100 : 0;
+
             $classMetrics[] = [
                 'class' => $classe,
-                'studentCount' => $classStudentsCount,
-                'average' => round($classAverage, 2),
-                'passRate' => round($passRate, 1),
-                'passCount' => $passCount,
-                'failCount' => $failCount
+                'average' => $classAverage,
+                'passRate' => $passRate,
+                'passCount' => $classPassCount,
+                'failCount' => $classFailCount,
+                'totalMarks' => $classMarkCount
             ];
-            
+
             $classLabels[] = $classe->getClassLabel() ?: $classe->getClassCode();
             $classAverages[] = round($classAverage, 2);
-            $classPassRates[] = round($passRate, 1);
+            $classPassRates[] = round($passRate, 2);
+
+            $overallTotalMarks += $classTotalMarks;
+            $overallTotalCount += $classMarkCount;
         }
 
-        // Calculate overall statistics
-        $totalAverageMarks = 0;
-        $marksCount = 0;
-        $passCount = 0;
-        $failCount = 0;
-        $allMarks = $markRepo->findAll();
-        
-        foreach ($allMarks as $mark) {
-            $totalAverageMarks += $mark->getValue();
-            $marksCount++;
-            if ($mark->getValue() >= 10) {
-                $passCount++;
-            } else {
-                $failCount++;
+        // 3. Calcul des moyennes globales
+        $overallAverage = $overallTotalCount > 0 ? round($overallTotalMarks / $overallTotalCount, 2) : 0;
+        $overallPassRate = $overallTotalCount > 0 ? round(($overallPassCount / $overallTotalCount) * 100, 2) : 0;
+
+        // 4. Top 5 étudiants (toutes classes confondues)
+        $allStudents = $entityManager->getRepository(Student::class)->findAll();
+        $studentAverages = [];
+
+        foreach ($allStudents as $student) {
+            $marks = $entityManager->getRepository(Mark::class)->findBy(['user' => $student->getUser()]);
+
+            if (count($marks) > 0) {
+                $total = 0;
+                foreach ($marks as $mark) {
+                    $total += $mark->getValue();
+                }
+                $average = $total / count($marks);
+
+                $studentAverages[] = [
+                    'student' => $student,
+                    'avg' => round($average, 2)
+                ];
             }
         }
-        
-        $overallAverage = $marksCount > 0 ? ($totalAverageMarks / $marksCount) : 0;
-        $overallPassRate = $marksCount > 0 ? (($passCount / $marksCount) * 100) : 0;
+
+        // Trier par moyenne décroissante
+        usort($studentAverages, function($a, $b) {
+            return $b['avg'] <=> $a['avg'];
+        });
+
+        $topStudents = array_slice($studentAverages, 0, 5);
+
+        // 5. Étudiants récemment enregistrés (les 5 derniers)
+        $recentStudents = $entityManager->getRepository(Student::class)
+            ->findBy([], ['id' => 'DESC'], 5);
+
+        // 6. Meilleurs par matière
+        $subjects = $entityManager->getRepository(Subject::class)->findAll();
+        $subjectRanks = [];
+
+        foreach ($subjects as $subject) {
+            // Récupérer toutes les notes pour cette matière
+            $marks = $entityManager->getRepository(Mark::class)->findBy(
+                ['subject' => $subject],
+                ['value' => 'DESC'],
+                3 // Top 3 par matière
+            );
+
+            $performers = [];
+            foreach ($marks as $mark) {
+                // Trouver l'étudiant correspondant
+                $student = $entityManager->getRepository(Student::class)->findOneBy([
+                    'user' => $mark->getUser()
+                ]);
+
+                if ($student) {
+                    $performers[] = [
+                        'student' => $student,
+                        'avg' => $mark->getValue(),
+                        'mark' => $mark
+                    ];
+                }
+            }
+
+            if (!empty($performers)) {
+                $subjectRanks[$subject->getSubjectLabel()] = $performers;
+            }
+        }
+
+        // 7. Dernières données pour le footer
+//        $latestMarks = $entityManager->getRepository(Mark::class)
+//            ->findBy([], ['date' => 'DESC'], 5);
 
         return $this->render('dashboard/index.html.twig', [
-            'controller_name' => 'DashboardController',
             'totalStudents' => $totalStudents,
             'totalClasses' => $totalClasses,
             'totalSubjects' => $totalSubjects,
             'totalUsers' => $totalUsers,
-            'recentStudents' => $recentStudents,
-            'topStudents' => $topStudents,
-            'subjectRanks' => $subjectRanks,
-            'students' => $students,
             'classMetrics' => $classMetrics,
+            'overallAverage' => $overallAverage,
+            'overallPassRate' => $overallPassRate,
+            'totalPassCount' => $overallPassCount,
+            'totalFailCount' => $overallFailCount,
             'classLabels' => $classLabels,
             'classAverages' => $classAverages,
             'classPassRates' => $classPassRates,
-            'overallAverage' => round($overallAverage, 2),
-            'overallPassRate' => round($overallPassRate, 1),
-            'totalPassCount' => $passCount,
-            'totalFailCount' => $failCount,
+            'topStudents' => $topStudents,
+            'recentStudents' => $recentStudents,
+            'subjectRanks' => $subjectRanks,
+//            'latestMarks' => $latestMarks,
+            'has_public_access' => true,
         ]);
     }
+
+    private function teacherDashboard(EntityManagerInterface $entityManager): Response
+    {
+        $user = $this->getUser();
+
+        // Récupérer les matières assignées à l'enseignant
+        $assignedSubjects = $user->getSubjct();
+
+        // Préparer les données pour chaque matière
+        $subjectData = [];
+
+        foreach ($assignedSubjects as $subject) {
+            // Récupérer les notes pour cette matière
+            $marks = $entityManager->getRepository(Mark::class)->findBy([
+                'subject' => $subject,
+                'user' => $user // L'enseignant qui a saisi les notes
+            ]);
+
+            $totalMarks = 0;
+            $markCount = 0;
+            $passCount = 0;
+
+            foreach ($marks as $mark) {
+                $totalMarks += $mark->getValue();
+                $markCount++;
+
+                if ($mark->getValue() >= 10) {
+                    $passCount++;
+                }
+            }
+
+            $average = $markCount > 0 ? round($totalMarks / $markCount, 2) : 0;
+            $passRate = $markCount > 0 ? round(($passCount / $markCount) * 100, 2) : 0;
+
+            $subjectData[] = [
+                'subject' => $subject,
+                'average' => $average,
+                'passRate' => $passRate,
+                'totalMarks' => $markCount,
+                'passCount' => $passCount
+            ];
+        }
+
+        // Dernières notes saisies
+//        $latestMarks = $entityManager->getRepository(Mark::class)
+//            ->findBy(
+//                ['user' => $user],
+//                ['date' => 'DESC'],
+//                10
+//            );
+
+        return $this->render('dashboard/teacher.html.twig', [
+            'assignedSubjects' => $assignedSubjects,
+            'subjectData' => $subjectData,
+//            'latestMarks' => $latestMarks,
+            'has_public_access' => false,
+        ]);
+    }
+
+    #[Route('//class/{id}', name: 'app_dashboard_class')]
+    public function classDashboard(int $id, EntityManagerInterface $entityManager): Response
+    {
+        if($this->getUser() == null){
+            return $this->redirectToRoute('app_login');
+        }
+
+        $classe = $entityManager->getRepository(Classe::class)->find($id);
+
+        if (!$classe) {
+            throw $this->createNotFoundException('Classe non trouvée');
+        }
+
+        // Récupérer les étudiants de la classe
+        $students = $entityManager->getRepository(Student::class)->findBy(['classe' => $classe]);
+
+        $studentData = [];
+        $classTotalMarks = 0;
+        $classMarkCount = 0;
+        $classPassCount = 0;
+
+        foreach ($students as $student) {
+            $marks = $entityManager->getRepository(Mark::class)->findBy(['user' => $student->getUser()]);
+
+            $studentTotal = 0;
+            $studentCount = 0;
+            $studentPassCount = 0;
+
+            foreach ($marks as $mark) {
+                $studentTotal += $mark->getValue();
+                $studentCount++;
+
+                if ($mark->getValue() >= 10) {
+                    $studentPassCount++;
+                    $classPassCount++;
+                }
+
+                $classTotalMarks += $mark->getValue();
+                $classMarkCount++;
+            }
+
+            $studentAverage = $studentCount > 0 ? round($studentTotal / $studentCount, 2) : 0;
+            $studentPassRate = $studentCount > 0 ? round(($studentPassCount / $studentCount) * 100, 2) : 0;
+
+            $studentData[] = [
+                'student' => $student,
+                'average' => $studentAverage,
+                'passRate' => $studentPassRate,
+                'totalMarks' => $studentCount,
+                'passCount' => $studentPassCount
+            ];
+        }
+
+        // Trier les étudiants par moyenne
+        usort($studentData, function($a, $b) {
+            return $b['average'] <=> $a['average'];
+        });
+
+        $classAverage = $classMarkCount > 0 ? round($classTotalMarks / $classMarkCount, 2) : 0;
+        $classPassRate = $classMarkCount > 0 ? round(($classPassCount / $classMarkCount) * 100, 2) : 0;
+
+        // Récupérer les matières de la classe
+        $subjects = $classe->getSubject();
+
+        return $this->render('dashboard/class.html.twig', [
+            'classe' => $classe,
+            'students' => $students,
+            'studentData' => $studentData,
+            'classAverage' => $classAverage,
+            'classPassRate' => $classPassRate,
+            'classPassCount' => $classPassCount,
+            'classMarkCount' => $classMarkCount,
+            'subjects' => $subjects,
+        ]);
+    }
+
     #[Route('/contact', name: 'app_contact', methods: ['GET'])]
     public function contact(EntityManagerInterface $entityManager): Response
     {

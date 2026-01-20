@@ -11,7 +11,11 @@
             </div>
             <div class=" col-md-8">
                 <label for="Classes" class="form-label fw-bold">Classes</label>
-                {{ form_widget(form.class, {'attr': {'class': 'form-select'}}) }}   
+                {{ form_widget(form.class, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-4">
+                <label for="Level" class="form-label fw-bold">Level</label>
+                {{ form_widget(form.level, {'attr': {'class': 'form-select'}}) }}
             </div>
         </div>
         <hr>

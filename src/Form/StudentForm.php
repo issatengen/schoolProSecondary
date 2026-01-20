@@ -7,6 +7,8 @@ use App\Entity\Student;
 use App\Entity\User;
 use App\Entity\Speciality;
 use App\Entity\Language;
+use App\Entity\Registration;
+use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\AbstractType;

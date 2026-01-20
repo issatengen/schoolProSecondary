@@ -57,6 +57,7 @@ final class ReportCartController extends AbstractController
         $sequenceCodes = [];
         foreach ($sequences as $sequence) {
             $sequenceCodes[] = $sequence->getSequenceCode();
+            $schoolYear = $sequence->getSchoolYear();
         }
 
         // Get all subjects
@@ -214,7 +215,6 @@ final class ReportCartController extends AbstractController
         }
 
         // determine current school year (latest entry as fallback)
-        $schoolYear = $entityManager->getRepository(SchoolYear::class)->findOneBy([], ['id' => 'DESC']);
         $schoolYearLabel = $schoolYear ? $schoolYear->getSchoolYearLabel() : (date('Y') . '/' . (date('Y') + 1));
 
         // Get term label for display
@@ -263,6 +263,7 @@ final class ReportCartController extends AbstractController
        $sequenceCodes = [];
        foreach ($sequences as $sequence) {
            $sequenceCodes[] = $sequence->getSequenceCode();
+           $schoolYear = $sequence->getSchoolYear();
        }
 
        // Get all students in the class (tous les étudiants)
@@ -455,7 +456,6 @@ final class ReportCartController extends AbstractController
            }
 
            // Get school year
-           $schoolYear = $entityManager->getRepository(SchoolYear::class)->findOneBy([], ['id' => 'DESC']);
            $schoolYearLabel = $schoolYear ? $schoolYear->getSchoolYearLabel() : (date('Y') . '/' . (date('Y') + 1));
 
            // Get term label

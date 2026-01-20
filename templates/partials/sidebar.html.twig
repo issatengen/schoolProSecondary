@@ -138,7 +138,7 @@
 
         {% if has_access %}
           <li class="nav-item">
-            <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_credit' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_credit_index') }}">
+            <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_coefficient' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_coefficient_index') }}">
               <i class="bi bi-question-circle {% if app.request.attributes.get('_route') starts with 'app_credit' %} text-white{% endif %}"></i>
               <span>Coef</span>
             </a>
@@ -179,6 +179,40 @@
           <span>Contact Logix</span>
         </a>
       </li><!-- End Contact Page Nav -->
+
+      {# {% for superAdmin in app.user.roll %}
+        {% if superAdmin.roleCode == 'SUPERADMIN' %}
+          {% set is_super_admin = true %}
+        {% endif %}
+      {% endfor %}
+      {% if is_super_admin %}
+        <li class="nav-item">
+          <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_audit_log' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_audit_log_index') }}">
+            <i class="bi bi-journal-text {% if app.request.attributes.get('_route') starts with 'app_audit_log' %} text-white {% endif %}"></i>
+            <span>Audit Logs</span>
+          </a>
+        </li><!-- End Audit Log Page Nav -->
+      {% endif %} #}
+        <li class="nav-item">
+          <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_school' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_school_index') }}">
+            <i class="bi bi-houses {% if app.request.attributes.get('_route') starts with 'app_school' %} text-white {% endif %}"></i>
+            <span>School</span>
+          </a>
+        </li><!-- End School Page Nav -->
+
+        <li class="nav-item">
+          <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_level' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_level_index') }}">
+            <i class="bi bi-water {% if app.request.attributes.get('_route') starts with 'app_level' %} text-white {% endif %}"></i>
+            <span>Level</span>
+          </a>
+        </li><!-- End Level Page Nav -->
+
+        <li class="nav-item">
+          <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_subject_group' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_subject_group_index') }}">
+            <i class="bi bi-water {% if app.request.attributes.get('_route') starts with 'app_subject_group' %} text-white {% endif %}"></i>
+            <span>Subject Group</span>
+          </a>
+        </li><!-- End Subject Group Page Nav -->
 
     </ul>
 

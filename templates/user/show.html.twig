@@ -81,7 +81,11 @@
 
                   <div class="row">
                     <div class="col-lg-3 col-md-4 label">Company</div>
-                    <div class="col-lg-9 col-md-8">Logix</div>
+                    <div class="col-lg-9 col-md-8">
+                        {% for s in user.school %}
+                            {{ s.name }}
+                        {% endfor %}
+                    </div>
                   </div>
 
                   <div class="row">
@@ -94,13 +98,19 @@
                   </div>
 
                   <div class="row">
-                    <div class="col-lg-3 col-md-4 label">Country</div>
-                    <div class="col-lg-9 col-md-8" title="Cameroon">Cameroon</div>
+                    <div class="col-lg-3 col-md-4 label">City</div>
+                    <div class="col-lg-9 col-md-8" title="">
+                        {% for s in user.school %}
+                            {{ s.city }}
+                        {% endfor %}
+                    </div>
                   </div>
 
                   <div class="row">
                     <div class="col-lg-3 col-md-4 label">Address</div>
-                    <div class="col-lg-9 col-md-8">Douala</div>
+                    <div class="col-lg-9 col-md-8">
+                        {{user.address }}
+                    </div>
                   </div>
 
                   <div class="row">
