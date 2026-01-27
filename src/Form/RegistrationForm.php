@@ -16,7 +16,11 @@ class RegistrationForm extends AbstractType
         $builder
             ->add('student', EntityType::class, [
                 'class' => Student::class,
-                'choice_label' => 'matricule',
+                'choice_label' => 'studentName',
+                'query_builder' => function (\Doctrine\ORM\EntityRepository $er) {
+                    return $er->createQueryBuilder('s')
+                        ->orderBy('s.studentName', 'ASC');
+                }
             ])
         ;
     }

@@ -3,11 +3,17 @@
 {% block title %}LogixXYZ | {{ trans['users'] }}{% endblock %}
 
 {% block body %}
+    {% set has_access = false %}
+    {% for role in app.user.roll %}
+        {% if role.roleCode in public_user %}
+            {% set has_access = true %}
+        {% endif %}
+    {% endfor %}
     <div class="pagetitle">
         <h1>{{ trans['users'] }}</h1>
         <nav>
             <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ path('/') }}">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
             <li class="breadcrumb-item active">{{ trans['users'] }}</li>
             </ol>
         </nav>
@@ -39,7 +45,7 @@
             <tr>
                 <th>{{ trans['name'] }} & {{ trans['last_name'] }}(s)</th>
                 <th>{{ trans['email'] }}</th>
-                <th>{{ trans['password'] }}</th>
+                <th>{{ trans['subject'] }}(s)</th>
                 <th>{{ trans['phone'] }}</th>
                 <th>{{ trans['role'] }}</th>
                 <th>actions</th>
@@ -51,7 +57,19 @@
                 <td>{{ user.userName }} {{ user.userLastName }}</td>
                 <td>{{ user.email }}</td>
                 {# <td>{{ user.password }}</td> #}
-                <td>*******</td>
+                <td>
+                    {% if has_access == true %}
+                        <span>*********</span>
+                    {% else %}
+                        {% if user.subjct is not empty %}
+                            {% for subject in user.subjct %}
+                            {% set subjects = subject.subjectLabel  %}
+                                {{ subjects|slice(0,10) ~ ', ' }}
+                                    {# {{ subject.subjectLabel }}{% if not loop.last %}, {% endif %} #}
+                            {% endfor %}
+                        {% endif %}
+                    {% endif %}
+                </td>
                 <td>{{ user.phone }}</td>
                 <td>
                     {% for r in user.roll %}
@@ -74,14 +92,16 @@
                     {% endif %}
                     {% endfor %}
                 </td>
-                <td>
-                    <a href="{{ path('app_user_show', {'id': user.id}) }}" class="btn btn-sm btn-secondary" title="{{ trans['show'] }}">
-                        <i class="bi bi-eye-fill"></i>
-                    </a>
-                    <a href="{{ path('app_user_edit', {'id': user.id}) }}" class="btn btn-sm btn-secondary" title="{{ trans['edit'] }}">
-                        <i class="bi bi-pencil-square"></i>
-                    </a>
-                </td>
+{#                {% if app.user and 'SUPERADMIN' in app.user.roll|map(r => r.roleCode) %}#}
+                    <td>
+                        <a href="{{ path('app_user_show', {'id': user.id}) }}" class="btn btn-sm btn-secondary" title="{{ trans['show'] }}">
+                            <i class="bi bi-eye-fill"></i>
+                        </a>
+                        <a href="{{ path('app_user_edit', {'id': user.id}) }}" class="btn btn-sm btn-secondary" title="{{ trans['edit'] }}">
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+                    </td>
+{#                {% endif %}#}
             </tr>
         {% else %}
             <tr>

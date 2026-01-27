@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LogiXYZ | {{ trans['class'] }} {{ classe.classLabel }}{% endblock %}
+{% block title %}LogixXYZ | {{ trans['class'] }} {{ classe.classLabel }}{% endblock %}
 
 {% block body %}
     {% set has_public_access = false %}
@@ -13,7 +13,7 @@
         <h1>{{ classe.classLabel ~ '(' ~ classe.classCode ~ ')' }}</h1>
         <nav>
             <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ path('/') }}">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
             <li class="breadcrumb-item"> <a href="{{ path('app_classe_index') }}">{{trans['classes']}}</a></li>
             <li class="breadcrumb-item active">{{ classe.classLabel }}</li>
             <li class="breadcrumb-item">
@@ -51,7 +51,7 @@
                         <i class="bi bi-person-plus-fill h3"></i>
                     </a>
                 {% endif %}
-                <a href="{{ path('app_mark_classe_new', {'newMarks' : classe.id}) }}" class="btn border border-bottom-1 shadow-sm btn-group-lg" title="Add Marks for whole class / Ajouter des notes à toutes la classe">
+                <a href="{{ path('app_mark_classe_new', {'classeId' : classe.id}) }}" class="btn border border-bottom-1 shadow-sm btn-group-lg" title="Add Marks for whole class / Ajouter des notes à toutes la classe">
                     <i class="bi bi-bookmark-plus h3"></i>
                 </a>
                 {% if has_public_access and terms is not empty %}
@@ -66,7 +66,7 @@
                                         title="{{ trans['print'] ~ ' ' ~ term.termLabel }}" 
                                         onclick="printPage('{{ path('app_report_class', {'classeId': classe.id, 'termId': term.id}) }}'); return false;"
                                         >
-                                        {{ term.termLabel }}
+                                        {{ term.termLabel }} 
                                     </a>
                                 </li>
                             {% endfor %}
@@ -95,7 +95,24 @@
                 {% if students is not empty %}
                     {% for student in students %}
                         <tr title="{{ student.studentName ~ ' ' ~ student.studentLastName }}">
-                            <td title="{{ student.studentName ~ ' ' ~ student.studentLastName }}">{{ student.matricule }} </td>
+                            <td title="{{ student.studentName ~ ' ' ~ student.studentLastName }}">
+                                {{ student.matricule }}
+                                {# Determine if student has an active registration (use registrations collection) #}
+                                {% set hasActiveRegistration = false %}
+                                {% if student.registrations is defined %}
+                                    {% for reg in student.registrations %}
+                                        {% if reg.status is defined and reg.status == 'A' %}
+                                            {% set hasActiveRegistration = true %}
+                                        {% endif %}
+                                    {% endfor %}
+                                {% endif %}
+
+                                {% if hasActiveRegistration %}
+                                    <span class="badge bg-success h1" title="Active Student">•</span>
+                                {% else %}
+                                    <span class="badge bg-danger h1" title="Inactive Student">•</span>
+                                {% endif %}
+                            </td>
                             <td class="badge">{{ student.studentName ~ ' ' ~ student.studentLastName }} </td>
                             <td>{{ student.dateOfBirth ? student.dateOfBirth|date('Y-m-d') : '' }} </td>
                             <td>{{ student.speciality.specialityCode }}</td>

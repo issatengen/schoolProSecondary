@@ -9,6 +9,7 @@ use App\Entity\Speciality;
 use App\Entity\Mark;
 use App\Entity\Classe;
 use App\Entity\Registration;
+use App\Entity\SchoolYear;
 use App\Form\StudentForm;
 use App\Repository\StudentRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -63,9 +64,11 @@ final class StudentController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
 
             $registrationData = $request->request->get('registration');
-            
+
             if($registrationData == 'Yes'){
-                $code = 'REG'. date('Ymd');
+                $schoolYear = $entityManager->getRepository(SchoolYear::class)->findOneBy([], ['id' => 'DESC']);
+                $code = 'REG'. date('Ymd') . mt_rand(1000, 9999);
+                $registration->setSchoolYear($schoolYear);
                 $registration->setCode($code);
                 $registration->setDate(new \DateTime(date('Y-m-d H:i:s')));
                 $registration->setStatus('A');
@@ -78,12 +81,8 @@ final class StudentController extends AbstractController
             $student->setSpeciality($specialityId);
             $student->setClasse($classeId);
             $entityManager->persist($student);
-            $entityManager->flush(); 
-            if($entityManager->flush() === null){
-                $this->addFlash('success', 'The student has been created successfully.');
-            }else{
-                $this->addFlash('error', 'There was an error creating the student. Please try again.');
-            }
+            $entityManager->flush();
+            $this->addFlash('success', 'The student has been created successfully.');
 
             return $this->redirectToRoute('app_student_index', [], Response::HTTP_SEE_OTHER);
         }
@@ -108,27 +107,27 @@ final class StudentController extends AbstractController
 
         // Prepare data: for each subject, get marks for SQC1 and SQC2
         $marksData = [];
-        foreach ($subjects as $subject) {
-            $markSQC1 = $entityManager->getRepository(Mark::class)->findOneBy([
-                'student' => $student,
-                'subject' => $subject,
-                'sequence' => $entityManager->getRepository(Sequence::class)->findOneBy(['sequenceCode' => 'SQC1'])
-            ]);
-            $markSQC2 = $entityManager->getRepository(Mark::class)->findOneBy([
-                'student' => $student,
-                'subject' => $subject,
-                'sequence' => $entityManager->getRepository(Sequence::class)->findOneBy(['sequenceCode' => 'SQC2'])
-            ]);
-            $marksData[] = [
-                'subject' => $subject,
-                'markSQC1' => $markSQC1,
-                'markSQC2' => $markSQC2,
-            ];
-        }
+//        foreach ($subjects as $subject) {
+//            $markSQC1 = $entityManager->getRepository(Registration::class)->findOneBy([
+//                'student' => $student,
+//                'subject' => $subject,
+//                'sequence' => $entityManager->getRepository(Sequence::class)->findOneBy(['sequenceCode' => 'SQC1'])
+//            ]);
+//            $markSQC2 = $entityManager->getRepository(Mark::class)->findOneBy([
+//                'student' => $student,
+//                'subject' => $subject,
+//                'sequence' => $entityManager->getRepository(Sequence::class)->findOneBy(['sequenceCode' => 'SQC2'])
+//            ]);
+//            $marksData[] = [
+//                'subject' => $subject,
+//                'markSQC1' => $markSQC1,
+//                'markSQC2' => $markSQC2,
+//            ];
+//        }
 
         return $this->render('student/show.html.twig', [
             'student' => $student,
-            'marksData' => $marksData,
+//            'marksData' => $marksData,
         ]);
     }
 
@@ -139,6 +138,7 @@ final class StudentController extends AbstractController
             return $this->redirectToRoute('app_login');
         }
         $form = $this->createForm(StudentForm::class, $student);
+        $registration = new Registration();
         $form->handleRequest($request);
         $classeId = $entityManager->getRepository(Classe::class)->find($class);
 
@@ -153,12 +153,24 @@ final class StudentController extends AbstractController
         $specialities = $query->getResult();
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->flush();
-            if($entityManager->flush() === null){
-                $this->addFlash('success', 'The student has been updated successfully.');
-            }else{
-                $this->addFlash('error', 'There was an error updating the student. Please try again.');
+            $registrationData = $request->request->get('registration');
+
+            if($registrationData == 'Yes'){
+                $schoolYear = $entityManager->getRepository(SchoolYear::class)->findOneBy([], ['id' => 'DESC']);
+                $existing = $entityManager->getRepository(Registration::class)->findOneBy(['student' => $student, 'schoolYear' => $schoolYear]);
+                if (!$existing) {
+                    $code = 'REG'. date('Ymd') . mt_rand(1000, 9999);
+                    $registration->setSchoolYear($schoolYear);
+                    $registration->setCode($code);
+                    $registration->setDate(new \DateTime(date('Y-m-d H:i:s')));
+                    $registration->setStatus('A');
+                    $registration->setStudent($student);
+
+                    $student->addRegistration($registration);
+                }
             }
+            $entityManager->flush();
+            $this->addFlash('success', 'The student has been updated successfully.');
 
             return $this->redirectToRoute('app_student_index', [], Response::HTTP_SEE_OTHER);
         }

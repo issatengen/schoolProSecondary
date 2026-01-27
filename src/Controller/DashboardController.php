@@ -14,17 +14,19 @@ use App\Entity\SchoolYear;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 
 class DashboardController extends AbstractController
 {
-    #[Route('/', name: '/')]
-    public function index(EntityManagerInterface $entityManager): Response
+    #[Route('/', name: 'app_dashboard')]
+    #[Route('/dashboard/term/{termId}', name: 'app_dashboard_with_term', requirements: ['termId' => '\d+'])]
+    public function index(EntityManagerInterface $entityManager, Request $request, ?int $termId = null): Response
     {
         if($this->getUser() == null){
             return $this->redirectToRoute('app_login');
         }
-
+ 
         // Récupérer l'utilisateur connecté
         $user = $this->getUser();
 
@@ -39,20 +41,44 @@ class DashboardController extends AbstractController
 
         if ($hasPublicAccess) {
             // Vue administrateur/directeur
-            return $this->adminDashboard($entityManager);
+            // Priorité : paramètre de route, puis paramètre GET
+            $selectedTermId = $termId ?: ($request->query->get('term') ? (int)$request->query->get('term') : null);
+            return $this->adminDashboard($entityManager, $selectedTermId);
         } else {
             // Vue enseignant
             return $this->teacherDashboard($entityManager);
         }
     }
 
-    private function adminDashboard(EntityManagerInterface $entityManager): Response
+    private function adminDashboard(EntityManagerInterface $entityManager, ?int $termId = null): Response
     {
         // 1. Statistiques principales
         $totalStudents = $entityManager->getRepository(Student::class)->count([]);
         $totalClasses = $entityManager->getRepository(Classe::class)->count([]);
         $totalSubjects = $entityManager->getRepository(Subject::class)->count([]);
         $totalUsers = $entityManager->getRepository(User::class)->count([]);
+
+        // Récupérer le trimestre sélectionné ou le premier par défaut
+        $selectedTerm = null;
+        if ($termId) {
+            $selectedTerm = $entityManager->getRepository(Term::class)->find($termId);
+        }
+
+        // Récupérer tous les trimestres pour le menu déroulant
+        $allTerms = $entityManager->getRepository(Term::class)->findBy([], ['id' => 'ASC']);
+
+        // Si aucun trimestre n'est sélectionné, prendre le premier
+        if (!$selectedTerm && !empty($allTerms)) {
+            $selectedTerm = $allTerms[0];
+        }
+
+        // Récupérer les séquences du trimestre sélectionné
+        $termSequences = [];
+        if ($selectedTerm) {
+            $termSequences = $entityManager->getRepository(Sequence::class)->findBy([
+                'term' => $selectedTerm
+            ], ['sequenceCode' => 'ASC']);
+        }
 
         // 2. Récupérer toutes les classes pour les métriques
         $classes = $entityManager->getRepository(Classe::class)->findAll();
@@ -65,42 +91,67 @@ class DashboardController extends AbstractController
         $overallTotalCount = 0;
         $overallPassCount = 0;
         $overallFailCount = 0;
+        $allStudentAverages = []; // Pour calculer la moyenne des moyennes individuelles
 
         foreach ($classes as $classe) {
             $students = $entityManager->getRepository(Student::class)->findBy(['classe' => $classe]);
 
             $classTotalMarks = 0;
             $classMarkCount = 0;
-            $classPassCount = 0;
-            $classFailCount = 0;
+            $classPassCount = 0; // Nombre d'élèves qui réussissent (moyenne >= 10)
+            $classFailCount = 0; // Nombre d'élèves qui échouent (moyenne < 10)
 
             foreach ($students as $student) {
                 // Récupérer toutes les notes de l'étudiant via ses registrations
                 $registrations = $student->getRegistrations();
 
+                $studentTotalMarks = 0;
+                $studentMarkCount = 0;
+
                 foreach ($registrations as $registration) {
                     // Récupérer les notes pour chaque registration
-                    $marks = $entityManager->getRepository(Mark::class)->findBy([
-                        'registration' => $registration
-                    ]);
+                    $marksQuery = $entityManager->getRepository(Mark::class)->createQueryBuilder('m')
+                        ->where('m.registration = :registration')
+                        ->setParameter('registration', $registration);
+
+                    // Filtrer par séquences du trimestre si un trimestre est sélectionné ET qu'il a des séquences
+                    if (!empty($termSequences)) {
+                        $marksQuery->andWhere('m.sequence IN (:sequences)')
+                            ->setParameter('sequences', $termSequences);
+                    }
+
+                    $marks = $marksQuery->getQuery()->getResult();
 
                     foreach ($marks as $mark) {
+                        $studentTotalMarks += $mark->getValue();
+                        $studentMarkCount++;
                         $classTotalMarks += $mark->getValue();
                         $classMarkCount++;
+                    }
+                }
 
-                        if ($mark->getValue() >= 10) {
-                            $classPassCount++;
-                            $overallPassCount++;
-                        } else {
-                            $classFailCount++;
-                            $overallFailCount++;
-                        }
+                // Calculer la moyenne générale de l'élève
+                $studentAverage = $studentMarkCount > 0 ? $studentTotalMarks / $studentMarkCount : 0;
+
+                // Ajouter la moyenne de cet élève pour le calcul global
+                if ($studentMarkCount > 0) {
+                    $allStudentAverages[] = $studentAverage;
+                }
+
+                // Compter l'élève comme réussi ou échoué basé sur sa moyenne générale
+                if ($studentMarkCount > 0) {
+                    if ($studentAverage >= 10) {
+                        $classPassCount++;
+                        $overallPassCount++;
+                    } else {
+                        $classFailCount++;
+                        $overallFailCount++;
                     }
                 }
             }
 
             $classAverage = $classMarkCount > 0 ? $classTotalMarks / $classMarkCount : 0;
-            $passRate = $classMarkCount > 0 ? ($classPassCount / $classMarkCount) * 100 : 0;
+            $passRate = count($students) > 0 ? ($classPassCount / count($students)) * 100 : 0;
 
             $classMetrics[] = [
                 'class' => $classe,
@@ -108,7 +159,8 @@ class DashboardController extends AbstractController
                 'passRate' => $passRate,
                 'passCount' => $classPassCount,
                 'failCount' => $classFailCount,
-                'totalMarks' => $classMarkCount
+                'totalMarks' => $classMarkCount,
+                'totalStudents' => count($students)
             ];
 
             $classLabels[] = $classe->getClassLabel() ?: $classe->getClassCode();
@@ -120,27 +172,43 @@ class DashboardController extends AbstractController
         }
 
         // 3. Calcul des moyennes globales
-        $overallAverage = $overallTotalCount > 0 ? round($overallTotalMarks / $overallTotalCount, 2) : 0;
-        $overallPassRate = $overallTotalCount > 0 ? round(($overallPassCount / $overallTotalCount) * 100, 2) : 0;
+        // overallAverage = moyenne des moyennes individuelles des élèves
+        $overallAverage = !empty($allStudentAverages) ? round(array_sum($allStudentAverages) / count($allStudentAverages), 2) : 0;
+        $overallPassRate = $totalStudents > 0 ? round(($overallPassCount / $totalStudents) * 100, 2) : 0;
 
         // 4. Top 5 étudiants (toutes classes confondues)
         $allStudents = $entityManager->getRepository(Student::class)->findAll();
         $studentAverages = [];
 
         foreach ($allStudents as $student) {
-            $marks = $entityManager->getRepository(Mark::class)->findBy(['user' => $student->getUser()]);
+            // Récupérer toutes les notes de l'étudiant via ses registrations
+            $registrations = $student->getRegistrations()->toArray();
 
-            if (count($marks) > 0) {
-                $total = 0;
-                foreach ($marks as $mark) {
-                    $total += $mark->getValue();
+            if (!empty($registrations)) {
+                $marksQuery = $entityManager->getRepository(Mark::class)->createQueryBuilder('m')
+                    ->where('m.registration IN (:registrations)')
+                    ->setParameter('registrations', $registrations);
+
+                // Filtrer par séquences du trimestre si un trimestre est sélectionné
+                if (!empty($termSequences)) {
+                    $marksQuery->andWhere('m.sequence IN (:sequences)')
+                        ->setParameter('sequences', $termSequences);
                 }
-                $average = $total / count($marks);
 
-                $studentAverages[] = [
-                    'student' => $student,
-                    'avg' => round($average, 2)
-                ];
+                $marks = $marksQuery->getQuery()->getResult();
+
+                if (count($marks) > 0) {
+                    $total = 0;
+                    foreach ($marks as $mark) {
+                        $total += $mark->getValue();
+                    }
+                    $average = $total / count($marks);
+
+                    $studentAverages[] = [
+                        'student' => $student,
+                        'avg' => round($average, 2)
+                    ];
+                }
             }
         }
 
@@ -160,26 +228,35 @@ class DashboardController extends AbstractController
         $subjectRanks = [];
 
         foreach ($subjects as $subject) {
-            // Récupérer toutes les notes pour cette matière
-            $marks = $entityManager->getRepository(Mark::class)->findBy(
-                ['subject' => $subject],
-                ['value' => 'DESC'],
-                3 // Top 3 par matière
-            );
+            // Récupérer toutes les notes pour cette matière via registrations
+            $marksQuery = $entityManager->getRepository(Mark::class)->createQueryBuilder('m')
+                ->where('m.subject = :subject')
+                ->setParameter('subject', $subject)
+                ->orderBy('m.value', 'DESC')
+                ->setMaxResults(3);
+
+            // Filtrer par séquences du trimestre si un trimestre est sélectionné
+            if (!empty($termSequences)) {
+                $marksQuery->andWhere('m.sequence IN (:sequences)')
+                    ->setParameter('sequences', $termSequences);
+            }
+
+            $marks = $marksQuery->getQuery()->getResult();
 
             $performers = [];
             foreach ($marks as $mark) {
-                // Trouver l'étudiant correspondant
-                $student = $entityManager->getRepository(Student::class)->findOneBy([
-                    'user' => $mark->getUser()
-                ]);
+                // Trouver l'étudiant via la registration
+                $registration = $mark->getRegistration();
+                if ($registration) {
+                    $student = $registration->getStudent();
 
-                if ($student) {
-                    $performers[] = [
-                        'student' => $student,
-                        'avg' => $mark->getValue(),
-                        'mark' => $mark
-                    ];
+                    if ($student) {
+                        $performers[] = [
+                            'student' => $student,
+                            'avg' => $mark->getValue(),
+                            'mark' => $mark
+                        ];
+                    }
                 }
             }
 
@@ -187,10 +264,6 @@ class DashboardController extends AbstractController
                 $subjectRanks[$subject->getSubjectLabel()] = $performers;
             }
         }
-
-        // 7. Dernières données pour le footer
-//        $latestMarks = $entityManager->getRepository(Mark::class)
-//            ->findBy([], ['date' => 'DESC'], 5);
 
         return $this->render('dashboard/index.html.twig', [
             'totalStudents' => $totalStudents,
@@ -208,7 +281,9 @@ class DashboardController extends AbstractController
             'topStudents' => $topStudents,
             'recentStudents' => $recentStudents,
             'subjectRanks' => $subjectRanks,
-//            'latestMarks' => $latestMarks,
+            'allTerms' => $allTerms,
+            'selectedTerm' => $selectedTerm,
+            'termSequencesCount' => count($termSequences),
             'has_public_access' => true,
         ]);
     }
@@ -227,7 +302,7 @@ class DashboardController extends AbstractController
             // Récupérer les notes pour cette matière
             $marks = $entityManager->getRepository(Mark::class)->findBy([
                 'subject' => $subject,
-                'user' => $user // L'enseignant qui a saisi les notes
+                'User' => $user // L'enseignant qui a saisi les notes (champ User avec U majuscule)
             ]);
 
             $totalMarks = 0;
@@ -255,18 +330,10 @@ class DashboardController extends AbstractController
             ];
         }
 
-        // Dernières notes saisies
-//        $latestMarks = $entityManager->getRepository(Mark::class)
-//            ->findBy(
-//                ['user' => $user],
-//                ['date' => 'DESC'],
-//                10
-//            );
 
         return $this->render('dashboard/teacher.html.twig', [
             'assignedSubjects' => $assignedSubjects,
             'subjectData' => $subjectData,
-//            'latestMarks' => $latestMarks,
             'has_public_access' => false,
         ]);
     }
@@ -293,35 +360,51 @@ class DashboardController extends AbstractController
         $classPassCount = 0;
 
         foreach ($students as $student) {
-            $marks = $entityManager->getRepository(Mark::class)->findBy(['user' => $student->getUser()]);
+            // Récupérer toutes les notes de l'étudiant via ses registrations
+            $registrations = $student->getRegistrations()->toArray();
 
-            $studentTotal = 0;
-            $studentCount = 0;
-            $studentPassCount = 0;
+            if (!empty($registrations)) {
+                $marks = $entityManager->getRepository(Mark::class)->findBy([
+                    'registration' => $registrations
+                ]);
 
-            foreach ($marks as $mark) {
-                $studentTotal += $mark->getValue();
-                $studentCount++;
+                $studentTotal = 0;
+                $studentCount = 0;
+                $studentPassCount = 0;
 
-                if ($mark->getValue() >= 10) {
-                    $studentPassCount++;
-                    $classPassCount++;
+                foreach ($marks as $mark) {
+                    $studentTotal += $mark->getValue();
+                    $studentCount++;
+
+                    if ($mark->getValue() >= 10) {
+                        $studentPassCount++;
+                        $classPassCount++;
+                    }
+
+                    $classTotalMarks += $mark->getValue();
+                    $classMarkCount++;
                 }
 
-                $classTotalMarks += $mark->getValue();
-                $classMarkCount++;
+                $studentAverage = $studentCount > 0 ? round($studentTotal / $studentCount, 2) : 0;
+                $studentPassRate = $studentCount > 0 ? round(($studentPassCount / $studentCount) * 100, 2) : 0;
+
+                $studentData[] = [
+                    'student' => $student,
+                    'average' => $studentAverage,
+                    'passRate' => $studentPassRate,
+                    'totalMarks' => $studentCount,
+                    'passCount' => $studentPassCount
+                ];
+            } else {
+                // Étudiant sans registrations
+                $studentData[] = [
+                    'student' => $student,
+                    'average' => 0,
+                    'passRate' => 0,
+                    'totalMarks' => 0,
+                    'passCount' => 0
+                ];
             }
-
-            $studentAverage = $studentCount > 0 ? round($studentTotal / $studentCount, 2) : 0;
-            $studentPassRate = $studentCount > 0 ? round(($studentPassCount / $studentCount) * 100, 2) : 0;
-
-            $studentData[] = [
-                'student' => $student,
-                'average' => $studentAverage,
-                'passRate' => $studentPassRate,
-                'totalMarks' => $studentCount,
-                'passCount' => $studentPassCount
-            ];
         }
 
         // Trier les étudiants par moyenne

@@ -2,7 +2,6 @@
 
 namespace App\Form;
 
-use App\Entity\Credit;
 use App\Entity\Sequence;
 use App\Entity\Subject;
 use App\Entity\User;
@@ -39,11 +38,6 @@ class BulkMarksFormType extends AbstractType
                               ->setParameter('uid', $user->getId())
                               ->orderBy('s.subjectLabel', 'ASC');
                 }
-            ])
-            ->add('credit', EntityType::class, [
-                'class' => Credit::class,
-                'choice_label' => 'value',
-                'required' => true,
             ]);
             
         // $builder->add('evaluated_competence', EntityType::class, [

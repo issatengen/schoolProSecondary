@@ -3,7 +3,10 @@
 namespace App\Controller;
 
 use App\Entity\Mark;
+use App\Entity\Registration;
 use App\Entity\Student;
+use App\Entity\Sequence;
+use App\Entity\Subject;
 use App\Form\MarkForm;
 use App\Entity\Classe;
 use App\Form\BulkMarksFormType;
@@ -24,8 +27,18 @@ final class MarkController extends AbstractController
         if($this->getUser() == null){
             return $this->redirectToRoute('app_login');
         }
+
+        // Get all marks with their registrations
+        $marks = $markRepository->createQueryBuilder('m')
+            ->leftJoin('m.registration', 'r')
+            ->leftJoin('r.student', 's')
+            ->leftJoin('s.classe', 'c')
+            ->addSelect('r', 's', 'c')
+            ->getQuery()
+            ->getResult();
+
         return $this->render('mark/index.html.twig', [
-            'marks' => $markRepository->findAll(),
+            'marks' => $marks,
             'classes' => $entityManager->getRepository(Classe::class)->findAll(),
         ]);
     }
@@ -33,6 +46,27 @@ final class MarkController extends AbstractController
     #[Route('/new/{student}', name: 'app_mark_new', methods: ['GET', 'POST'])]
     public function new($student, Request $request, EntityManagerInterface $entityManager): Response
     {
+        $stud = $entityManager->getRepository(Student::class)->find($student);
+        if (!$stud) {
+            throw $this->createNotFoundException('No student found for id '.$student);
+        }
+
+        // Check if student has an active registration
+        $registration = null;
+        foreach ($stud->getRegistrations() as $reg) {
+            if ($reg->getStatus() === 'active') {
+                if (!$registration || $reg->getDate() > $registration->getDate()) {
+                    $registration = $reg;
+                }
+            }
+        }
+
+        if (!$registration && $stud->getRegistrations()->count() > 0) {
+            $registration = $stud->getRegistrations()->first();
+        }
+
+        $hasActiveRegistration = $registration !== null;
+
         $mark = new Mark();
         $form = $this->createForm(MarkForm::class, $mark, [
             'user' => $this->getUser(),
@@ -41,19 +75,19 @@ final class MarkController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $mark->setDate(new \DateTime(date('Y-m-d H:i:s')));
-            $stud = $entityManager->getRepository(Student::class)->find($student);
-            if (!$stud) {
-                throw $this->createNotFoundException('No student found for id '.$student);
+            if (!$hasActiveRegistration) {
+                $this->addFlash('error', 'Cannot create mark: Student has no active registration.');
+                return $this->redirectToRoute('app_mark_index', [], Response::HTTP_SEE_OTHER);
             }
-            $mark->setStudent($stud);
-            $mark->setUser($this->getUser());
 
+            $mark->setDate(new \DateTime(date('Y-m-d H:i:s')));
+            $mark->setRegistration($registration);
+            $mark->setUser($this->getUser());
 
             $entityManager->persist($mark);
             try {
                 $entityManager->flush();
-                $this->addFlash('success', sprintf('The mark for the student %s has been created successfully.', $stud->getstudentName()));
+                $this->addFlash('success', sprintf('The mark for the student %s has been created successfully.', $stud->getStudentName()));
             } catch (\Exception $e) {
                 $this->addFlash('error', 'There was an error creating the mark. Please try again.'. $e->getMessage());
             }
@@ -61,135 +95,18 @@ final class MarkController extends AbstractController
             return $this->redirectToRoute('app_mark_index', [], Response::HTTP_SEE_OTHER);
         }
 
-        $coefSubject = [
-            'sixieme' => [
-                'MATH' => 3,
-                'FR' => 3,
-                'ANG' => 3,
-                'HIST/GEO' => 2,
-                'ECM' => 2,
-                'INFO' => 2,
-                'EPS' => 2,
-                'TM' => 4,
-                'SVT' => 2
-            ],
-            'cinqieme' => [
-                'MATH' => 3,
-                'FR' => 3,
-                'ANG' => 3,
-                'HIST/GEO' => 2,
-                'ECM' => 2,
-                'INFO' => 2,
-                'EPS' => 2,
-                'TM' => 2,
-                'SVT' => 2
-            ],
-            'quatrieme' => [
-                'MATH' => 4,
-                'FR' => 4,
-                'ANG' => 3,
-                'HIST/GEO' => 2,
-                'ECM' => 2,
-                'INFO' => 2,
-                'EPS' => 2,
-                'TM' => 2,
-                'SVT' => 2
-            ],
-            'TROISIEME' => [
-                'MATH' => 4,
-                'FR' => 4,
-                'ANG/GEO' => 3,
-                'HIST' => 2,
-                'ECM' => 2,
-                'INFO' => 2,
-                'EPS' => 2,
-                'TM' => 2,
-                'SVT' => 2,
-                'ESP/ALL' => 2,
-                'PCT' => 3
-            ],
-            'SECONDE' => [
-                'MATH' => [
-                    'a' => 2,
-                    'c' => 4
-                ],
-                'FR' => 3,
-                'ANG' => [
-                    'a' => 4,
-                    'c' => 3
-                ],
-                'HIST' => 2,
-                'ECM' => 2,
-                'INFO' => 2,
-                'EPS' => 2,
-                'TM' => 2,
-                'SVT' => 3,
-                'PHY' => 2,
-                'CHI' => 2
-            ],
-            'PREMIERE' => [
-                'MATH' => [
-                    'a' => 2,
-                    'c' => 6,
-                    'd' => 4
-                ],
-                'FR' => [
-                    'a' => 5,
-                    'c' => 3,
-                    'd' => 3
-                ],
-                'ANG' => 3,
-                'HIST' => 2,
-                'ECM' => 3,
-                'INFO' => 3,
-                'EPS' => 1,
-                'TM' => 6,
-                'SVT' => [
-                    'a' => 2,
-                    'c' => 3,
-                    'd' => 6
-                ],
-                'PHY' => 2,
-                'CHI' => 2
-            ],
-            'TERMINALE' => [
-                'MATH' => [
-                    'a' => 2,
-                    'c' => 7,
-                    'd' => 4
-                ],
-                'FR' => [
-                    'a' => 5,
-                    'c' => 3,
-                    'd' => 3
-                ],
-                'ANG' => 3,
-                'HIST' => 2,
-                'ECM' => 3,
-                'INFO' => 3,
-                'EPS' => 1,
-                'TM' => 6,
-                'SVT' => [
-                    'a' => 2,
-                    'c' => 3,
-                    'd' => 6
-                ],
-                'PHY' => 2,
-                'CHI' => 2
-            ]
-        ];
         $uniqueSubjects = ['MATH', 'FR', 'ANG', 'HIST/GEO', 'ECM', 'INFO', 'EPS', 'TM', 'SVT', 'ANG/GEO', 'HIST', 'ESP/ALL', 'PCT', 'PHY', 'CHI'];
 
         return $this->render('mark/new.html.twig', [
             'mark' => $mark,
             'form' => $form,
-            'coefSubject' => $coefSubject,
             'subjects' => $uniqueSubjects,
-            'student' => $entityManager->getRepository(Student::class)->find($student),
+            'student' => $stud,
+            'hasActiveRegistration' => $hasActiveRegistration,
         ]);
     }
-    #[Route('/newMarks/{newMarks}', name: 'app_mark_classe_new', methods: ['GET', 'POST'])]
-    public function newMarks($newMarks, Request $request, EntityManagerInterface $entityManager): Response
+    #[Route('/newMarks/{classeId}', name: 'app_mark_classe_new', methods: ['GET', 'POST'])]
+    public function newMarks($classeId, Request $request, EntityManagerInterface $entityManager): Response
     {
         $form = $this->createForm(BulkMarksFormType::class, null, [
             'user' => $this->getUser(),
@@ -197,64 +114,153 @@ final class MarkController extends AbstractController
         ]);
         $form->handleRequest($request);
 
-        $studentsClass = $entityManager->getRepository(Student::class)->findBy(['classe' => $newMarks]);
-        $classe = $entityManager->getRepository(Classe::class)->find($newMarks);
+        // Récupérer la classe
+        $classe = $entityManager->getRepository(Classe::class)->find($classeId);
+        if (!$classe) {
+            throw $this->createNotFoundException('Class not found');
+        }
+
+        // Récupérer les étudiants avec leur dernière inscription active
+        $studentsData = $entityManager->getRepository(Student::class)->createQueryBuilder('s')
+            ->leftJoin('s.registrations', 'r')
+            ->leftJoin('s.speciality', 'sp')
+            ->addSelect('r')
+            ->addSelect('sp')
+            ->where('s.classe = :classe')
+            ->setParameter('classe', $classe)
+            ->orderBy('sp.specialityCode', 'ASC')
+            ->addOrderBy('s.studentLastName', 'ASC')
+            ->addOrderBy('s.studentName', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        // Préparer les données avec la dernière inscription active
+        $preparedStudents = [];
+        foreach ($studentsData as $student) {
+            // Trouver la dernière inscription active
+            $activeRegistration = null;
+            foreach ($student->getRegistrations() as $registration) {
+                if ($registration->getStatus() === 'active') {
+                    if (!$activeRegistration || $registration->getDate() > $activeRegistration->getDate()) {
+                        $activeRegistration = $registration;
+                    }
+                }
+            }
+
+            // Si pas d'inscription active, prendre la plus récente
+            if (!$activeRegistration && $student->getRegistrations()->count() > 0) {
+                $activeRegistration = $student->getRegistrations()->first();
+            }
+
+            $preparedStudents[] = [
+                'student' => $student,
+                'registration' => $activeRegistration
+            ];
+        }
 
         if ($form->isSubmitted() && $form->isValid()) {
             $postedMarks = $request->request->all()['marks'] ?? [];
-            
+
             $sequence = $form->get('sequence')->getData();
             $subject = $form->get('subject')->getData();
             $user = $this->getUser();
-            $credit = $form->get('credit')->getData();
+            $markDate = new \DateTime();
 
             $created = 0;
-            foreach ($studentsClass as $student) {
+            $errors = [];
+
+            foreach ($preparedStudents as $studentData) {
+                $student = $studentData['student'];
+                $registration = $studentData['registration'];
+
                 $studentId = $student->getId();
                 $value = $postedMarks[$studentId] ?? null;
-                
+
                 if ($value === null || $value === '') {
-                    continue;
+                    continue; // Pas de note pour cet étudiant
                 }
 
-                // Validate and sanitize the mark value
+                // Validation de la note
                 $value = (float) $value;
                 if ($value < 0 || $value > 20) {
-                    $this->addFlash('warning', "Mark for {$student->getStudentName()} is out of range (0-20). Skipped.");
+                    $errors[] = sprintf('Mark for %s %s is out of range (0-20).',
+                        $student->getStudentName(),
+                        $student->getStudentLastName()
+                    );
                     continue;
                 }
 
-                $mark = new Mark();
-                $mark->setDate(new \DateTime());
-                $mark->setStudent($student);
-                $mark->setValue($value);
-                $mark->setSequence($sequence);
-                $mark->setSubject($subject);
-                $mark->setUser($user);
-                $mark->setCredit($credit);
+                // Vérifier si l'étudiant a une inscription
+                if (!$registration) {
+                    $errors[] = sprintf('Student %s %s has no registration.',
+                        $student->getStudentName(),
+                        $student->getStudentLastName()
+                    );
+                    continue;
+                }
 
-                $entityManager->persist($mark);
-                $created++;
+                // Vérifier si une note existe déjà pour cette combinaison
+                $existingMark = $entityManager->getRepository(Mark::class)->findOneBy([
+                    'registration' => $registration,
+                    'subject' => $subject,
+                    'sequence' => $sequence
+                ]);
+
+                if ($existingMark) {
+                    // Mettre à jour la note existante
+                    $existingMark->setValue($value);
+                    $existingMark->setDate($markDate);
+                    $existingMark->setUser($user);
+                    $created++;
+                } else {
+                    // Créer une nouvelle note
+                    $mark = new Mark();
+                    $mark->setValue($value);
+                    $mark->setDate($markDate);
+                    $mark->setSubject($subject);
+                    $mark->setSequence($sequence);
+                    $mark->setUser($user);
+                    $mark->setRegistration($registration);
+
+                    $entityManager->persist($mark);
+                    $created++;
+                }
             }
 
             try {
                 if ($created > 0) {
                     $entityManager->flush();
-                    $this->addFlash('success', sprintf('%d marks have been created successfully by %s.', $created, $this->getUser()->getUserName()));
+
+                    // Afficher les éventuels avertissements
+                    foreach (array_slice($errors, 0, 5) as $error) {
+                        $this->addFlash('warning', $error);
+                    }
+                    if (count($errors) > 5) {
+                        $this->addFlash('warning', '... and ' . (count($errors) - 5) . ' more warnings.');
+                    }
+
+                    $this->addFlash('success', sprintf(
+                        '%d marks have been created/updated successfully for %s.',
+                        $created,
+                        $classe->getClassLabel()
+                    ));
                     return $this->redirectToRoute('app_mark_index', [], Response::HTTP_SEE_OTHER);
                 } else {
                     $this->addFlash('warning', 'No valid marks were provided.');
+                    if (!empty($errors)) {
+                        foreach (array_slice($errors, 0, 5) as $error) {
+                            $this->addFlash('error', $error);
+                        }
+                    }
                 }
             } catch (\Exception $e) {
-                $this->addFlash('error', 'There was an error saving marks: ' . $e->getMessage());
+                $this->addFlash('error', 'Error saving marks: ' . $e->getMessage());
             }
-        } elseif ($form->isSubmitted() && !$form->isValid()) {
-            $this->addFlash('error', 'Please correct the errors in the form.');
         }
 
         return $this->render('mark/newMarks.html.twig', [
             'form' => $form->createView(),
-            'students' => $studentsClass,
+            'studentsData' => $preparedStudents,
             'classe' => $classe,
         ]);
     }
@@ -289,7 +295,194 @@ final class MarkController extends AbstractController
         return $this->render('mark/edit.html.twig', [
             'mark' => $mark,
             'form' => $form,
+            'hasActiveRegistration' => true, // Existing marks always have a registration
         ]);
+    }
+
+    #[Route('/check-existing-marks', name: 'app_mark_check_existing', methods: ['POST'])]
+    public function checkExistingMarks(Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $data = json_decode($request->getContent(), true);
+
+        if (!$data || !isset($data['sequenceId']) || !isset($data['subjectId']) || !isset($data['classeId'])) {
+            return $this->json(['success' => false, 'message' => 'Données manquantes'], 400);
+        }
+
+        $sequenceId = $data['sequenceId'];
+        $subjectId = $data['subjectId'];
+        $classeId = $data['classeId'];
+
+        try {
+            // Récupérer la classe
+            $classe = $entityManager->getRepository(Classe::class)->find($classeId);
+            if (!$classe) {
+                return $this->json(['success' => false, 'message' => 'Classe non trouvée'], 404);
+            }
+
+            // Récupérer la séquence et la matière
+            $sequence = $entityManager->getRepository(Sequence::class)->find($sequenceId);
+            $subject = $entityManager->getRepository(Subject::class)->find($subjectId);
+
+            if (!$sequence || !$subject) {
+                return $this->json(['success' => false, 'message' => 'Séquence ou matière non trouvée'], 404);
+            }
+
+            // Récupérer tous les étudiants de la classe avec leurs inscriptions actives
+            $studentsData = $entityManager->getRepository(Student::class)->createQueryBuilder('s')
+                ->leftJoin('s.registrations', 'r')
+                ->leftJoin('s.speciality', 'sp')
+                ->addSelect('r')
+                ->addSelect('sp')
+                ->where('s.classe = :classe')
+                ->setParameter('classe', $classe)
+                ->orderBy('sp.specialityCode', 'ASC')
+                ->addOrderBy('s.studentLastName', 'ASC')
+                ->addOrderBy('s.studentName', 'ASC')
+                ->getQuery()
+                ->getResult();
+
+            $existingMarks = [];
+            $totalStudents = 0;
+            $studentsWithMarks = 0;
+
+            foreach ($studentsData as $student) {
+                // Trouver l'inscription active
+                $registration = null;
+                foreach ($student->getRegistrations() as $reg) {
+                    if ($reg->getStatus() === 'active') {
+                        if (!$registration || $reg->getDate() > $registration->getDate()) {
+                            $registration = $reg;
+                        }
+                    }
+                }
+
+                if (!$registration && $student->getRegistrations()->count() > 0) {
+                    $registration = $student->getRegistrations()->first();
+                }
+
+                if ($registration) {
+                    $totalStudents++;
+
+                    // Vérifier si une note existe pour cette combinaison
+                    $mark = $entityManager->getRepository(Mark::class)->findOneBy([
+                        'registration' => $registration,
+                        'subject' => $subject,
+                        'sequence' => $sequence
+                    ]);
+
+                    if ($mark) {
+                        $studentsWithMarks++;
+                        $existingMarks[] = [
+                            'studentId' => $student->getId(),
+                            'studentName' => $student->getStudentName() . ' ' . $student->getStudentLastName(),
+                            'value' => $mark->getValue(),
+                            'date' => $mark->getDate() ? $mark->getDate()->format('Y-m-d H:i:s') : null
+                        ];
+                    }
+                }
+            }
+
+            $hasExistingMarks = count($existingMarks) > 0;
+
+            return $this->json([
+                'success' => true,
+                'hasExistingMarks' => $hasExistingMarks,
+                'totalStudents' => $totalStudents,
+                'studentsWithMarks' => $studentsWithMarks,
+                'existingMarks' => $existingMarks,
+                'message' => $hasExistingMarks
+                    ? "Des notes existent déjà pour cette séquence et matière. {$studentsWithMarks} étudiants sur {$totalStudents} ont déjà des notes."
+                    : "Aucune note trouvée pour cette séquence et matière."
+            ]);
+
+        } catch (\Exception $e) {
+            return $this->json(['success' => false, 'message' => 'Erreur lors de la vérification: ' . $e->getMessage()], 500);
+        }
+    }
+
+    #[Route('/auto-save', name: 'app_mark_auto_save', methods: ['POST'])]
+    public function autoSave(Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $data = json_decode($request->getContent(), true);
+
+        if (!$data || !isset($data['studentId']) || !isset($data['value']) || !isset($data['sequenceId']) || !isset($data['subjectId'])) {
+            return $this->json(['success' => false, 'message' => 'Données manquantes'], 400);
+        }
+
+        $studentId = $data['studentId'];
+        $value = (float) $data['value'];
+        $sequenceId = $data['sequenceId'];
+        $subjectId = $data['subjectId'];
+
+        // Validation de la note
+        if ($value < 0 || $value > 20) {
+            return $this->json(['success' => false, 'message' => 'La note doit être entre 0 et 20'], 400);
+        }
+
+        try {
+            // Récupérer l'étudiant
+            $student = $entityManager->getRepository(Student::class)->find($studentId);
+            if (!$student) {
+                return $this->json(['success' => false, 'message' => 'Étudiant non trouvé'], 404);
+            }
+
+            // Trouver l'inscription active
+            $registration = null;
+            foreach ($student->getRegistrations() as $reg) {
+                if ($reg->getStatus() === 'active') {
+                    if (!$registration || $reg->getDate() > $registration->getDate()) {
+                        $registration = $reg;
+                    }
+                }
+            }
+
+            if (!$registration && $student->getRegistrations()->count() > 0) {
+                $registration = $student->getRegistrations()->first();
+            }
+
+            if (!$registration) {
+                return $this->json(['success' => false, 'message' => 'Aucune inscription active trouvée pour cet étudiant'], 400);
+            }
+
+            // Récupérer la séquence et la matière
+            $sequence = $entityManager->getRepository(Sequence::class)->find($sequenceId);
+            $subject = $entityManager->getRepository(Subject::class)->find($subjectId);
+
+            if (!$sequence || !$subject) {
+                return $this->json(['success' => false, 'message' => 'Séquence ou matière non trouvée'], 404);
+            }
+
+            // Vérifier si une note existe déjà
+            $existingMark = $entityManager->getRepository(Mark::class)->findOneBy([
+                'registration' => $registration,
+                'subject' => $subject,
+                'sequence' => $sequence
+            ]);
+
+            if ($existingMark) {
+                // Mettre à jour la note existante
+                $existingMark->setValue($value);
+                $existingMark->setDate(new \DateTime());
+                $existingMark->setUser($this->getUser());
+            } else {
+                // Créer une nouvelle note
+                $mark = new Mark();
+                $mark->setValue($value);
+                $mark->setDate(new \DateTime());
+                $mark->setSubject($subject);
+                $mark->setSequence($sequence);
+                $mark->setUser($this->getUser());
+                $mark->setRegistration($registration);
+                $entityManager->persist($mark);
+            }
+
+            $entityManager->flush();
+
+            return $this->json(['success' => true, 'message' => 'Note sauvegardée avec succès']);
+
+        } catch (\Exception $e) {
+            return $this->json(['success' => false, 'message' => 'Erreur lors de la sauvegarde: ' . $e->getMessage()], 500);
+        }
     }
 
     #[Route('/{id}', name: 'app_mark_delete', methods: ['POST'])]

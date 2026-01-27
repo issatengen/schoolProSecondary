@@ -7,13 +7,13 @@
     {% for role in app.user.roll %}
         {% if role.roleCode in public_user %}
             {% set has_public_access = true %}
-        {% endif %} m,zxc
+        {% endif %}
     {% endfor %}
     <div class="pagetitle">
         <h1>Classes</h1>
         <nav>
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{{ path('/') }}">{{ trans['home'] }}</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
                 <li class="breadcrumb-item active">{{ trans['classes'] }}</li>
             </ol>
         </nav>

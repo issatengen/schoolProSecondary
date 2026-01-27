@@ -7,6 +7,7 @@ use App\Entity\Student;
 use App\Entity\Subject;
 use App\Entity\Sequence;
 use App\Entity\Mark;
+use App\Entity\Coefficient;
 use App\Entity\Term;
 use App\Entity\EvaluatedCompetence;
 use App\Entity\SchoolYear;
@@ -64,13 +65,18 @@ final class ReportCartController extends AbstractController
         $subjects = $entityManager->getRepository(Subject::class)->findAll();
 
         $marksData = [];
+        $studentRegistrations = $student->getRegistrations()->toArray();
         foreach($subjects as $subject){
             // Get marks only for sequences in this term
-            $subjectMarks = $entityManager->getRepository(Mark::class)->findBy([
-                'subject' => $subject,
-                'student' => $student,
-                'sequence' => $sequences
-            ]);
+            if (empty($studentRegistrations)) {
+                $subjectMarks = [];
+            } else {
+                $subjectMarks = $entityManager->getRepository(Mark::class)->findBy([
+                    'subject' => $subject,
+                    'registration' => $studentRegistrations,
+                    'sequence' => $sequences
+                ]);
+            }
 
             // Build mark data by sequence code
             $marksBySequence = [];
@@ -84,19 +90,20 @@ final class ReportCartController extends AbstractController
                 'classe' => $student->getClasse()
             ]);
 
-            // Determine credit from marks or subject
+            // Determine coefficient (numeric) from Coefficient entity or subject default
             $credit = null;
-            foreach($subjectMarks as $m) {
-                if ($m->getCredit()) {
-                    $credit = $m->getCredit();
-                    break;
+            $studentSpeciality = $student->getSpeciality();
+            if ($studentSpeciality) {
+                $coefEntity = $entityManager->getRepository(Coefficient::class)->findOneBy([
+                    'subject' => $subject,
+                    'speciality' => $studentSpeciality
+                ]);
+                if ($coefEntity) {
+                    $credit = $coefEntity->getValue();
                 }
             }
-            if (!$credit) {
-                $subjectCredits = $subject->getCredits();
-                if (!$subjectCredits->isEmpty()) {
-                    $credit = $subjectCredits->first();
-                }
+            if ($credit === null) {
+                $credit = $subject->getCoefficient() ?? 0;
             }
 
             // Only include subjects that have marks in this term
@@ -111,6 +118,59 @@ final class ReportCartController extends AbstractController
                 ];
             }
         }
+
+            // Sort marksData by the SubjectGroup relevant to the student's speciality (falls back to first group)
+            $studentSpec = $student->getSpeciality();
+            usort($marksData, function($a, $b) use ($studentSpec, $entityManager) {
+                // Helper function to get the group sorting index for a subject entry
+                $getGroupSortIndex = function($entry) use ($studentSpec, $entityManager) {
+                    $subject = $entry['subject'];
+                    
+                    // Récupérer tous les SubjectGroups associés à cette matière
+                    $groups = $subject->getSubjectGroups();
+                    
+                    if ($groups && !$groups->isEmpty()) {
+                        // Priorité 1: Trouver un groupe qui contient la spécialité de l'étudiant
+                        foreach ($groups as $group) {
+                            $groupSpecialities = $group->getSpeciality();
+                            
+                            if ($groupSpecialities && $studentSpec && $groupSpecialities->contains($studentSpec)) {
+                                // Ce groupe appartient à la spécialité de l'étudiant
+                                return $group->getDisplayOrder() ?? $group->getId();
+                            }
+                        }
+                        
+                        // Priorité 2: Trouver un groupe qui n'a PAS de spécialités spécifiques (groupe général)
+                        foreach ($groups as $group) {
+                            $groupSpecialities = $group->getSpeciality();
+                            
+                            if (!$groupSpecialities || $groupSpecialities->isEmpty()) {
+                                // Groupe général sans spécialité spécifique
+                                return $group->getDisplayOrder() ?? $group->getId();
+                            }
+                        }
+                        
+                        // Priorité 3: Utiliser le premier groupe disponible (comme fallback)
+                        $firstGroup = $groups->first();
+                        return $firstGroup->getDisplayOrder() ?? $firstGroup->getId();
+                    }
+                    
+                    // Aucun groupe trouvé, utiliser 0 pour mettre à la fin
+                    return PHP_INT_MAX;
+                };
+
+                // Get group sorting indices for both entries
+                $aIndex = $getGroupSortIndex($a);
+                $bIndex = $getGroupSortIndex($b);
+                
+                // Si même groupe, tri alphabétique par nom de matière
+                if ($aIndex === $bIndex) {
+                    return strcmp($a['subject']->getSubjectLabel(), $b['subject']->getSubjectLabel());
+                }
+                
+                // Sinon tri par index du groupe
+                return $aIndex <=> $bIndex;
+            });
 
         // Get class info
         $speciality = $student->getSpeciality();
@@ -131,7 +191,8 @@ final class ReportCartController extends AbstractController
 
             // Calculer la moyenne pour les séquences de ce trimestre
             $markValues = [];
-            $coef = $mark['credit'] ? $mark['credit']->getValue() : 0;
+            // 'credit' is now numeric coefficient value
+            $coef = is_numeric($mark['credit']) ? (int)$mark['credit'] : 0;
 
             foreach($mark['marksBySequence'] as $seqMark) {
                 if ($seqMark) {
@@ -164,24 +225,29 @@ final class ReportCartController extends AbstractController
         // Calculate rank for this student in this term
         $studentAverages = [];
         foreach ($classStudents as $clsStudent) {
-            $clsMarks = $entityManager->getRepository(Mark::class)->findBy([
-                'student' => $clsStudent,
-                'sequence' => $sequences
-            ]);
+            $clsRegistrations = $clsStudent->getRegistrations()->toArray();
+            if (empty($clsRegistrations)) {
+                $clsMarks = [];
+            } else {
+                $clsMarks = $entityManager->getRepository(Mark::class)->findBy([
+                    'registration' => $clsRegistrations,
+                    'sequence' => $sequences
+                ]);
+            }
 
             $subjectsAgg = [];
             foreach ($clsMarks as $m) {
                 $sId = $m->getSubject()->getId();
                 if (!isset($subjectsAgg[$sId])) {
                     $coef = $m->getSubject()->getCoefficient();
-                    if ($m->getCredit()) {
-                        $c = $m->getCredit()->getValue();
-                        if ($c !== null) $coef = $c;
-                    } else {
-                        $sCredits = $m->getSubject()->getCredits();
-                        if (!$sCredits->isEmpty()) {
-                            $firstC = $sCredits->first();
-                            if ($firstC) $coef = $firstC->getValue();
+                    $clsSpec = $clsStudent->getSpeciality();
+                    if ($clsSpec) {
+                        $coefEntity = $entityManager->getRepository(Coefficient::class)->findOneBy([
+                            'subject' => $m->getSubject(),
+                            'speciality' => $clsSpec
+                        ]);
+                        if ($coefEntity) {
+                            $coef = $coefEntity->getValue();
                         }
                     }
                     $subjectsAgg[$sId] = ['coef' => $coef, 'values' => []];
@@ -219,6 +285,7 @@ final class ReportCartController extends AbstractController
 
         // Get term label for display
         $termLabel = $term->getTermLabel();
+        $termCode = $term->getTermCode();
 
         return $this->render('report_cart/index.html.twig', [
             'student' => $student,
@@ -231,6 +298,7 @@ final class ReportCartController extends AbstractController
             'classSize' => count($classStudents),
             'schoolYearText' => $schoolYearLabel,
             'termLabel' => $termLabel,
+            'termCode' => $termCode,
             'sequenceCodes' => $sequenceCodes, // Pour savoir quelles séquences afficher
             'totalAvg' => $totalAvg,
             'totalMxCoef' => $totalMxCoef,
@@ -337,14 +405,19 @@ final class ReportCartController extends AbstractController
            foreach ($students as $student) {
                // Build marks data for this student
                $marksDataForRender = [];
+               $studentRegistrations = $student->getRegistrations()->toArray();
 
                foreach ($subjects as $subject) {
                    // Get marks only for sequences in this term
-                   $subjectMarks = $entityManager->getRepository(Mark::class)->findBy([
-                       'subject' => $subject,
-                       'student' => $student,
-                       'sequence' => $sequences
-                   ]);
+                   if (empty($studentRegistrations)) {
+                       $subjectMarks = [];
+                   } else {
+                       $subjectMarks = $entityManager->getRepository(Mark::class)->findBy([
+                           'subject' => $subject,
+                           'registration' => $studentRegistrations,
+                           'sequence' => $sequences
+                       ]);
+                   }
 
                    // Build mark data by sequence code
                    $marksBySequence = [];
@@ -358,19 +431,20 @@ final class ReportCartController extends AbstractController
                        'classe' => $student->getClasse()
                    ]);
 
-                   // Determine credit from marks or subject
+                   // Determine numeric coefficient from Coefficient entity or subject default
                    $credit = null;
-                   foreach($subjectMarks as $m) {
-                       if ($m->getCredit()) {
-                           $credit = $m->getCredit();
-                           break;
+                   $studentSpecialityLocal = $student->getSpeciality();
+                   if ($studentSpecialityLocal) {
+                       $coefEntityLocal = $entityManager->getRepository(Coefficient::class)->findOneBy([
+                           'subject' => $subject,
+                           'speciality' => $studentSpecialityLocal
+                       ]);
+                       if ($coefEntityLocal) {
+                           $credit = $coefEntityLocal->getValue();
                        }
                    }
-                   if (!$credit) {
-                       $subjectCredits = $subject->getCredits();
-                       if (!$subjectCredits->isEmpty()) {
-                           $credit = $subjectCredits->first();
-                       }
+                   if ($credit === null) {
+                       $credit = $subject->getCoefficient() ?? 0;
                    }
 
                    // Only include subjects that have marks in this term
@@ -386,6 +460,35 @@ final class ReportCartController extends AbstractController
                    }
                }
 
+                   // Sort marksDataForRender by the SubjectGroup relevant to the current speciality (falls back to first group)
+                   $specForSort = $studentSpecialityLocal;
+                   usort($marksDataForRender, function($a, $b) use ($specForSort) {
+                       $getGroupId = function($entry) use ($specForSort) {
+                           $groups = $entry['subject']->getSubjectGroups();
+                           $id = 0;
+                           if ($groups && !$groups->isEmpty()) {
+                               foreach ($groups as $g) {
+                                   $specs = $g->getSpeciality();
+                                   if ($specs && $specForSort && $specs->contains($specForSort)) {
+                                       $id = $g->getId();
+                                       break;
+                                   }
+                               }
+                               if ($id === 0) {
+                                   $id = $groups->first()->getId();
+                               }
+                           }
+                           return $id;
+                       };
+
+                       $ai = $getGroupId($a);
+                       $bi = $getGroupId($b);
+                       if ($ai === $bi) {
+                           return strcmp($a['subject']->getSubjectLabel(), $b['subject']->getSubjectLabel());
+                       }
+                       return $ai <=> $bi;
+                   });
+
                // Calculate student's pass rate for this term
                $passedSubjects = 0;
                $totalValidSubjects = 0;
@@ -397,7 +500,7 @@ final class ReportCartController extends AbstractController
                    $totalValidSubjects++;
 
                    $markValues = [];
-                   $coef = $mark['credit'] ? $mark['credit']->getValue() : 0;
+                   $coef = is_numeric($mark['credit']) ? (int)$mark['credit'] : 0;
 
                    foreach($mark['marksBySequence'] as $seqMark) {
                        if ($seqMark) {
@@ -460,6 +563,7 @@ final class ReportCartController extends AbstractController
 
            // Get term label
            $termLabel = $term->getTermLabel();
+           $termCode = $term->getTermCode();
 
            // Render each student in this speciality
            $specialityBodies = [];
@@ -492,12 +596,14 @@ final class ReportCartController extends AbstractController
                    'classSize' => $studentData['classSize'], // Taille de la spécialité
                    'schoolYearText' => $schoolYearLabel,
                    'termLabel' => $termLabel,
+                   'termCode' => $term->getTermCode(),
                    'sequenceCodes' => $sequenceCodes,
                    'totalAvg' => $studentData['totalAvg'],
                    'totalMxCoef' => $studentData['totalMxCoef'],
                    'ttCoef' => $studentData['ttCoef'],
                    'moyenne' => $studentData['moyenne'],
-                   'hasEnglishSubject' => $hasEnglishSubject
+                   'hasEnglishSubject' => $hasEnglishSubject,
+                   'xcludedClassesForFooter' => ['6ème', '6ème A', '6ème B', '6ème C', '5ème A', '5ème', '5ème B', '5ème C', '4ème A', '4ème B', '4ème C', '3ème A', '3ème B', '3ème C', 'F1', 'F1 A', 'F1 B', 'F1 C', 'F2', 'F2 A', 'F2 B', 'F2 C', 'F3', 'F3 A', 'F3 B', 'F3 C', 'F4', 'F4 A', 'F4 B', 'F4 C', 'F5', 'F5 A', 'F5 B', 'F5 C']
                ];
 
                $html = $this->renderView('report_cart/index.html.twig', $context);
@@ -545,4 +651,34 @@ final class ReportCartController extends AbstractController
 
        return new Response($finalHtml);
    }
+   /**
+     * Fonction utilitaire pour obtenir le SubjectGroup approprié pour une matière et une spécialité
+     */
+    private function getRelevantSubjectGroupForStudent(Subject $subject, $studentSpeciality): ?SubjectGroup
+    {
+        $groups = $subject->getSubjectGroups();
+        
+        if (!$groups || $groups->isEmpty()) {
+            return null;
+        }
+        
+        // 1. Chercher un groupe qui contient la spécialité de l'étudiant
+        foreach ($groups as $group) {
+            $groupSpecialities = $group->getSpeciality();
+            if ($groupSpecialities && $studentSpeciality && $groupSpecialities->contains($studentSpeciality)) {
+                return $group;
+            }
+        }
+        
+        // 2. Chercher un groupe sans spécialités spécifiques (général)
+        foreach ($groups as $group) {
+            $groupSpecialities = $group->getSpeciality();
+            if (!$groupSpecialities || $groupSpecialities->isEmpty()) {
+                return $group;
+            }
+        }
+        
+        // 3. Retourner le premier groupe comme fallback
+        return $groups->first();
+    }
 }

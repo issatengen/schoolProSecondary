@@ -7,6 +7,7 @@ use App\Entity\Subject;
 use App\Entity\User;
 use App\Entity\Language;
 use App\Entity\School;
+use Doctrine\ORM\EntityRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\AbstractType;
@@ -33,6 +34,10 @@ class UserForm extends AbstractType
                 'choice_label' => 'subjectLabel',
                 'expanded' => true,
                 'multiple' => true,
+                'query_builder' => function(EntityRepository $entityRepository){
+                    return $entityRepository->createQueryBuilder('s')
+                        ->orderBy('s.subjectLabel', 'ASC');
+                },
             ])
             ->add('roll', EntityType::class, [
                 'class' => Role::class,

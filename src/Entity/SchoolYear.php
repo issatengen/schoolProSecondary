@@ -40,11 +40,18 @@ class SchoolYear
     #[ORM\OneToMany(targetEntity: Term::class, mappedBy: 'schoolYear')]
     private Collection $terms;
 
+    /**
+     * @var Collection<int, Registration>
+     */
+    #[ORM\OneToMany(targetEntity: Registration::class, mappedBy: 'schoolYear')]
+    private Collection $registrations;
+
     public function __construct()
     {
         $this->sequences = new ArrayCollection();
         $this->classes = new ArrayCollection();
         $this->terms = new ArrayCollection();
+        $this->registrations = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -160,6 +167,36 @@ class SchoolYear
             // set the owning side to null (unless already changed)
             if ($term->getSchoolYear() === $this) {
                 $term->setSchoolYear(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Registration>
+     */
+    public function getRegistrations(): Collection
+    {
+        return $this->registrations;
+    }
+
+    public function addRegistration(Registration $registration): static
+    {
+        if (!$this->registrations->contains($registration)) {
+            $this->registrations->add($registration);
+            $registration->setSchoolYear($this);
+        }
+
+        return $this;
+    }
+
+    public function removeRegistration(Registration $registration): static
+    {
+        if ($this->registrations->removeElement($registration)) {
+            // set the owning side to null (unless already changed)
+            if ($registration->getSchoolYear() === $this) {
+                $registration->setSchoolYear(null);
             }
         }
 

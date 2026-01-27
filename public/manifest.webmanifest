@@ -1,0 +1,32 @@
+{
+    "name": "LogixXYZ - School Management System",
+    "short_name": "LogixXYZ",
+    "description": "A comprehensive school management system for managing student grades, reports, and academic performance",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#007bff",
+    "orientation": "portrait-primary",
+    "categories": ["education", "productivity"],
+    "lang": "en-US",
+    "icons": [
+        {
+            "src": "/assets/img/CreateTech.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "/assets/img/CreateTech.png",
+            "sizes": "32x32",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "/assets/img/CreateTech.png",
+            "sizes": "180x180",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}

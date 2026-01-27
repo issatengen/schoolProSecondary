@@ -1,11 +1,11 @@
 <div class="me-5 border p-4 bg-white rounded shadow-sm">
     {{ form_start(form) }}
         <div class="mb-3 me-5">
-            <label for="label" class="form-label fw-bold">{{ trans('label') }}</label>
+            <label for="label" class="form-label fw-bold">{{ trans['label'] }}</label>
             {{ form_widget(form.TermLabel, {'attr': {'class': 'form-control'}}) }}
         </div>
         <div class="mb-3 me-5">
-            <label for="schoolYear" class="form-label fw-bold">{{ trans('schoolYear') }}</label>
+            <label for="schoolYear" class="form-label fw-bold">{{ trans['school_year'] }}</label>
             {{ form_widget(form.schoolYear, {'attr': {'class': 'form-control'}}) }}
         </div>
         <button type="submit" class="btn btn-success btn-sm">

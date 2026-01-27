@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Registration;
+use App\Entity\SchoolYear;
 use App\Form\RegistrationForm;
 use App\Repository\RegistrationRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -31,6 +32,8 @@ final class RegistrationController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
 
+            $schoolYear = $entityManager->getRepository(SchoolYear::class)->findOneBy([], ['id' => 'DESC']);
+            $registration->setSchoolYear($schoolYear);
             $code = strtoupper(bin2hex(random_bytes(4)));
             $registration->setCode($code);
             $registration->setDate(new \DateTime(date('Y-m-d H:i:s')));

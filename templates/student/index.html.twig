@@ -10,7 +10,7 @@
         <h1>{{ trans['students'] }}</h1>
         <nav>
             <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ path('/') }}">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
             <li class="breadcrumb-item active">{{ trans['students'] }}</li>
             <li class="breadcrumb-item active" aria-current="page" title="Number of students: {{ studentCount }}">
             <span class="badge bg-secondary">
@@ -24,7 +24,11 @@
         <div class="col-md-6 shadow-sm" title="{{ trans['search'] }}">
             <input type="{{ trans['search'] }}" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}..." aria-label="Search in table">
         </div>
-        <div class="col-md-3"></div>
+        <div class="col-md-3">
+            <a href="{{ path('app_registration_index') }}" class="btn btn-primary shadow-sm" title="Registered students">
+                <i class="bi bi-check"></i> Registered
+            </a>
+        </div>
         <div class="col-md-3" title="Exporter">
             <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
                 <a href="#" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['print'] }}">

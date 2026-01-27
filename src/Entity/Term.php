@@ -28,6 +28,12 @@ class Term
     #[ORM\JoinColumn(nullable: false)]
     private ?SchoolYear $schoolYear = null;
 
+    #[ORM\Column(length: 10)]
+    private ?string $termCode = null;
+
+    #[ORM\Column(length: 10, nullable: true)]
+    private ?string $status = null;
+
     public function __construct()
     {
         $this->sequences = new ArrayCollection();
@@ -88,6 +94,30 @@ class Term
     public function setSchoolYear(?SchoolYear $schoolYear): static
     {
         $this->schoolYear = $schoolYear;
+
+        return $this;
+    }
+
+    public function getTermCode(): ?string
+    {
+        return $this->termCode;
+    }
+
+    public function setTermCode(string $termCode): static
+    {
+        $this->termCode = $termCode;
+
+        return $this;
+    }
+
+    public function getStatus(): ?string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(?string $status): static
+    {
+        $this->status = $status;
 
         return $this;
     }

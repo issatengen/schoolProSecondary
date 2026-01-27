@@ -36,15 +36,12 @@ class Mark
     #[ORM\JoinColumn(nullable: false)]
     private ?User $User = null;
 
-    #[ORM\ManyToOne(inversedBy: 'marks')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Student $student = null;
+//    #[ORM\ManyToOne(inversedBy: 'marks')]
+//    #[ORM\JoinColumn(nullable: false)]
+//    private ?Student $student = null;
 
     #[ORM\ManyToOne(inversedBy: 'marks')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Credit $credit = null;
-
-    #[ORM\ManyToOne(inversedBy: 'marks')]
     private ?Registration $registration = null;
 
     // #[ORM\Column(type: Types::TEXT, nullable: true)]
@@ -127,29 +124,18 @@ class Mark
         return $this;
     }
 
-    public function getStudent(): ?Student
-    {
-        return $this->student;
-    }
+//    public function getStudent(): ?Student
+//    {
+//        return $this->student;
+//    }
+//
+//    public function setStudent(?Student $student): static
+//    {
+//        $this->student = $student;
+//
+//        return $this;
+//    }
 
-    public function setStudent(?Student $student): static
-    {
-        $this->student = $student;
-
-        return $this;
-    }
-
-    public function getCredit(): ?Credit
-    {
-        return $this->credit;
-    }
-
-    public function setCredit(?Credit $credit): static
-    {
-        $this->credit = $credit;
-
-        return $this;
-    }
 
     // public function getCompetence(): ?string
     // {

@@ -21,7 +21,7 @@ final class SubjectController extends AbstractController
             return $this->redirectToRoute('app_login');
         }
         return $this->render('subject/index.html.twig', [
-            'subjects' => $subjectRepository->findAll(),
+            'subjects' => $subjectRepository->findBy([], ['subjectLabel' => 'ASC']),
         ]);
     }
 

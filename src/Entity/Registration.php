@@ -33,6 +33,9 @@ class Registration
     #[ORM\OneToMany(targetEntity: Mark::class, mappedBy: 'registration')]
     private Collection $marks;
 
+    #[ORM\ManyToOne(inversedBy: 'registrations')]
+    private ?SchoolYear $schoolYear = null;
+
     public function __construct()
     {
         $this->marks = new ArrayCollection();
@@ -117,6 +120,18 @@ class Registration
                 $mark->setRegistration(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getSchoolYear(): ?SchoolYear
+    {
+        return $this->schoolYear;
+    }
+
+    public function setSchoolYear(?SchoolYear $schoolYear): static
+    {
+        $this->schoolYear = $schoolYear;
 
         return $this;
     }

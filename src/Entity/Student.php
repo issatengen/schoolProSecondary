@@ -50,8 +50,8 @@ class Student
     /**
      * @var Collection<int, Mark>
      */
-    #[ORM\OneToMany(targetEntity: Mark::class, mappedBy: 'student', orphanRemoval: true)]
-    private Collection $marks;
+//    #[ORM\OneToMany(targetEntity: Mark::class, mappedBy: 'student', orphanRemoval: true)]
+//    private Collection $marks;
 
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $stdentPicture = null;
@@ -69,12 +69,11 @@ class Student
     /**
      * @var Collection<int, Registration>
      */
-    #[ORM\OneToMany(targetEntity: Registration::class, mappedBy: 'student')]
+    #[ORM\OneToMany(targetEntity: Registration::class, mappedBy: 'student', cascade: ['persist'])]
     private Collection $registrations;
 
     public function __construct()
     {
-        $this->marks = new ArrayCollection();
         $this->registrations = new ArrayCollection();
     }
 
@@ -208,30 +207,40 @@ class Student
      */
     public function getMarks(): Collection
     {
-        return $this->marks;
-    }
+        $marks = new ArrayCollection();
 
-    public function addMark(Mark $mark): static
-    {
-        if (!$this->marks->contains($mark)) {
-            $this->marks->add($mark);
-            $mark->setStudent($this);
-        }
-
-        return $this;
-    }
-
-    public function removeMark(Mark $mark): static
-    {
-        if ($this->marks->removeElement($mark)) {
-            // set the owning side to null (unless already changed)
-            if ($mark->getStudent() === $this) {
-                $mark->setStudent(null);
+        foreach ($this->registrations as $registration) {
+            foreach ($registration->getMarks() as $mark) {
+                if (!$marks->contains($mark)) {
+                    $marks->add($mark);
+                }
             }
         }
 
-        return $this;
+        return $marks;
     }
+
+//    public function addMark(Mark $mark): static
+//    {
+//        if (!$this->marks->contains($mark)) {
+//            $this->marks->add($mark);
+//            $mark->setStudent($this);
+//        }
+//
+//        return $this;
+//    }
+
+//    public function removeMark(Mark $mark): static
+//    {
+//        if ($this->marks->removeElement($mark)) {
+//            // set the owning side to null (unless already changed)
+//            if ($mark->getStudent() === $this) {
+//                $mark->setStudent(null);
+//            }
+//        }
+//
+//        return $this;
+//    }
 
     public function getStdentPicture(): ?string
     {

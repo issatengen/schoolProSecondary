@@ -7,7 +7,7 @@
         <h1>{{ trans['add_student'] }}</h1>
         <nav>
             <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ path('/') }}">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
             <li class="breadcrumb-item">
                 <a href="{{ path('app_student_index') }}">
                     {{ trans['students'] }}
@@ -22,7 +22,7 @@
             </ol>
         </nav>
     </div><!-- End Page Title -->
-    <hr> 
+    <hr>
 
     {{ include('student/_form.html.twig') }}
 
