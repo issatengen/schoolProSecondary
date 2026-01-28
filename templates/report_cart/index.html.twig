@@ -330,7 +330,7 @@
                             <strong>{% if hasEnglishSubject %}Mr/Mme{% else %}M/Mme{% endif %}: {{ teacherName }}</strong>
                         </td>
                         <td class="competency-cell">
-                            {{ mark.evaluatedCompetences[0].description|default('')|slice(0,90) }}
+                            {{ mark.evaluatedCompetences[0].description|default('') }}
                         </td>
 
                         {# Note pour la première compétence #}
@@ -358,7 +358,7 @@
                     {% for i in 1..(competenceCount-1) %}
                         <tr class="subject-row">
                             <td class="competency-cell">
-                                {{ mark.evaluatedCompetences[i].description|default('')|slice(0,90) }}
+                                {{ mark.evaluatedCompetences[i].description|default('') }}
                             </td>
 {#                            <td class="text-center">#}
 {#                                {% set foundMark = false %}#}

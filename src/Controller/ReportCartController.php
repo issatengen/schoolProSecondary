@@ -385,7 +385,7 @@ final class ReportCartController extends AbstractController
                             <span style="float: right;">Douala</span>
                         </div>
                         <div style="margin-bottom: 5px;">
-                            © ' . date('Y') . ' LogixXYZ 
+                            © 2025 -' . date('Y') . ' LogixXYZ 
                             <span style="float: right;">Généré le ' . date('d/m/Y H:i:s') . '</span>
                         </div>
                         <div style="font-size: 0.65rem; color: #868e96; text-align: center; margin-top: 10px;">
