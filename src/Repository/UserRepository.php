@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\User;
+use App\Entity\School;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
@@ -57,4 +58,14 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
 //            ->getOneOrNullResult()
 //        ;
 //    }
+
+    public function findBySchool(School $school)
+    {
+        return $this->createQueryBuilder('u')
+            ->innerJoin('u.school', 's') // 'school' matches your property name
+            ->where('s.id = :schoolId')
+            ->setParameter('schoolId', $school->getId())
+            ->getQuery()
+            ->getResult();
+    }
 }

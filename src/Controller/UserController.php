@@ -35,8 +35,31 @@ final class UserController extends AbstractController
             $this->addFlash('error', 'You do not have permission to access this page.');
             return $this->redirectToRoute('/');
         }
+        $userSchool = $this->getUser()->getSchool()->first();
+        if (!$userSchool) {
+            return $this->render('user/index.html.twig', [
+                'users' => [], // No school? No users to show.
+            ]);
+        }
+
+        // 3. Use the custom repository method
         return $this->render('user/index.html.twig', [
-            'users' => $userRepository->findAll(),
+            'users' => $userRepository->findBySchool($userSchool), 
+        ]);
+    }
+
+    public function allUserOrderedBySchool(UserRepository $userRepository): Response
+    {
+        $allowed ='SUPERADMIN';
+        $roles = $this->getUser()->getRoles();
+        if (!in_array($allowed, $roles)) {
+            $this->addFlash('error', 'You do not have permission to access this page.');
+            return $this->redirectToRoute('/');
+        }
+        $users = $userRepository->findBy([], ['school' => 'ASC']);
+
+        return $this->render('user/index.html.twig', [
+            'users' => $users,
         ]);
     }
 

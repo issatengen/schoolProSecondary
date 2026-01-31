@@ -5,6 +5,7 @@ namespace App\Form;
 use App\Entity\School;
 use App\Entity\User;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -24,6 +25,14 @@ class SchoolForm extends AbstractType
                 'choice_label' => 'userName',
                 'expanded' => true,
                 'multiple' => true,
+            ])
+            ->add('status', ChoiceType::class, [
+                'choices'  => [
+                    'Active' => 'A',
+                    'Inactive' => 'I',
+                ],
+                'expanded' => true,
+                'multiple' => false,
             ])
         ;
     }

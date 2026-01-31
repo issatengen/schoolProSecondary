@@ -1,4 +1,4 @@
-/**
+F/**
 * Template Name: NiceAdmin
 * Template URL: https://bootstrapmade.com/nice-admin-bootstrap-admin-html-template/
 * Updated: Mar 17 2024 with Bootstrap v5.3.3
@@ -1207,6 +1207,51 @@ h6 {
 @media (min-width: 992px) {
   .error-404 img {
     max-width: 50%;
+  }
+}
+
+/*--------------------------------------------------------------
+# printing
+--------------------------------------------------------------*/
+@media  print {
+  html, body{
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  table,
+  table tr,
+  table th,
+  table td{
+    background: transparent !important;
+    background-color: transparent !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+  .table, table-striped tbody tr:nth-last-of-type(odd),
+  .table-bordered td, table-bordered th{
+    background: transparent !important;
+    background-color: transparent !important;
+  }
+  body{
+    position: relative;
+  }
+  body::before{
+    content: "LogixXYZ | report cart";
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12%;
+    color: rgba(180,180,180,0.01);
+    transform: rotate(-45deg);
+    pointer-events: none;
+    z-index: -9999 !important;
+    white-space: nowrap;
+    user-select: none;
+  }
+  body > *{
+    position: relative;
+    z-index: 1;
   }
 }
 

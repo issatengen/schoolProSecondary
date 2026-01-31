@@ -42,6 +42,9 @@ class School
     #[ORM\ManyToMany(targetEntity: User::class, mappedBy: 'school')]
     private Collection $users;
 
+    #[ORM\Column(length: 10, nullable: true)]
+    private ?string $status = null;
+
     public function __construct()
     {
         $this->schoolYear = new ArrayCollection();
@@ -166,6 +169,18 @@ class School
         if ($this->users->removeElement($user)) {
             $user->removeSchool($this);
         }
+
+        return $this;
+    }
+
+    public function getStatus(): ?string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(?string $status): static
+    {
+        $this->status = $status;
 
         return $this;
     }

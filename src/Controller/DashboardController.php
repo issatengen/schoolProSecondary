@@ -435,4 +435,10 @@ class DashboardController extends AbstractController
     {
         return $this->render('dashboard/contact.html.twig', []);
     }
+
+    #[Route('/help', name: 'app_help', methods: ['GET'])]
+    public function help(EntityManagerInterface $entityManager): Response
+    {
+        return $this->render('dashboard/help.html.twig', []);
+    }
 }

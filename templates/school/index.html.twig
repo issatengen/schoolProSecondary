@@ -36,24 +36,28 @@
            <table class="table table-bordered table-striped table-hover" id="table">
                 <thead>
                     <tr>
-                        <th>Id</th>
                         <th>Name</th>
                         <th>Code</th>
                         <th>Address</th>
                         <th>City</th>
-                        <th>Logo</th>
+                        <th>Status</th>
                         <th>actions</th>
                     </tr>
                 </thead>
                 <tbody>
                 {% for school in schools %}
                     <tr>
-                        <td>{{ school.id }}</td>
                         <td>{{ school.name }}</td>
                         <td>{{ school.code }}</td>
                         <td>{{ school.address }}</td>
                         <td>{{ school.city }}</td>
-                        <td>{{ school.logo }}</td>
+                        <td>
+                            {% if school.status == 'A' %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-danger">Inactive</span>
+                            {% endif %}
+                        </td>
                         <td>
                             <a href="{{ path('app_school_show', {'id': school.id}) }}" class="btn btn-outline-dark bi bi-eye btn-sm" title="{{ trans['show'] }}"></a>
                             <a href="{{ path('app_school_edit', {'id': school.id}) }}" class="btn btn-outline-dark bi bi-pencil btn-sm" title="{{ trans['edit'] }}"></a>
