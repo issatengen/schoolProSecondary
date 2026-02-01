@@ -36,9 +36,16 @@ class Registration
     #[ORM\ManyToOne(inversedBy: 'registrations')]
     private ?SchoolYear $schoolYear = null;
 
+    /**
+     * @var Collection<int, StudentAttendance>
+     */
+    #[ORM\ManyToMany(targetEntity: StudentAttendance::class, mappedBy: 'registration')]
+    private Collection $studentAttendances;
+
     public function __construct()
     {
         $this->marks = new ArrayCollection();
+        $this->studentAttendances = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -132,6 +139,33 @@ class Registration
     public function setSchoolYear(?SchoolYear $schoolYear): static
     {
         $this->schoolYear = $schoolYear;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, StudentAttendance>
+     */
+    public function getStudentAttendances(): Collection
+    {
+        return $this->studentAttendances;
+    }
+
+    public function addStudentAttendance(StudentAttendance $studentAttendance): static
+    {
+        if (!$this->studentAttendances->contains($studentAttendance)) {
+            $this->studentAttendances->add($studentAttendance);
+            $studentAttendance->addRegistration($this);
+        }
+
+        return $this;
+    }
+
+    public function removeStudentAttendance(StudentAttendance $studentAttendance): static
+    {
+        if ($this->studentAttendances->removeElement($studentAttendance)) {
+            $studentAttendance->removeRegistration($this);
+        }
 
         return $this;
     }

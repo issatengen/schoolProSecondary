@@ -85,6 +85,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\ManyToMany(targetEntity: School::class, inversedBy: 'users')]
     private Collection $school;
 
+    /**
+     * @var Collection<int, StudentAttendance>
+     */
+    #[ORM\OneToMany(targetEntity: StudentAttendance::class, mappedBy: 'user')]
+    private Collection $studentAttendances;
+
     public function __construct()
     {
         $this->students = new ArrayCollection();
@@ -92,6 +98,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->subjct = new ArrayCollection();
         $this->roll = new ArrayCollection();
         $this->school = new ArrayCollection();
+        $this->studentAttendances = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -384,6 +391,36 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function removeSchool(School $school): static
     {
         $this->school->removeElement($school);
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, StudentAttendance>
+     */
+    public function getStudentAttendances(): Collection
+    {
+        return $this->studentAttendances;
+    }
+
+    public function addStudentAttendance(StudentAttendance $studentAttendance): static
+    {
+        if (!$this->studentAttendances->contains($studentAttendance)) {
+            $this->studentAttendances->add($studentAttendance);
+            $studentAttendance->setUser($this);
+        }
+
+        return $this;
+    }
+
+    public function removeStudentAttendance(StudentAttendance $studentAttendance): static
+    {
+        if ($this->studentAttendances->removeElement($studentAttendance)) {
+            // set the owning side to null (unless already changed)
+            if ($studentAttendance->getUser() === $this) {
+                $studentAttendance->setUser(null);
+            }
+        }
 
         return $this;
     }

@@ -33,7 +33,7 @@ final class UserController extends AbstractController
         $hasAccess = (bool) array_intersect($roles, $allowed);
         if (!$hasAccess) {
             $this->addFlash('error', 'You do not have permission to access this page.');
-            return $this->redirectToRoute('/');
+            return $this->redirectToRoute('app_dashboard');
         }
         $userSchool = $this->getUser()->getSchool()->first();
         if (!$userSchool) {

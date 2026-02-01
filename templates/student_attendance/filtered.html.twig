@@ -1,0 +1,118 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogixXYZ | {{ trans['student_attendance'] }} {% endblock %}
+
+{% block body %}
+    {% set has_public_access = false %}
+    {% for role in app.user.roll %}
+        {% if role.roleCode in public_user %}
+            {% set has_public_access = true %}
+        {% endif %}
+    {% endfor %}
+    <div class="pagetitle">
+        <h1>
+            {{ trans['student_attendance'] }} - 
+            {{ selected_classe is defined ? selected_classe.classLabel : 'Toutes les classes' }}
+        </h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+                {# <li class="breadcrumb-item"> <a href="{{ path('app_classe_index') }}">{{trans['classes']}}</a></li> #}
+                <li class="breadcrumb-item">{{ trans['student_attendance'] }}</li>
+                <li class="breadcrumb-item active">
+                    {{ selected_classe is defined ? selected_classe.classLabel : 'Toutes les classes' }}
+                    ({{ selected_date_start is defined ? selected_date_start|date('d/m/Y') : 'Début' }})
+                    -
+                    ({{ selected_date_end is defined ? selected_date_end|date('d/m/Y') : 'Fin' }})
+                </li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <div class="row">
+        <div class="col-md-4">
+            <input list="students" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}">
+        </div>
+    </div>
+    <hr>
+
+    <div class="bg-white p-4 rounded shadow-sm">
+        <table class="table datatable table-bordered table-hover table-sm" id="table">
+            <thead>
+                <tr>
+                    <th>{{ trans['teacher'] }}/{{ trans['staff'] }}</th>
+                    <th>{{ trans['class'] }}</th>
+                    <th>{{ trans['student'] }}</th>
+                    <th>Date / {{ trans['time'] }}</th>
+                    <th>{{ trans['present'] }}</th>
+                    <th>actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for student_attendance in student_attendances %}
+                <tr>
+                    <td>
+                        {{ student_attendance.user.userName }}
+                        {{ student_attendance.user.userLastName }}
+                        {% if student_attendance.user.subjct and student_attendance.user.subjct|length < 3 %}
+                            {% for subjects in student_attendance.user.subjct %}
+                                <stong>({{ subjects.subjectLabel }}{% if not loop.last %}, {% endif %})</stong>
+                            {% endfor %}
+                        {% else %}
+                            <strong>({{ trans['staff'] }})</strong>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if student_attendance.registration %}
+                            {%for registration in student_attendance.registration %}
+                                {% set studentClass = registration.student %}
+                                {{ studentClass.classe.classCode }} {{ studentClass.speciality.specialityLabel }}
+                                {% if not loop.last %}, {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if student_attendance.registration %}
+                            {%for registration in student_attendance.registration %}
+                                {% set student = registration.student %}
+                                {{ student.studentName }} {{ student.studentLastName }}
+                                {% if not loop.last %}, {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ student_attendance.date ? student_attendance.date|date('Y-m-d') : '' }}
+                        {{ student_attendance.time ? student_attendance.time|date('H:i:s') : '' }}
+                    </td>
+                    <td>
+                        {% if student_attendance.status == 1 %}
+                            {% set countPresent = student_attendance.status|length %}
+                            <span class="badge bg-success">{{ trans['yes'] }} 
+                                <span class="badge bg-secondary">{{ countPresent }}</span>
+                            </span>
+                        {% else %}
+                            {% set countPresent = student_attendance.status|length %}
+                            <span class="badge bg-danger">{{ trans['no'] }} 
+                                <span class="badge bg-secondary">{{ countPresent }}</span>
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ path('app_student_attendance_show', {'id': student_attendance.id}) }}" class="btn btn-sm border border-bottom-1 shadow-sm btn-group-sm">
+                            <i class="bi bi-eye h5"></i>
+                        </a>
+                        <a href="{{ path('app_student_attendance_edit', {'id': student_attendance.id}) }}" class="btn btn-sm border border-bottom-1 shadow-sm btn-group-sm">
+                            <i class="bi bi-pencil-square h5"></i>
+                        </a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4">{{ trans['no_data'] }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+
+{% endblock %}
