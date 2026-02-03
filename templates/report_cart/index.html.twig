@@ -314,7 +314,7 @@
                             {% if not displayed %}-{% endif %}
                         </td>
 
-                        <td class="text-center {% if avg < 10 %} text-danger {% endif %} ">{{ avg|number_format(2) }}</td>
+                        <td class="text-center fw-bold {% if avg < 10 %} text-danger {% endif %} ">{{ avg|number_format(2) }}</td>
                         <td class="text-center">{{ coef }}</td>
                         <td class="text-center">{{ mXcoef|number_format(2) }}</td>
                         <td class="text-center">{{ appreciation }}</td>
@@ -346,7 +346,7 @@
                             {% if not foundMark %}-{% endif %}
                         </td>
 
-                        <td rowspan="{{ rowspan }}" class="text-center m-5">{{ avg|number_format(2) }}</td>
+                        <td rowspan="{{ rowspan }}" class="text-center fw-bold {% if avg < 10 %} text-danger {% endif %}">{{ avg|number_format(2) }}</td>
                         <td rowspan="{{ rowspan }}" class="text-center">{{ coef }}</td>
                         <td rowspan="{{ rowspan }}" class="text-center">{{ mXcoef|number_format(2) }}</td>
                         <td rowspan="{{ rowspan }}" class="text-center">{{ appreciation }}</td>
@@ -398,8 +398,8 @@
                     
                     {% if showFooter %}
                         {% if student.classe.classCode not in xcludedClassesForFooter %}
-                            <tr class="table-footer" style="background-color: #867c7c">
-                                <td class="bg-secondary text-white" colspan="10"><strong>{{ currGroup.label }}</strong></td>
+                            <tr class="table-footer">
+                                <th class="bg-secondary-subtle" colspan="10"><strong>{{ currGroup.label }}</strong></th>
                             </tr>
                         {% endif %}
                     {% endif %}
@@ -417,9 +417,9 @@
                 {% else %}
                 <td colspan="3" class="text-end fw-bold">{% if hasEnglishSubject %}TOTAL{% else %}TOTAL{% endif %}</td>
             {% endif %}
-            <td class="bg-secondary fw-bold text-white">{{ ttCoef }}</td>
-            <td class="text-center fw-bold text-white">{{ totalAvg|number_format(2) }}</td>
-            <td colspan="3" style="font-size: 0.9rem" class="fw-bold  text-white">
+            <td class="bg-secondary fw-bold  ">{{ ttCoef }}</td>
+            <td class="text-center fw-bold  ">{{ totalAvg|number_format(2) }}</td>
+            <td colspan="3" style="font-size: 0.9rem" class="fw-bold   ">
                 {% if hasEnglishSubject %}AVERAGE{% else %}MOYENNE{% endif %}: {{ moyenne|number_format(2) }} /20
             </td>
         </tr>
@@ -439,8 +439,8 @@
                 <td></td>
                 <td>{% if hasEnglishSubject %}Conduct Warning{% else %}Avertissement de conduite{% endif %} </td>
                 <td>{% if hasEnglishSubject %}No{% else %}Non{% endif %}</td>
-                <td>{% if hasEnglishSubject %}TOTAL GENERAL{% else %}TOTAL GENERAL{% endif %}</td>
-                <td class="bg-secondary text-white fw-bold">{{ totalAvg }}</td>
+                <td class="fw-bold">{% if hasEnglishSubject %}TOTAL GENERAL{% else %}TOTAL GENERAL{% endif %}</td>
+                <td class="bg-secondary   fw-bold h5 {% if totalAvg < 10 %} text-danger {% endif %}">{{ totalAvg }}</td>
                 <td colspan="2"><b>{% if hasEnglishSubject %}COMMENTS{% else %}APPRECIATIONS{% endif %} </b></td>
                 <td>{% if hasEnglishSubject %}General Average{% else %}Moyenne. Générale.{% endif %} </td>
                 <td class="fw-bold"></td>
@@ -450,18 +450,18 @@
                 <td rowspan="2"></td>
                 <td rowspan="2">{% if hasEnglishSubject %}Conduct Reprimand{% else %}Blâme de conduite{% endif %} </td>
                 <td rowspan="2">0</td>
-                <td rowspan="2">{% if hasEnglishSubject %}COEF{% else %}COEF{% endif %}</td>
-                <td rowspan="2" class="bg-secondary text-white fw-bold">{{ ttCoef }}</td>
+                <td rowspan="2" class="fw-bold">{% if hasEnglishSubject %}TOTAL COEF{% else %}TOTAL COEF{% endif %}</td>
+                <td rowspan="2" class="bg-secondary   fw-bold h5">{{ ttCoef }}</td>
                 <td>{% if hasEnglishSubject %}CVWA{% else %}CTBA{% endif %}</td>
-                <td class="{% if moyenne >= 16 and moyenne <= 20 %} bg-secondary text-white h6{% endif %}">
+                <td class="{% if moyenne >= 16 and moyenne <= 20 %} bg-secondary   h5{% endif %}">
                     {% if moyenne >= 16 and moyenne <= 20 %} ✔ {% endif %}
                 </td>
                 <td rowspan="2"><b>[Min – Max] </b></td>
-                <td rowspan="2" class="fw-bold">08-15</td>
+                <td rowspan="2" class="fw-bold">-</td>
             </tr>
             <tr>
                 <td>{% if hasEnglishSubject %}CWA{% else %}CBA{% endif %}</td>
-                <td class="{% if moyenne >= 14 and moyenne < 16 %} bg-secondary text-white h6 {% endif %}">
+                <td class="{% if moyenne >= 14 and moyenne < 16 %} bg-secondary   h5 {% endif %}">
                     {% if moyenne >= 14 and moyenne < 16 %} ✔ {% endif %}
                 </td>
             </tr>
@@ -470,10 +470,10 @@
                 <td rowspan="2"></td>
                 <td rowspan="2">{% if hasEnglishSubject %}Exclusions (days){% else %}Exclusions (jours){% endif %} </td>
                 <td rowspan="2"></td>
-                <td rowspan="2">{% if hasEnglishSubject %}TERM AVERAGE{% else %}MOYENNE TRIM{% endif %} </td>
-                <td rowspan="2" class="bg-secondary text-white fw-bold">{{ moyenne|number_format(2) }} / 20</td>
+                <td rowspan="2" class="fw-bold">{% if hasEnglishSubject %}TERM AVERAGE{% else %}MOYENNE TRIM{% endif %} </td>
+                <td rowspan="2" class="bg-secondary   fw-bold h5">{{ moyenne|number_format(2) }} / 20</td>
                 <td>{% if hasEnglishSubject %}CA{% else %}CA{% endif %}</td>
-                <td class="{% if moyenne >= 12 and moyenne < 14 %} bg-secondary text-white h6{% endif %}">
+                <td class="{% if moyenne >= 12 and moyenne < 14 %} bg-secondary   h5 {% endif %}">
                     {% if moyenne >= 12 and moyenne < 14 %} ✔ {% endif %}
                 </td>
                 <td rowspan="2"><b>{% if hasEnglishSubject %}Number of averages{% else %}Nombre de moyennes{% endif %}  </b></td>
@@ -481,7 +481,7 @@
             </tr>
             <tr>
                 <td>{% if hasEnglishSubject %}CAA{% else %}CMA{% endif %}</td>
-                <td class="{% if moyenne >= 10 and moyenne < 12 %} bg-secondary text-white h6 {% endif %}">
+                <td class="{% if moyenne >= 10 and moyenne < 12 %} bg-secondary   h5 {% endif %}">
                     {% if moyenne >= 10 and moyenne < 12 %} ✔ {% endif %}
                 </td>
             </tr>
@@ -490,13 +490,13 @@
                 <td></td>
                 <td>{% if hasEnglishSubject %}Definitive Exclusion{% else %}Exclusion définitive{% endif %} </td>
                 <td>{% if hasEnglishSubject %}No{% else %}Non{% endif %}</td>
-                <td>{% if hasEnglishSubject %}RANK{% else %}RANG{% endif %}</td>
-                <td class="bg-secondary text-white fw-bold h6">
-                    {{ classRank }}
+                <td class="fw-bold">{% if hasEnglishSubject %}RANK{% else %}RANG{% endif %}</td>
+                <td class="bg-secondary fw-bold h5">
+                    {{ classRank }} <sup>o</sup>/ {{ totalStudents }}
                     {% endif %}
                 </td>
                 <td >{% if hasEnglishSubject %}CNA{% else %}CNA{% endif %}</td>
-                <td class="{% if moyenne < 10 %} bg-secondary text-white h6 {% endif %}">
+                <td class="{% if moyenne < 10 %} bg-secondary fw-bold h5 {% endif %}">
                     {% if moyenne < 10 %} ✔ {% endif %}
                 </td>
                 <td>{% if hasEnglishSubject %}Success Rate{% else %}Taux de réussite{% endif %}  </td>

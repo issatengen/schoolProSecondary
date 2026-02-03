@@ -1,21 +1,21 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LogixXYZ | Edit Subject{% endblock %}
+{% block title %}LogixXYZ | {{ trans['update'] }} {{ subject.subjectLabel }} {% endblock %}
 
 {% block body %}
     <div class="pagetitle">
-        <h1>Edit: {{ subject.subjectLabel }}</h1>
+        <h1>{{ trans['update'] }} {{ subject.subjectLabel }}</h1>
         <nav>
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">Home</a></li>
-                <li class="breadcrumb-item"><a href="{{ path('app_subject_index') }}">Subjects</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('app_subject_index') }}">{{ trans['subjects'] }}</a></li>
                 <li class="breadcrumb-item active">{{ subject.subjectLabel }}</li>
             </ol>
         </nav>
     </div><!-- End Page Title -->
     <hr>
 
-    {{ include('subject/_form.html.twig', {'button_label': 'Update'}) }}
+    {{ include('subject/_form.html.twig', {'button_label': trans['update']}) }}
 
     <a href="{{ path('app_subject_index') }}">back to list</a>
 

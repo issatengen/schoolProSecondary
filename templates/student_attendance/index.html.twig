@@ -14,7 +14,6 @@
         <nav>
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
-                {# <li class="breadcrumb-item"> <a href="{{ path('app_classe_index') }}">{{trans['classes']}}</a></li> #}
                 <li class="breadcrumb-item active">{{ trans['student_attendance'] }}</li>
             </ol>
         </nav>
@@ -23,8 +22,8 @@
         <div class="col-md-4">
             <input list="students" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}">
         </div>
-        <div class="col-md-8" title="Filtrer par classe, date et heure">
-            <form method="post" action="{{ path('app_student_attendance_export') }}" id="filterForm">
+        {# <div class="col-md-8" title="Filtrer par classe, date et heure">
+            <form method="post" action="{{ path('app_student_attendance_export') }}" id="filterForm" data-turbo="false">
                 <fieldset class="border p-2">
                     <legend><h4>{{ trans['filter'] }}</h4></legend>
                     <div class="row">
@@ -50,97 +49,88 @@
                                 class="datatable-input form-control" placeholder="Date fin">
                         </div>
                         <div class="col-md-3">
-                            <button class="btn btn-primary" type="submit" id="submitBtn" onclick="testSubmit()">
+                            <button class="btn btn-primary" type="submit" id="submitBtn">
                                 <i class="bi bi-funnel-fill"></i> {{ trans['filter'] }}
                             </button>
                         </div>
                     </div>
                 </fieldset>
             </form>
-        </div>
+        </div> #}
     </div>
     <hr>
 
+    {# SUPPRIMEZ TOUTE LA SECTION DE CALCUL TWIG #}
+    {# Vous avez déjà les stats depuis le contrôleur #}
+
     <div class="bg-white p-4 rounded shadow-sm">
-        <table class="table datatable table-bordered table-hover table-sm" id="table">
+        <table class="table datatable table-bordered table-hover table-sm" id="table" style="font-size:0.8rem">
             <thead>
                 <tr>
-                    <th>{{ trans['teacher'] }}/{{ trans['staff'] }}</th>
-                    <th>{{ trans['class'] }}</th>
-                    <th>{{ trans['student'] }}</th>
-                    <th>Date / {{ trans['time'] }}</th>
-                    <th>{{ trans['present'] }}</th>
-                    <th>actions</th>
+                    <th style="width: 15%">{{ trans['teacher'] }}/{{ trans['staff'] }}</th>
+                    <th style="width: 20%">{{ trans['student'] }}</th>
+                    <th style="width: 15%">Mois</th>
+                    <th style="width: 15%">Date /{{ trans['time'] }}</th>
+                    <th style="width: 10%">{{ trans['present'] }}</th>
+                    <th style="width: 10%">{{ trans['absent'] }}</th>
+                    <th style="width: 10%">{{ trans['total'] }}</th>
+                    <th style="width: 20%">{{ trans['rate'] }} %</th>
                 </tr>
             </thead>
             <tbody>
-            {% for student_attendance in student_attendances %}
+            {# Utilisez student_stats (venant du contrôleur) au lieu de recalculer #}
+            {% for stat in student_stats %}
                 <tr>
                     <td>
-                        {{ student_attendance.user.userName }}
-                        {{ student_attendance.user.userLastName }}
-                        {% if student_attendance.user.subjct and student_attendance.user.subjct|length < 3 %}
-                            {% for subjects in student_attendance.user.subjct %}
-                                <stong>({{ subjects.subjectLabel }}{% if not loop.last %}, {% endif %})</stong>
-                            {% endfor %}
-                        {% else %}
-                            <strong>({{ trans['staff'] }})</strong>
-                        {% endif %}
+                        {{ stat['recordedBy'] }}
                     </td>
                     <td>
-                        {% if student_attendance.registration %}
-                            {%for registration in student_attendance.registration %}
-                                {% set studentClass = registration.student %}
-                                {{ studentClass.classe.classCode }} {{ studentClass.speciality.specialityLabel }}
-                                {% if not loop.last %}, {% endif %}
-                            {% endfor %}
-                        {% endif %}
-                    </td>
-                    <td>
-                        {% if student_attendance.registration %}
-                            {% set countPresent = 0 %}
-                            {%for registration in student_attendance.registration %}
-                                {% set student = registration.student %}
-                                {% set stuId = student.id %}
-                                {% set registrationStudId = registration.student.id %}
-                                {% if stuId == registrationStudId %}
-                                    {% set countPresent = countPresent + 1 %}
+                        <div class="d-flex align-items-center">
+                            <div>
+                                <a href="{{ path('app_student_attendances_show', {'id': stat['studentId']}) }}" 
+                                class="text-decoration-none text-primary-emphasis ps-2  bg-white fw-bold" >
+                                    {{ stat['studentName'] }}
+                                </a>
+                            </div>
+                            <span class="badge bg-secondary ms-2">
+                                {{ stat['className'] }} 
+                                {% if stat['specialityName'] %}
+                                    - {{ stat['specialityName'] }}
                                 {% endif %}
-                                {{ student.studentName }} {{ student.studentLastName }}
-                                {# <span class="badge bg-info">{{ countPresent }}</span> #}
-                                {% if not loop.last %}, {% endif %}
-                            {% endfor %}
-                        {% endif %}
-                    </td>
-                    <td>
-                        {{ student_attendance.date ? student_attendance.date|date('Y-m-d') : '' }}
-                        {{ student_attendance.time ? student_attendance.time|date('H:i:s') : '' }}
-                    </td>
-                    <td>
-                        {% if student_attendance.status == 1 %}
-                            {% set countPresent = student_attendance.status|length %}
-                            <span class="badge bg-success">{{ trans['yes'] }} 
-                                <span class="badge bg-secondary">{{ countPresent }}</span>
                             </span>
+                        </div>
+                    </td>
+                    <td>
+                        {{ stat['dateRecorded']|date('m/Y') }}
+                    </td>
+                    <td>
+                        {{ stat['dateRecorded']|date('d/m/Y') }} {{ stat['timeRecorded']|date('H:i') }}
+                        </td>
+                    <td><span class="badge bg-success">{{ stat['presentCount'] }}</span></td>
+                    <td><span class="badge bg-danger">{{ stat['absentCount'] }}</span></td>
+                    <td><span class="badge bg-info">{{ stat['totalCount'] }}</span></td>
+                    <td>
+                        {% set total = stat['presentCount'] + stat['absentCount'] %}
+                        {% if total > 0 %}
+                            {% set presenceRate = (stat['presentCount'] / total * 100)|round(1) %}
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar bg-success" 
+                                     style="width: {{ presenceRate }}%"
+                                     role="progressbar"
+                                     aria-valuenow="{{ presenceRate }}"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100">
+                                    {{ presenceRate }}%
+                                </div>
+                            </div>
                         {% else %}
-                            {% set countPresent = student_attendance.status|length %}
-                            <span class="badge bg-danger">{{ trans['no'] }} 
-                                <span class="badge bg-secondary">{{ countPresent }}</span>
-                            </span>
+                            <span class="text-muted">N/A</span>
                         {% endif %}
-                    </td>
-                    <td>
-                        <a href="{{ path('app_student_attendance_show', {'id': student_attendance.id}) }}" class="btn btn-sm border border-bottom-1 shadow-sm btn-group-sm">
-                            <i class="bi bi-eye h5"></i>
-                        </a>
-                        <a href="{{ path('app_student_attendance_edit', {'id': student_attendance.id}) }}" class="btn btn-sm border border-bottom-1 shadow-sm btn-group-sm">
-                            <i class="bi bi-pencil-square h5"></i>
-                        </a>
                     </td>
                 </tr>
             {% else %}
                 <tr>
-                    <td colspan="4">{{ trans['no_data'] }}</td>
+                    <td colspan="6">{{ trans['no_data'] }}</td>
                 </tr>
             {% endfor %}
             </tbody>
@@ -150,43 +140,26 @@
     <script>
         console.log("Page chargée - Formulaire de filtrage");
 
-        // Test manuel
-        function testSubmit() {
-            console.log("=== TEST DU FORMULAIRE ===");
-            console.log("Action du formulaire:", document.getElementById('filterForm').action);
-            console.log("Classe sélectionnée:", document.getElementById('classeSelect').value);
-            console.log("Date début:", document.getElementById('date_start').value);
-            console.log("Date fin:", document.getElementById('date_end').value);
-            
-            // Soumettre manuellement
-            document.getElementById('filterForm').submit();
-            console.log("Formulaire soumis!");
-        }
-
         // Écouter la soumission
         document.getElementById('filterForm').addEventListener('submit', function(e) {
-            console.log("Événement submit déclenché");
-            console.log("Données:", {
-                classe_id: this.classe_id.value,
-                date_start: this.date_start.value,
-                date_end: this.date_end.value
-            });
-            
-            // Pas de preventDefault() sauf si erreur
-            // e.preventDefault(); // À commenter
+            console.log("=== FORM SUBMIT ===");
+            console.log("Form action:", this.action);
+            console.log("Form method:", this.method);
+            console.log("Classe:", document.getElementById('classeSelect').value);
+            console.log("Date début:", document.getElementById('date_start').value);
+            console.log("Date fin:", document.getElementById('date_end').value);
         });
 
-        // Vérifier si le bouton est désactivé
-        document.getElementById('submitBtn').addEventListener('click', function(e) {
-            console.log("Bouton cliqué");
-            console.log("Bouton désactivé?:", this.disabled);
-        });
-
-        // Vérifier les événements sur les champs
-        document.querySelectorAll('#filterForm input, #filterForm select').forEach(field => {
-            field.addEventListener('change', function() {
-                console.log(`Champ ${this.name} modifié:`, this.value);
-            });
+        // Initialiser DataTable si nécessaire
+        document.addEventListener('DOMContentLoaded', function() {
+            if ($.fn.DataTable) {
+                $('#table').DataTable({
+                    "pageLength": 25,
+                    "language": {
+                        "url": "//cdn.datatables.net/plug-ins/1.10.25/i18n/French.json"
+                    }
+                });
+            }
         });
     </script>
 

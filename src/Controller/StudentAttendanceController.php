@@ -31,15 +31,68 @@ final class StudentAttendanceController extends AbstractController
         $hasAccess = (bool) array_intersect($roles, $allowed);
 
         if(!$hasAccess){
-            $this->addFlash('success', 'You have successfully done the row call.');
+            $this->addFlash('error', 'Accès non autorisé.');
             return $this->redirectToRoute('app_dashboard');
         }
+
+        // Récupérer les stats via DQL
+        $query = $entityManager->createQuery('
+            SELECT 
+                s.id as studentId,
+                CONCAT(s.studentName, \' \', s.studentLastName) as studentName,
+                c.classCode as className,
+                sp.specialityLabel as specialityName,
+                SUM(CASE WHEN sa.status = 1 THEN 1 ELSE 0 END) as presentCount,
+                SUM(CASE WHEN sa.status = 0 THEN 1 ELSE 0 END) as absentCount,
+                COUNT(sa.id) as totalCount,
+                sa.date as dateRecorded,
+                sa.time as timeRecorded,
+                CONCAT(u.userName, \' \', u.userLastName) as recordedBy
+            FROM App\Entity\StudentAttendance sa
+            JOIN sa.registration r
+            JOIN sa.user u
+            JOIN r.student s
+            LEFT JOIN s.classe c
+            LEFT JOIN s.speciality sp
+            GROUP BY s.id, c.id, sp.id
+            ORDER BY s.studentLastName, s.studentName
+        ');
+
+        $studentStats = $query->getResult();
+
+        // Debug si nécessaire
+        // dump($studentStats);
+
         $classes = $entityManager->getRepository(Classe::class)->findAll();
+        
         return $this->render('student_attendance/index.html.twig', [
-            'student_attendances' => $studentAttendanceRepository->findAll(),
+            // 'student_attendances' => $studentAttendanceRepository->findAll(), // Plus besoin
             'classes' => $classes,
+            'student_stats' => $studentStats, // Les stats déjà calculées
         ]);
     }
+
+    #[Route('/myattendances/{id}', name: 'app_student_attendances_show', methods: ['GET'])]
+    public function myAttendances(Student $student, EntityManagerInterface $entityManager): Response
+    {
+        // Méthode 1: Via QueryBuilder
+        $studentAttendances = $entityManager->getRepository(StudentAttendance::class)
+            ->createQueryBuilder('sa')
+            ->join('sa.registration', 'r')
+            ->join('r.student', 's')
+            ->where('s.id = :studentId')
+            ->setParameter('studentId', $student->getId())
+            ->orderBy('sa.date', 'DESC')
+            ->addOrderBy('sa.time', 'DESC')
+            ->getQuery()
+            ->getResult();
+
+        return $this->render('student_attendance/my_attendances.html.twig', [
+            'student' => $student,
+            'student_attendances' => $studentAttendances,
+        ]);
+    }
+
     #[Route('/filtered', name: 'app_student_attendance_export', methods: ['POST'])]
     public function exportFiltered(Request $request, StudentAttendanceRepository $studentAttendanceRepository, EntityManagerInterface $entityManager): Response
     {
@@ -48,117 +101,51 @@ final class StudentAttendanceController extends AbstractController
         $dateStart = $request->request->get('date_start');
         $dateEnd = $request->request->get('date_end');
 
-        // Utiliser QueryBuilder
-        $queryBuilder = $studentAttendanceRepository->createQueryBuilder('sa')
-            ->join('sa.registration', 'r')
-            ->join('r.student', 's')
-            ->orderBy('sa.date', 'DESC');
+        // Récupérer les stats via DQL
+        $query = $entityManager->createQuery('
+            SELECT 
+                s.id as studentId,
+                CONCAT(s.studentName, \' \', s.studentLastName) as studentName,
+                c.classCode as className,
+                sp.specialityLabel as specialityName,
+                SUM(CASE WHEN sa.status = 1 THEN 1 ELSE 0 END) as presentCount,
+                SUM(CASE WHEN sa.status = 0 THEN 1 ELSE 0 END) as absentCount,
+                COUNT(sa.id) as totalCount,
+                sa.date as dateRecorded,
+                sa.time as timeRecorded,
+                CONCAT(u.userName, \' \', u.userLastName) as recordedBy
+            FROM App\Entity\StudentAttendance sa
+            JOIN sa.registration r
+            JOIN sa.user u
+            JOIN r.student s
+            WHERE (:classeId IS NULL OR s.classe = :classeId)
+              AND (:dateStart IS NULL OR sa.date >= :dateStart)
+              AND (:dateEnd IS NULL OR sa.date <= :dateEnd)
+            LEFT JOIN s.classe c
+            LEFT JOIN s.speciality sp
+            GROUP BY s.id, c.id, sp.id
+            ORDER BY s.studentLastName, s.studentName
+        ');
 
-        // Filtre par classe
-        if ($classeId && $classeId !== '') {
-            $queryBuilder->andWhere('s.classe = :classeId')
-                ->setParameter('classeId', $classeId);
-        }
-        
-        // Filtre par intervalle de dates
-        if ($dateStart && $dateEnd) {
-            // Les deux dates sont fournies
-            $start = new \DateTime($dateStart);
-            $start->setTime(0, 0, 0);
-            
-            $end = new \DateTime($dateEnd);
-            $end->setTime(23, 59, 59);
-            
-            $queryBuilder->andWhere('sa.date BETWEEN :dateStart AND :dateEnd')
-                ->setParameter('dateStart', $start)
-                ->setParameter('dateEnd', $end);
-                
-        } elseif ($dateStart && !$dateEnd) {
-            // Seulement date de début
-            $start = new \DateTime($dateStart);
-            $start->setTime(0, 0, 0);
-            
-            $queryBuilder->andWhere('sa.date >= :dateStart')
-                ->setParameter('dateStart', $start);
-                
-        } elseif (!$dateStart && $dateEnd) {
-            // Seulement date de fin
-            $end = new \DateTime($dateEnd);
-            $end->setTime(23, 59, 59);
-            
-            $queryBuilder->andWhere('sa.date <= :dateEnd')
-                ->setParameter('dateEnd', $end);
-        }
+        $studentStats = $query->getResult();
 
         $studentAttendances = $queryBuilder->getQuery()->getResult();
 
         return $this->render('student_attendance/filtered.html.twig', [
-            'student_attendances' => $studentAttendances,
             'classes' => $classes,
-            'selected_classe' => $entityManager->getRepository(Classe::class)->find($classeId),
+            'student_stats' => $studentStats, // Les stats déjà calculées
             'selected_date_start' => $dateStart,
             'selected_date_end' => $dateEnd,
         ]);
     }
 
-    #[Route('attPerStud/{classeId}', name: 'app_export_attendance', methods: ['GET', 'POST'])]
-    public function attendancesPerStudent(Request $request, EntityManagerInterface $entityManager, int $classeId): Response
-    {
-        $classe = $entityManager->getRepository(Classe::class)->find($classeId);
-        if (!$classe) {
-            throw $this->createNotFoundException('Classe not found');
-        }
-
-        // Récupérer les étudiants de cette classe via les inscriptions
-        $registrations = $entityManager->getRepository(Registration::class)->createQueryBuilder('r')
-            ->join('r.student', 's')
-            ->where('s.classe = :classe')
-            ->setParameter('classe', $classe)
-            ->getQuery()
-            ->getResult();
-
-        // GÉRER LA SOUMISSION POST POUR L'EXPORT
-        if ($request->isMethod('POST')) {
-            $dateStart = $request->request->get('date_start');
-            $dateEnd = $request->request->get('date_end');
-            
-            // On cherche les eleves de cette classe et leur student attendances entre les deux dates
-            $registrationIds = array_map(function($reg) {
-                return $reg->getId();
-            }, $registrations);
-            
-            // POUR TESTER : Créer une réponse simple
-            $response = new Response();
-            $response->setContent(json_encode([
-                'status' => 'success',
-                'message' => 'Données reçues',
-                'date_start' => $dateStart,
-                'date_end' => $dateEnd,
-                'classe' => $classe->getClassLabel()
-            ]));
-            // $response->headers->set('Content-Type', 'application/json');
-            
-            return $response;
-            
-            // OU rediriger avec les paramètres
-            return $this->redirectToRoute('app_class_attendance_export', [
-                'classe' => $entityManager->getRepository(Classe::class)->find($classeId)->getId(),
-                'date_start' => $dateStart,
-                'date_end' => $dateEnd
-            ]);
-        }
-
-        return $this->render('student_attendance/attendances_per_student.html.twig', [
-            'registrations' => $registrations,
-            'classe' => $classe,
-            'selected_date_start' => $request->query->get('date_start'),
-            'selected_date_end' => $request->query->get('date_end'),
-        ]);
-    }
 
     #[Route('/new/{classeId}', name: 'app_student_attendance_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager, int $classeId): Response
     {
+        $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN'];
+        $hasAccess = (bool) array_intersect($roles, $allowed);
+
         $studentAttendance = new StudentAttendance();
         $form = $this->createForm(StudentAttendanceForm::class, $studentAttendance);
         $form->handleRequest($request);
@@ -198,7 +185,13 @@ final class StudentAttendanceController extends AbstractController
             }
             $entityManager->flush();
 
-            return $this->redirectToRoute('app_student_attendance_index', [], Response::HTTP_SEE_OTHER);
+            if($hasAccess){
+                $this->addFlash('success', 'Les présences des étudiants ont été enregistrées avec succès.');
+                 return $this->redirectToRoute('app_student_attendance_index', [], Response::HTTP_SEE_OTHER);
+            }else{
+                $this->addFlash('success', 'Your attendance has been recorded successfully.');
+                return $this->redirectToRoute('app_dashboard', [], Response::HTTP_SEE_OTHER);
+            }
         }
 
         return $this->render('student_attendance/new.html.twig', [
@@ -222,10 +215,17 @@ final class StudentAttendanceController extends AbstractController
     {
         $form = $this->createForm(StudentAttendanceForm::class, $studentAttendance);
         $form->handleRequest($request);
+        $present = $request->get('present');
+        if(!empty($present)){
+            $studentAttendance->setStatus(1); // Présent
+        }else{
+            $studentAttendance->setStatus(0); // Absent
+        }
+
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();
-
+            $this->addFlash('success', 'The student attendance has been updated successfully.');
             return $this->redirectToRoute('app_student_attendance_index', [], Response::HTTP_SEE_OTHER);
         }
 

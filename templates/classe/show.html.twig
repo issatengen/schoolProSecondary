@@ -39,28 +39,6 @@
                     {% endfor %}
                 {% endif %}
             </datalist>
-            <form method="post" action="{{ path('app_export_attendance', {'classeId': classe.id}) }}" id="filterForm" data-turbo="false">
-                <fieldset class="border p-2">
-                    <legend><h4>{{ trans['filter'] }}</h4></legend>
-                    <div class="row">
-                        <div class="col-md-3">
-                            <input type="date" name="date_start" id="date_start" 
-                                value="{{ selected_date_start is defined ? selected_date_start : '' }}"
-                                class="datatable-input form-control" placeholder="Date début">
-                        </div>
-                        <div class="col-md-3">
-                            <input type="date" name="date_end" id="date_end"
-                                value="{{ selected_date_end is defined ? selected_date_end : '' }}"
-                                class="datatable-input form-control" placeholder="Date fin">
-                        </div>
-                        <div class="col-md-3">
-                            <button class="btn btn-primary" type="submit">
-                                <i class="bi bi-funnel-fill"></i>
-                            </button>
-                        </div>
-                    </div>
-                </fieldset>
-            </form>
         </div>
         <div class="col-md-3"></div>
         <div class="col-md-3" title="Exporter">
