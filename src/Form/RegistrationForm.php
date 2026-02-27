@@ -21,8 +21,7 @@ class RegistrationForm extends AbstractType
                     return $er->createQueryBuilder('s')
                         ->orderBy('s.studentName', 'ASC');
                 }
-            ])
-        ;
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

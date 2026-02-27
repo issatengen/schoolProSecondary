@@ -125,7 +125,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     public function getUserIdentifier(): string
     {
-        return (string) $this->email;
+        return (string)$this->email;
     }
 
     /**
@@ -134,7 +134,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getRoles(): array
     {
         // Map Role entities to their name for Symfony security
-        $roles = $this->roll->map(function($role) {
+        $roles = $this->roll->map(function ($role) {
             return $role->getRoleCode();
         })->toArray();
         // guarantee every user at least has ROLE_USER

@@ -45,9 +45,9 @@
             <tr>
                 <th>{{ trans['name'] }} & {{ trans['last_name'] }}(s)</th>
                 <th>{{ trans['email'] }}</th>
-                <th>{{ trans['subject'] }}(s)</th>
-                <th>{{ trans['phone'] }}</th>
-                <th>{{ trans['role'] }}</th>
+                {# <th>{{ trans['subject'] }}(s)</th> #}
+                {# <th>{{ trans['phone'] }}</th> #}
+                {# <th>{{ trans['role'] }}</th> #}
                 <th>actions</th>
             </tr>
         </thead>
@@ -57,21 +57,21 @@
                 <td>{{ user.userName }} {{ user.userLastName }}</td>
                 <td>{{ user.email }}</td>
                 {# <td>{{ user.password }}</td> #}
-                <td>
+                {# <td>
                     {% if has_access == true %}
                         <span>*********</span>
                     {% else %}
                         {% if user.subjct is not empty %}
                             {% for subject in user.subjct %}
                             {% set subjects = subject.subjectLabel  %}
-                                {{ subjects|slice(0,10) ~ ', ' }}
+                                {{ subjects|slice(0,10) ~ ', ' }} #}
                                     {# {{ subject.subjectLabel }}{% if not loop.last %}, {% endif %} #}
-                            {% endfor %}
+                            {# {% endfor %}
                         {% endif %}
                     {% endif %}
-                </td>
-                <td>{{ user.phone }}</td>
-                <td>
+                </td> #}
+                {# <td>{{ user.phone }}</td> #}
+                {# <td>
                     {% for r in user.roll %}
                         {% if r.roleCode=='ADMIN' %}
                             <span class="badge bg-danger">{{ r.roleLabel }}</span>
@@ -83,15 +83,15 @@
                             <span class="badge bg-warning text-dark">{{ r.roleLabel }}</span>
                         {% elseif r.roleCode=='ACCOUNTANT' %}
                             <span class="badge bg-info text-dark">{{ r.roleLabel }}</span>
-                        {% elseif r.roleCode=='RECEPTIONIST' or r.roleCode=='SUPERADMIN' %}
-                            <span class="badge bg-secondary">{{ r.roleLabel }}</span>
+                        {% elseif r.roleCode=='RECEPTIONIST ' or r.roleCode=='SUPERADMIN' %}
+                            <span class="badge bg-secondary d-none">{{ r.roleLabel }}</span>
                         {% elseif r.roleCode=='LIBRARIAN' %}
                         <span class="badge bg-secondary">{{ r.roleLabel }}</span>
                     {% else %}
                         <span class="badge bg-dark">{{ r.roleLabel }}</span>
                     {% endif %}
                     {% endfor %}
-                </td>
+                </td> #}
 {#                {% if app.user and 'SUPERADMIN' in app.user.roll|map(r => r.roleCode) %}#}
                     <td>
                         <a href="{{ path('app_user_show', {'id': user.id}) }}" class="btn btn-sm btn-secondary" title="{{ trans['show'] }}">
@@ -100,6 +100,16 @@
                         <a href="{{ path('app_user_edit', {'id': user.id}) }}" class="btn btn-sm btn-secondary" title="{{ trans['edit'] }}">
                             <i class="bi bi-pencil-square"></i>
                         </a>
+                        {# whatsapp #}
+                        <a href="https://wa.me/+237{{ user.phone }}" class="btn btn-sm btn-success" title="WhatsApp">
+                            <i class="bi bi-whatsapp"></i>
+                        </a>
+                        {# call #}
+                        <a href="tel:+237{{ user.phone }}" class="btn btn-sm btn-primary" title="Call / Appeler">
+                            <i class="bi bi-telephone-fill"></i>
+                        </a>
+
+
                     </td>
 {#                {% endif %}#}
             </tr>

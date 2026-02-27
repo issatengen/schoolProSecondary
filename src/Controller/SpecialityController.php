@@ -18,7 +18,7 @@ final class SpecialityController extends AbstractController
     #[Route(name: 'app_speciality_index', methods: ['GET'])]
     public function index(SpecialityRepository $specialityRepository): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         return $this->render('speciality/index.html.twig', [
@@ -29,7 +29,7 @@ final class SpecialityController extends AbstractController
     #[Route('/new', name: 'app_speciality_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         $speciality = new Speciality();
@@ -52,7 +52,7 @@ final class SpecialityController extends AbstractController
     #[Route('/{id}', name: 'app_speciality_show', methods: ['GET'])]
     public function show(Speciality $speciality): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         return $this->render('speciality/show.html.twig', [
@@ -63,7 +63,7 @@ final class SpecialityController extends AbstractController
     #[Route('/{id}/edit', name: 'app_speciality_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Speciality $speciality, EntityManagerInterface $entityManager): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         $form = $this->createForm(SpecialityForm::class, $speciality);
@@ -84,7 +84,7 @@ final class SpecialityController extends AbstractController
     #[Route('/{id}', name: 'app_speciality_delete', methods: ['POST'])]
     public function delete(Request $request, Speciality $speciality, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('delete'.$speciality->getId(), $request->getPayload()->getString('_token'))) {
+        if ($this->isCsrfTokenValid('delete' . $speciality->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($speciality);
             $entityManager->flush();
         }

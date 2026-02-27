@@ -14,10 +14,10 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/subjects')]
 final class SubjectController extends AbstractController
 {
-    #[Route( name: 'app_subject_index', methods: ['GET'])]
+    #[Route(name: 'app_subject_index', methods: ['GET'])]
     public function index(SubjectRepository $subjectRepository): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         return $this->render('subject/index.html.twig', [
@@ -28,10 +28,10 @@ final class SubjectController extends AbstractController
     #[Route('/new', name: 'app_subject_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         $subject = new Subject();
@@ -40,9 +40,9 @@ final class SubjectController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->persist($subject);
-            if($entityManager->flush() === false) {
+            if ($entityManager->flush() === false) {
                 $this->addFlash('error', 'There was an error creating the subject. Please try again.');
-            }else {
+            } else {
                 $this->addFlash('success', 'The subject has been created successfully.');
             }
             $this->addFlash('success', 'The subject has been created successfully.');
@@ -59,7 +59,7 @@ final class SubjectController extends AbstractController
     #[Route('/{id}', name: 'app_subject_show', methods: ['GET'])]
     public function show(Subject $subject): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         return $this->render('subject/show.html.twig', [
@@ -70,7 +70,7 @@ final class SubjectController extends AbstractController
     #[Route('/{id}/edit', name: 'app_subject_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Subject $subject, EntityManagerInterface $entityManager): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         $form = $this->createForm(SubjectForm::class, $subject);
@@ -78,9 +78,9 @@ final class SubjectController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();
-            if($entityManager->flush() === null){
+            if ($entityManager->flush() === null) {
                 $this->addFlash('success', 'The subject has been updated successfully.');
-            }else{
+            } else {
                 $this->addFlash('error', 'There was an error updating the subject. Please try again.');
             }
 
@@ -96,7 +96,7 @@ final class SubjectController extends AbstractController
     #[Route('/{id}', name: 'app_subject_delete', methods: ['POST'])]
     public function delete(Request $request, Subject $subject, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('delete'.$subject->getId(), $request->getPayload()->getString('_token'))) {
+        if ($this->isCsrfTokenValid('delete' . $subject->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($subject);
             $entityManager->flush();
         }

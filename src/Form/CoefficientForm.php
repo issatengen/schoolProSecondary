@@ -33,8 +33,7 @@ class CoefficientForm extends AbstractType
                     return $er->createQueryBuilder('sp')
                         ->orderBy('sp.specialityCode', 'ASC');
                 },
-            ])
-        ;
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

@@ -20,11 +20,11 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/mark')]
 final class MarkController extends AbstractController
 {
-    
+
     #[Route(name: 'app_mark_index', methods: ['GET'])]
     public function index(MarkRepository $markRepository, EntityManagerInterface $entityManager): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
 
@@ -48,7 +48,7 @@ final class MarkController extends AbstractController
     {
         $stud = $entityManager->getRepository(Student::class)->find($student);
         if (!$stud) {
-            throw $this->createNotFoundException('No student found for id '.$student);
+            throw $this->createNotFoundException('No student found for id ' . $student);
         }
 
         // Check if student has an active registration
@@ -89,7 +89,7 @@ final class MarkController extends AbstractController
                 $entityManager->flush();
                 $this->addFlash('success', sprintf('The mark for the student %s has been created successfully.', $stud->getStudentName()));
             } catch (\Exception $e) {
-                $this->addFlash('error', 'There was an error creating the mark. Please try again.'. $e->getMessage());
+                $this->addFlash('error', 'There was an error creating the mark. Please try again.' . $e->getMessage());
             }
 
             return $this->redirectToRoute('app_mark_index', [], Response::HTTP_SEE_OTHER);
@@ -105,6 +105,7 @@ final class MarkController extends AbstractController
             'hasActiveRegistration' => $hasActiveRegistration,
         ]);
     }
+
     #[Route('/newMarks/{classeId}', name: 'app_mark_classe_new', methods: ['GET', 'POST'])]
     public function newMarks($classeId, Request $request, EntityManagerInterface $entityManager): Response
     {
@@ -181,7 +182,7 @@ final class MarkController extends AbstractController
                 }
 
                 // Validation de la note
-                $value = (float) $value;
+                $value = (float)$value;
                 if ($value < 0 || $value > 20) {
                     $errors[] = sprintf('Mark for %s %s is out of range (0-20).',
                         $student->getStudentName(),
@@ -410,7 +411,7 @@ final class MarkController extends AbstractController
         }
 
         $studentId = $data['studentId'];
-        $value = (float) $data['value'];
+        $value = (float)$data['value'];
         $sequenceId = $data['sequenceId'];
         $subjectId = $data['subjectId'];
 
@@ -488,7 +489,7 @@ final class MarkController extends AbstractController
     #[Route('/{id}', name: 'app_mark_delete', methods: ['POST'])]
     public function delete(Request $request, Mark $mark, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('delete'.$mark->getId(), $request->getPayload()->getString('_token'))) {
+        if ($this->isCsrfTokenValid('delete' . $mark->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($mark);
             $entityManager->flush();
         }

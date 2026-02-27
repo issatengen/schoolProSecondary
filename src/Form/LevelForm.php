@@ -24,8 +24,7 @@ class LevelForm extends AbstractType
                 'expanded' => true,
                 'multiple' => false, // Ensure only one can be selected
                 'label' => 'Status',
-            ])
-        ;
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

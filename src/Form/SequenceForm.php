@@ -24,8 +24,7 @@ class SequenceForm extends AbstractType
             ->add('schoolYear', EntityType::class, [
                 'class' => SchoolYear::class,
                 'choice_label' => 'schoolYearLabel',
-            ])
-        ;
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

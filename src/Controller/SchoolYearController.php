@@ -18,7 +18,7 @@ final class SchoolYearController extends AbstractController
     #[Route(name: 'app_school_year_index', methods: ['GET'])]
     public function index(SchoolYearRepository $schoolYearRepository): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         return $this->render('school_year/index.html.twig', [
@@ -29,7 +29,7 @@ final class SchoolYearController extends AbstractController
     #[Route('/new', name: 'app_school_year_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         $schoolYear = new SchoolYear();
@@ -40,9 +40,9 @@ final class SchoolYearController extends AbstractController
             $schoolYear->setCurentYear(new \DateTime());
             $entityManager->persist($schoolYear);
             $entityManager->flush();
-            if($entityManager->flush() === null){
+            if ($entityManager->flush() === null) {
                 $this->addFlash('success', 'The school year has been created successfully.');
-            }else{
+            } else {
                 $this->addFlash('error', 'There was an error creating the school year. Please try again.');
             }
 
@@ -57,7 +57,7 @@ final class SchoolYearController extends AbstractController
     #[Route('/{id}', name: 'app_school_year_show', methods: ['GET'])]
     public function show(SchoolYear $schoolYear): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         return $this->render('school_year/show.html.twig', [
@@ -68,16 +68,16 @@ final class SchoolYearController extends AbstractController
     #[Route('/{id}/edit', name: 'app_school_year_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, SchoolYear $schoolYear, EntityManagerInterface $entityManager): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         $form = $this->createForm(SchoolYearForm::class, $schoolYear);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            if($entityManager->flush() === null){
+            if ($entityManager->flush() === null) {
                 $this->addFlash('success', 'The school year has been updated successfully.');
-            }else{
+            } else {
                 $this->addFlash('error', 'There was an error updating the school year. Please try again.');
             }
 
@@ -93,7 +93,7 @@ final class SchoolYearController extends AbstractController
     #[Route('/{id}', name: 'app_school_year_delete', methods: ['POST'])]
     public function delete(Request $request, SchoolYear $schoolYear, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('delete'.$schoolYear->getId(), $request->getPayload()->getString('_token'))) {
+        if ($this->isCsrfTokenValid('delete' . $schoolYear->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($schoolYear);
             $entityManager->flush();
         }

@@ -14,11 +14,11 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/term')]
 final class TermController extends AbstractController
 {
-    
+
     #[Route(name: 'app_term_index', methods: ['GET'])]
     public function index(TermRepository $termRepository): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         return $this->render('term/index.html.twig', [
@@ -29,7 +29,7 @@ final class TermController extends AbstractController
     #[Route('/new', name: 'app_term_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         $term = new Term();
@@ -41,7 +41,7 @@ final class TermController extends AbstractController
 
             if ($entityManager->flush() === null) {
                 $this->addFlash('success', 'The term has been created successfully.');
-            }else {
+            } else {
                 $this->addFlash('error', 'There was an error creating the term. Please try again.');
             }
 
@@ -57,7 +57,7 @@ final class TermController extends AbstractController
     #[Route('/{id}', name: 'app_term_show', methods: ['GET'])]
     public function show(Term $term): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         return $this->render('term/show.html.twig', [
@@ -76,7 +76,7 @@ final class TermController extends AbstractController
 
             if ($entityManager->flush() === null) {
                 $this->addFlash('success', 'The term has been updated successfully.');
-            }else {
+            } else {
                 $this->addFlash('error', 'There was an error updating the term. Please try again.');
             }
 
@@ -92,7 +92,7 @@ final class TermController extends AbstractController
     #[Route('/{id}', name: 'app_term_delete', methods: ['POST'])]
     public function delete(Request $request, Term $term, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('delete'.$term->getId(), $request->getPayload()->getString('_token'))) {
+        if ($this->isCsrfTokenValid('delete' . $term->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($term);
             $entityManager->flush();
         }

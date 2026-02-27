@@ -71,7 +71,7 @@ final class SubjectGroupController extends AbstractController
     #[Route('/{id}', name: 'app_subject_group_delete', methods: ['POST'])]
     public function delete(Request $request, SubjectGroup $subjectGroup, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('delete'.$subjectGroup->getId(), $request->getPayload()->getString('_token'))) {
+        if ($this->isCsrfTokenValid('delete' . $subjectGroup->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($subjectGroup);
             $entityManager->flush();
         }

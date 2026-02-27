@@ -27,7 +27,7 @@ class AppExtension extends AbstractExtension
     public function getRelevantSubjectGroup(Subject $subject, ?Speciality $studentSpeciality): ?array
     {
         $groups = $subject->getSubjectGroups();
-        
+
         if (!$groups || $groups->isEmpty()) {
             return null;
         }
@@ -42,7 +42,7 @@ class AppExtension extends AbstractExtension
                 ];
             }
         }
-        
+
         // 2. Chercher un groupe sans spécialités spécifiques
         foreach ($groups as $group) {
             $groupSpecialities = $group->getSpeciality();
@@ -53,7 +53,7 @@ class AppExtension extends AbstractExtension
                 ];
             }
         }
-        
+
         // 3. Retourner le premier groupe
         $firstGroup = $groups->first();
         return [

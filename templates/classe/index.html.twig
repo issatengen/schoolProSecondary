@@ -47,8 +47,7 @@
         <table class="table table-bordered table-hover table-sm align-middle" id="table">
             <thead>
             <tr>
-                <th style="width: 15%;">{{ trans['code'] }}</th>
-                <th style="width: 20%;" title="Libellé">{{ trans['label'] }}</th>
+                <th style="width: 35%;">{{ trans['code'] }}</th>
                 <th style="width: 50%;" title="Spécialités">{{ trans['specialities'] }}</th>
                 {% if has_public_access %}
                     <th style="width: 15%;">actions</th>
@@ -63,11 +62,10 @@
                 {% for classe in classes %}
                     <tr title="{{ classe.classLabel }}">
                         <td>
-                            <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="btn btn-sm btn-outline-dark">
+                            <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="bg-secondary badge text-decoration-none text-dark" title="{{ classe.classCode }}">
                                 {{ classe.classCode }}
                             </a>
                         </td>
-                        <td>{{ classe.classLabel }}</td>
                         <td>
                             {% if classe.specialities is not empty %}
                                 {% for speciality in classe.specialities %}
@@ -107,26 +105,28 @@
 
                 {% if teacher_classes is not empty %}
                     {% for classe in teacher_classes %}
-                        <tr title="{{ classe.classLabel }}">
-                            <td>
-                                <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="btn btn-sm btn-outline-dark">
-                                    {{ classe.classCode }}
-                                </a>
-                            </td>
-                            <td>{{ classe.classLabel }}</td>
-                            <td>
-                                {% if classe.specialities is not empty %}
-                                    {% for speciality in classe.specialities %}
-                                        {{ speciality.specialityLabel }}{% if not loop.last %}, {% endif %}
-                                    {% endfor %}
-                                {% else %}
-                                    {% set message = 'Aucune spécialité' %}
-                                    <span class="fade-text" title="{{ message }}">
-                                            {{ message|length() > 12 ? message|slice(0,12) ~ '...' : message }}
-                                        </span>
-                                {% endif %}
-                            </td>
-                        </tr>
+                        <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="bg-dark badge m-1 text-decoration-none text-white" title="{{ classe.classCode }}">
+                            {{ classe.classCode }}
+                            <tr title="{{ classe.classLabel }}">
+                                <td>
+                                    <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="bg-secondary badge text-decoration-none text-dark" title="{{ classe.classCode }}">
+                                        {{ classe.classCode }}
+                                    </a>
+                                </td>
+                                <td>
+                                    {% if classe.specialities is not empty %}
+                                        {% for speciality in classe.specialities %}
+                                            {{ speciality.specialityLabel }}{% if not loop.last %}, {% endif %}
+                                        {% endfor %}
+                                    {% else %}
+                                        {% set message = 'Aucune spécialité' %}
+                                        <span class="fade-text" title="{{ message }}">
+                                                {{ message|length() > 12 ? message|slice(0,12) ~ '...' : message }}
+                                            </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </a>
                     {% endfor %}
                 {% else %}
                     <tr>

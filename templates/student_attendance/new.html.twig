@@ -34,6 +34,7 @@
                     <i class="bi bi-calendar3 h3"></i>
                 </a>
             {% endif %} 
+            <span style="display: block; font-size: 1.2em; color: #aaa;" id="time" ></span>
         </div>
     </div>
     <hr>
@@ -41,4 +42,17 @@
     {{ include('student_attendance/_form.html.twig') }}
 
     {# <a href="{{ path('app_student_attendance_index') }}">back to list</a> #}
+    <script>
+        // Fonction pour mettre à jour l'heure
+        function updateTime() {
+            const timeElement = document.getElementById('time');
+            const now = new Date();
+            const options = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+            timeElement.textContent = now.toLocaleTimeString([], options);
+        }
+
+        // Mettre à jour l'heure immédiatement et ensuite toutes les secondes
+        updateTime();
+        setInterval(updateTime, 1000);
+        </script>
 {% endblock %}

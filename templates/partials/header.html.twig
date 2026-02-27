@@ -5,6 +5,10 @@
       <a href="{{ path('app_dashboard') }}" class="logo d-flex align-items-center">
         <img src="{{ asset('img/CreateTech.png') }}" alt="LogixXYX">
         <span class="d-none d-lg-block">LogixXYZ</span>
+        <span class="d-none d-lg-block" style="font-size: 0.8em; color: #888;">
+          School Management
+          <span style="display: block; font-size: 0.8em; color: #aaa;" id="time" ></span>
+        </span>
       </a>
       <i class="bi bi-list toggle-sidebar-btn"></i>
     </div><!-- End Logo -->
@@ -239,3 +243,16 @@
     </nav><!-- End Icons Navigation -->
 
   </header><!-- End Header -->
+<script>
+  // Fonction pour mettre à jour l'heure
+  function updateTime() {
+      const timeElement = document.getElementById('time');
+      const now = new Date();
+      const options = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+      timeElement.textContent = now.toLocaleTimeString([], options);
+  }
+
+  // Mettre à jour l'heure immédiatement et ensuite toutes les secondes
+  updateTime();
+  setInterval(updateTime, 1000);
+</script>

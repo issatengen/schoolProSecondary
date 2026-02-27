@@ -28,9 +28,9 @@ final class StudentAttendanceController extends AbstractController
 
         // Accept both raw codes (e.g. 'ADMIN') or Symfony-style (e.g. 'ROLE_ADMIN')
         $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN'];
-        $hasAccess = (bool) array_intersect($roles, $allowed);
+        $hasAccess = (bool)array_intersect($roles, $allowed);
 
-        if(!$hasAccess){
+        if (!$hasAccess) {
             $this->addFlash('error', 'Accès non autorisé.');
             return $this->redirectToRoute('app_dashboard');
         }
@@ -64,7 +64,7 @@ final class StudentAttendanceController extends AbstractController
         // dump($studentStats);
 
         $classes = $entityManager->getRepository(Classe::class)->findAll();
-        
+
         return $this->render('student_attendance/index.html.twig', [
             // 'student_attendances' => $studentAttendanceRepository->findAll(), // Plus besoin
             'classes' => $classes,
@@ -143,13 +143,19 @@ final class StudentAttendanceController extends AbstractController
     #[Route('/new/{classeId}', name: 'app_student_attendance_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager, int $classeId): Response
     {
+        $currentUser = $this->getUser();
+        $roles = [];
+        if (method_exists($currentUser, 'getRoles')) {
+            $roles = $currentUser->getRoles();
+        }
+
         $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN'];
-        $hasAccess = (bool) array_intersect($roles, $allowed);
+        $hasAccess = (bool)array_intersect($roles, $allowed);
 
         $studentAttendance = new StudentAttendance();
         $form = $this->createForm(StudentAttendanceForm::class, $studentAttendance);
         $form->handleRequest($request);
-        
+
         // Récupérer la classe
         $classe = $entityManager->getRepository(Classe::class)->find($classeId);
         if (!$classe) {
@@ -157,7 +163,7 @@ final class StudentAttendanceController extends AbstractController
         }
 
         $present = $request->get('present', []);
-        
+
         // Récupérer les étudiants de cette classe via les inscriptions
         $studentsOfClasse = [];
         $registrations = $entityManager->getRepository(Registration::class)->createQueryBuilder('r')
@@ -166,12 +172,12 @@ final class StudentAttendanceController extends AbstractController
             ->setParameter('classe', $classe)
             ->getQuery()
             ->getResult();
-        
+
         if ($form->isSubmitted() && $form->isValid()) {
             foreach ($registrations as $registration) {
                 if (in_array($registration->getId(), $present)) {
                     $status = 1; // Présent
-                }else{
+                } else {
                     $status = 0; // Absent
                 }
                 // Créer une entrée StudentAttendance pour chaque étudiant
@@ -185,10 +191,10 @@ final class StudentAttendanceController extends AbstractController
             }
             $entityManager->flush();
 
-            if($hasAccess){
+            if ($hasAccess) {
                 $this->addFlash('success', 'Les présences des étudiants ont été enregistrées avec succès.');
-                 return $this->redirectToRoute('app_student_attendance_index', [], Response::HTTP_SEE_OTHER);
-            }else{
+                return $this->redirectToRoute('app_student_attendance_index', [], Response::HTTP_SEE_OTHER);
+            } else {
                 $this->addFlash('success', 'Your attendance has been recorded successfully.');
                 return $this->redirectToRoute('app_dashboard', [], Response::HTTP_SEE_OTHER);
             }
@@ -216,9 +222,9 @@ final class StudentAttendanceController extends AbstractController
         $form = $this->createForm(StudentAttendanceForm::class, $studentAttendance);
         $form->handleRequest($request);
         $present = $request->get('present');
-        if(!empty($present)){
+        if (!empty($present)) {
             $studentAttendance->setStatus(1); // Présent
-        }else{
+        } else {
             $studentAttendance->setStatus(0); // Absent
         }
 
@@ -238,7 +244,7 @@ final class StudentAttendanceController extends AbstractController
     #[Route('/{id}', name: 'app_student_attendance_delete', methods: ['POST'])]
     public function delete(Request $request, StudentAttendance $studentAttendance, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('delete'.$studentAttendance->getId(), $request->getPayload()->getString('_token'))) {
+        if ($this->isCsrfTokenValid('delete' . $studentAttendance->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($studentAttendance);
             $entityManager->flush();
         }

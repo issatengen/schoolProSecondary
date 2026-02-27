@@ -4,6 +4,8 @@ namespace App\Form;
 
 use App\Entity\Classe;
 use App\Entity\School;
+use App\Entity\SchoolYear;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -18,8 +20,7 @@ class ClasseForm extends AbstractType
             ->add('school', EntityType::class, [
                 'class' => School::class,
                 'choice_label' => 'name',
-            ])
-        ;
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

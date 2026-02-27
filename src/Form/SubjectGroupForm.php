@@ -27,7 +27,6 @@ class SubjectGroupForm extends AbstractType
                 'multiple' => false,
                 'expanded' => true,
             ])
-
             ->add('subject', EntityType::class, [
                 'class' => Subject::class,
                 'choice_label' => 'subjectLabel',
@@ -43,12 +42,11 @@ class SubjectGroupForm extends AbstractType
                 'choice_label' => 'specialityLabel',
                 'multiple' => true,
                 'expanded' => true,
-                'query_builder' => function(EntityRepository $er){
+                'query_builder' => function (EntityRepository $er) {
                     return $er->createQueryBuilder('sp')
-                        ->orderBy('sp.specialityLabel','ASC');
+                        ->orderBy('sp.specialityLabel', 'ASC');
                 }
-            ])
-        ;
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

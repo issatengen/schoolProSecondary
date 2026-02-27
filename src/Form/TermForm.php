@@ -14,12 +14,11 @@ class TermForm extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('TermLabel') 
-            ->add('schoolYear',EntityType::class, [
+            ->add('TermLabel')
+            ->add('schoolYear', EntityType::class, [
                 'class' => SchoolYear::class,
                 'choice_label' => 'schoolYearLabel',
-            ])
-        ;
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

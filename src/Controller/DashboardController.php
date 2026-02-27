@@ -23,17 +23,17 @@ class DashboardController extends AbstractController
     #[Route('/dashboard/term/{termId}', name: 'app_dashboard_with_term', requirements: ['termId' => '\d+'])]
     public function index(EntityManagerInterface $entityManager, Request $request, ?int $termId = null): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
- 
+
         // Récupérer l'utilisateur connecté
         $user = $this->getUser();
 
         // Vérifier les rôles de l'utilisateur
         $hasPublicAccess = false;
         foreach ($user->getRoll() as $role) {
-            if (in_array($role->getRoleCode(), ['ADMIN', 'DIRECTOR', 'HEAD_TEACHER','SUPERADMIN'])) {
+            if (in_array($role->getRoleCode(), ['ADMIN', 'DIRECTOR', 'HEAD_TEACHER', 'SUPERADMIN'])) {
                 $hasPublicAccess = true;
                 break;
             }
@@ -213,7 +213,7 @@ class DashboardController extends AbstractController
         }
 
         // Trier par moyenne décroissante
-        usort($studentAverages, function($a, $b) {
+        usort($studentAverages, function ($a, $b) {
             return $b['avg'] <=> $a['avg'];
         });
 
@@ -341,7 +341,7 @@ class DashboardController extends AbstractController
     #[Route('//class/{id}', name: 'app_dashboard_class')]
     public function classDashboard(int $id, EntityManagerInterface $entityManager): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
 
@@ -408,7 +408,7 @@ class DashboardController extends AbstractController
         }
 
         // Trier les étudiants par moyenne
-        usort($studentData, function($a, $b) {
+        usort($studentData, function ($a, $b) {
             return $b['average'] <=> $a['average'];
         });
 

@@ -71,7 +71,7 @@ final class LevelController extends AbstractController
     #[Route('/{id}', name: 'app_level_delete', methods: ['POST'])]
     public function delete(Request $request, Level $level, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('delete'.$level->getId(), $request->getPayload()->getString('_token'))) {
+        if ($this->isCsrfTokenValid('delete' . $level->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($level);
             $entityManager->flush();
         }

@@ -34,7 +34,7 @@ class UserForm extends AbstractType
                 'choice_label' => 'subjectLabel',
                 'expanded' => true,
                 'multiple' => true,
-                'query_builder' => function(EntityRepository $entityRepository){
+                'query_builder' => function (EntityRepository $entityRepository) {
                     return $entityRepository->createQueryBuilder('s')
                         ->orderBy('s.subjectLabel', 'ASC');
                 },
@@ -66,8 +66,7 @@ class UserForm extends AbstractType
                 'choice_label' => 'name',
                 'expanded' => true,
                 'multiple' => true,
-            ])
-        ;
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

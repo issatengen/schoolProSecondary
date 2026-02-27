@@ -79,7 +79,7 @@ final class RegistrationController extends AbstractController
     #[Route('/{id}', name: 'app_registration_delete', methods: ['POST'])]
     public function delete(Request $request, Registration $registration, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('delete'.$registration->getId(), $request->getPayload()->getString('_token'))) {
+        if ($this->isCsrfTokenValid('delete' . $registration->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($registration);
             $entityManager->flush();
         }

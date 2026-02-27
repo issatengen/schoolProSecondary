@@ -71,7 +71,7 @@ final class CoefficientController extends AbstractController
     #[Route('/{id}', name: 'app_coefficient_delete', methods: ['POST'])]
     public function delete(Request $request, Coefficient $coefficient, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('delete'.$coefficient->getId(), $request->getPayload()->getString('_token'))) {
+        if ($this->isCsrfTokenValid('delete' . $coefficient->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($coefficient);
             $entityManager->flush();
         }

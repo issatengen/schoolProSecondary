@@ -15,11 +15,11 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/classe')]
 final class ClasseController extends AbstractController
 {
-    
+
     #[Route(name: 'app_classe_index', methods: ['GET'])]
     public function index(ClasseRepository $classeRepository): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         return $this->render('classe/index.html.twig', [
@@ -34,13 +34,17 @@ final class ClasseController extends AbstractController
         $classe = new Classe();
         $form = $this->createForm(ClasseForm::class, $classe);
         $form->handleRequest($request);
+        $lastSchoolYear = $entityManager->getRepository(Classe::class)->findOneBy([], ['id' => 'DESC']);
+        if ($lastSchoolYear) {
+            $classe->setShoolYear($lastSchoolYear->getShoolYear());
+        }
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->persist($classe);
             $entityManager->flush();
-            if($entityManager->flush() === null) {
+            if ($entityManager->flush() === null) {
                 $this->addFlash('success', 'The class has been created successfully.');
-            }else{
+            } else {
                 $this->addFlash('error', 'There was an error creating the class. Please try again.');
             }
 
@@ -56,19 +60,19 @@ final class ClasseController extends AbstractController
     #[Route('/{id}', name: 'app_classe_show', methods: ['GET'])]
     public function show($id, Classe $classe, EntityManagerInterface $entityManager): Response
     {
-        $classId=$entityManager->getRepository(Classe::class)->find($id);
-        if(!$classId){
+        $classId = $entityManager->getRepository(Classe::class)->find($id);
+        if (!$classId) {
             $this->addFlash('error', 'The class you are trying to access does not exist.');
             return $this->redirectToRoute('app_classe_index', [], Response::HTTP_SEE_OTHER);
         }
         $students = $entityManager->getRepository(Classe::class)->find($id)->getStudents();
-        if(count($students) === 0){
+        if (count($students) === 0) {
             $this->addFlash('info', 'No students are enrolled in this class yet.');
         }
-        
+
         // Get all available terms for the dropdown
         $terms = $entityManager->getRepository(Term::class)->findAll();
-        
+
         return $this->render('classe/show.html.twig', [
             'classe' => $classe,
             'students' => $students,
@@ -84,9 +88,9 @@ final class ClasseController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();
-            if($entityManager->flush() === null){
+            if ($entityManager->flush() === null) {
                 $this->addFlash('success', 'The class has been updated successfully.');
-            }else{
+            } else {
                 $this->addFlash('error', 'There was an error updating the class. Please try again.');
             }
 
@@ -102,7 +106,7 @@ final class ClasseController extends AbstractController
     #[Route('/{id}', name: 'app_classe_delete', methods: ['POST'])]
     public function delete(Request $request, Classe $classe, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('delete'.$classe->getId(), $request->getPayload()->getString('_token'))) {
+        if ($this->isCsrfTokenValid('delete' . $classe->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($classe);
             $entityManager->flush();
         }

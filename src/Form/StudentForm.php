@@ -25,7 +25,7 @@ class StudentForm extends AbstractType
             ->add('studentLastName')
             ->add('dateOfBirth')
             ->add('sex', ChoiceType::class, [
-                'choices'  => ['Male' => 'M', 'Female' => 'F'],
+                'choices' => ['Male' => 'M', 'Female' => 'F'],
                 'expanded' => true,
                 'multiple' => false,
             ])
@@ -52,8 +52,7 @@ class StudentForm extends AbstractType
                 'class' => Language::class,
                 'choice_label' => 'label',
                 'required' => True,
-            ])
-        ;
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

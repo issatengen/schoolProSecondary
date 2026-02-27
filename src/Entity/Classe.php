@@ -95,7 +95,7 @@ class Classe
      */
     public function getStudents(): Collection
     {
-        return $this->students; 
+        return $this->students;
     }
 
     public function addStudent(Student $student): static

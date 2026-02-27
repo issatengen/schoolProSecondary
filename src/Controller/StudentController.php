@@ -23,9 +23,9 @@ final class StudentController extends AbstractController
 {
 
     #[Route(name: 'app_student_index', methods: ['GET'])]
-    public function index(StudentRepository $studentRepository, EntityManagerInterface $entityManager ): Response
+    public function index(StudentRepository $studentRepository, EntityManagerInterface $entityManager): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         return $this->render('student/index.html.twig', [
@@ -37,7 +37,7 @@ final class StudentController extends AbstractController
     #[Route('/new{id}', name: 'app_student_new', methods: ['GET', 'POST'])]
     public function new($id, Request $request, EntityManagerInterface $entityManager): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         $student = new Student();
@@ -46,12 +46,12 @@ final class StudentController extends AbstractController
         $form->handleRequest($request);
         $classeId = $entityManager->getRepository(Classe::class)->find($id);
         $speciality = $request->request->get('speciality');
-        if($speciality){
+        if ($speciality) {
             $specialityId = $entityManager->getRepository(Speciality::class)->find($speciality);
-        }else{
+        } else {
             $specialityId = 1;
         }
-        $dql="
+        $dql = "
             SELECT s
             FROM App\Entity\Speciality s
             JOIN s.class c
@@ -65,9 +65,9 @@ final class StudentController extends AbstractController
 
             $registrationData = $request->request->get('registration');
 
-            if($registrationData == 'Yes'){
+            if ($registrationData == 'Yes') {
                 $schoolYear = $entityManager->getRepository(SchoolYear::class)->findOneBy([], ['id' => 'DESC']);
-                $code = 'REG'. date('Ymd') . mt_rand(1000, 9999);
+                $code = 'REG' . date('Ymd') . mt_rand(1000, 9999);
                 $registration->setSchoolYear($schoolYear);
                 $registration->setCode($code);
                 $registration->setDate(new \DateTime(date('Y-m-d H:i:s')));
@@ -99,7 +99,7 @@ final class StudentController extends AbstractController
     #[Route('/{id}', name: 'app_student_show', methods: ['GET'])]
     public function show(Student $student, EntityManagerInterface $entityManager): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         // Get all subjects for this student (adjust as needed for your schema)
@@ -134,7 +134,7 @@ final class StudentController extends AbstractController
     #[Route('/{id}/edit/{class}', name: 'app_student_edit', methods: ['GET', 'POST'])]
     public function edit($class, Request $request, Student $student, EntityManagerInterface $entityManager): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         $form = $this->createForm(StudentForm::class, $student);
@@ -142,7 +142,7 @@ final class StudentController extends AbstractController
         $form->handleRequest($request);
         $classeId = $entityManager->getRepository(Classe::class)->find($class);
 
-        $dql="
+        $dql = "
             SELECT s
             FROM App\Entity\Speciality s
             JOIN s.class c
@@ -155,11 +155,11 @@ final class StudentController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $registrationData = $request->request->get('registration');
 
-            if($registrationData == 'Yes'){
+            if ($registrationData == 'Yes') {
                 $schoolYear = $entityManager->getRepository(SchoolYear::class)->findOneBy([], ['id' => 'DESC']);
                 $existing = $entityManager->getRepository(Registration::class)->findOneBy(['student' => $student, 'schoolYear' => $schoolYear]);
                 if (!$existing) {
-                    $code = 'REG'. date('Ymd') . mt_rand(1000, 9999);
+                    $code = 'REG' . date('Ymd') . mt_rand(1000, 9999);
                     $registration->setSchoolYear($schoolYear);
                     $registration->setCode($code);
                     $registration->setDate(new \DateTime(date('Y-m-d H:i:s')));
@@ -186,7 +186,7 @@ final class StudentController extends AbstractController
     #[Route('/{id}', name: 'app_student_delete', methods: ['POST'])]
     public function delete(Request $request, Student $student, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('delete'.$student->getId(), $request->getPayload()->getString('_token'))) {
+        if ($this->isCsrfTokenValid('delete' . $student->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($student);
             $entityManager->flush();
         }

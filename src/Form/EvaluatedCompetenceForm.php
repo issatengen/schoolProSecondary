@@ -24,8 +24,7 @@ class EvaluatedCompetenceForm extends AbstractType
             ->add('subject', EntityType::class, [
                 'class' => Subject::class,
                 'choice_label' => 'subjectLabel',
-            ])
-        ;
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

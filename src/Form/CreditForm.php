@@ -20,8 +20,7 @@ class CreditForm extends AbstractType
                 'choice_label' => 'subjectLabel',
                 'multiple' => true,
                 'expanded' => true, // ou true pour des checkboxes
-            ])
-        ;
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
@@ -30,7 +29,7 @@ class CreditForm extends AbstractType
             'data_class' => Credit::class,
             'csrf_protection' => true, // S'assurer que c'est activé
             'csrf_field_name' => '_token',
-            'csrf_token_id'   => 'credit_form',
+            'csrf_token_id' => 'credit_form',
         ]);
     }
 }

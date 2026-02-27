@@ -18,8 +18,7 @@ class RoleForm extends AbstractType
             ->add('roleDescription', TextareaType::class, [
                 'attr' => ['rows' => 4],
                 'required' => false,
-            ])
-        ;
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

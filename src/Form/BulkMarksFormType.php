@@ -28,18 +28,18 @@ class BulkMarksFormType extends AbstractType
                 'class' => Subject::class,
                 'choice_label' => 'subjectLabel',
                 'required' => true,
-                'query_builder' => function(SubjectRepository $er) use ($user, $showAll) {
+                'query_builder' => function (SubjectRepository $er) use ($user, $showAll) {
                     $qb = $er->createQueryBuilder('s');
                     if ($showAll || $user === null) {
                         return $qb->orderBy('s.subjectLabel', 'ASC');
                     }
                     return $qb->join('s.user', 'u')
-                              ->andWhere('u.id = :uid')
-                              ->setParameter('uid', $user->getId())
-                              ->orderBy('s.subjectLabel', 'ASC');
+                        ->andWhere('u.id = :uid')
+                        ->setParameter('uid', $user->getId())
+                        ->orderBy('s.subjectLabel', 'ASC');
                 }
             ]);
-            
+
         // $builder->add('evaluated_competence', EntityType::class, [
         //     'class' => EvaluatedCompetence::class,
         //     'choice_label' => 'code',

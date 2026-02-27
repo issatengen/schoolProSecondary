@@ -26,8 +26,7 @@ class SpecialityForm extends AbstractType
             ->add('level', EntityType::class, [
                 'class' => Level::class,
                 'choice_label' => 'label',
-            ])
-        ;
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

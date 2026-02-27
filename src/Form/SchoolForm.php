@@ -27,14 +27,13 @@ class SchoolForm extends AbstractType
                 'multiple' => true,
             ])
             ->add('status', ChoiceType::class, [
-                'choices'  => [
+                'choices' => [
                     'Active' => 'A',
                     'Inactive' => 'I',
                 ],
                 'expanded' => true,
                 'multiple' => false,
-            ])
-        ;
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

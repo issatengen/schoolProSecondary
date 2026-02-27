@@ -21,6 +21,7 @@ final class EvaluatedCompetenceController extends AbstractController
             'evaluated_competences' => $evaluatedCompetenceRepository->findAll(),
         ]);
     }
+
     #[Route('/new', name: 'app_evaluated_competence_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
@@ -70,7 +71,7 @@ final class EvaluatedCompetenceController extends AbstractController
     #[Route('/{id}', name: 'app_evaluated_competence_delete', methods: ['POST'])]
     public function delete(Request $request, EvaluatedCompetence $evaluatedCompetence, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('delete'.$evaluatedCompetence->getId(), $request->getPayload()->getString('_token'))) {
+        if ($this->isCsrfTokenValid('delete' . $evaluatedCompetence->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($evaluatedCompetence);
             $entityManager->flush();
         }

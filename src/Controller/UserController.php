@@ -14,11 +14,11 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/user')]
 final class UserController extends AbstractController
 {
-    
+
     #[Route(name: 'app_user_index', methods: ['GET'])]
     public function index(UserRepository $userRepository): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         // Determine current user's roles in a safe way. The User entity exposes getRoles()
@@ -30,7 +30,7 @@ final class UserController extends AbstractController
 
         // Accept both raw codes (e.g. 'ADMIN') or Symfony-style (e.g. 'ROLE_ADMIN')
         $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN'];
-        $hasAccess = (bool) array_intersect($roles, $allowed);
+        $hasAccess = (bool)array_intersect($roles, $allowed);
         if (!$hasAccess) {
             $this->addFlash('error', 'You do not have permission to access this page.');
             return $this->redirectToRoute('app_dashboard');
@@ -44,13 +44,13 @@ final class UserController extends AbstractController
 
         // 3. Use the custom repository method
         return $this->render('user/index.html.twig', [
-            'users' => $userRepository->findBySchool($userSchool), 
+            'users' => $userRepository->findBySchool($userSchool),
         ]);
     }
 
     public function allUserOrderedBySchool(UserRepository $userRepository): Response
     {
-        $allowed ='SUPERADMIN';
+        $allowed = 'SUPERADMIN';
         $roles = $this->getUser()->getRoles();
         if (!in_array($allowed, $roles)) {
             $this->addFlash('error', 'You do not have permission to access this page.');
@@ -74,12 +74,12 @@ final class UserController extends AbstractController
             $password = $user->getPassword();
             $user->setPassword(password_hash($password, PASSWORD_DEFAULT));
             $entityManager->persist($user);
-            if( $entityManager->flush() === null){
+            if ($entityManager->flush() === null) {
                 $this->addFlash('success', 'The user has been created successfully.');
-                
+
                 return $this->redirectToRoute('app_user_index', [], Response::HTTP_SEE_OTHER);
-                
-            }else{
+
+            } else {
                 $this->addFlash('error', 'There was an error creating the user. Please try again.');
                 return $this->redirectToRoute('app_user_new', [], Response::HTTP_SEE_OTHER);
             }
@@ -108,9 +108,9 @@ final class UserController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();
-            if( $entityManager->flush() === null){
+            if ($entityManager->flush() === null) {
                 $this->addFlash('success', 'The user has been updated successfully.');
-            }else{
+            } else {
                 $this->addFlash('error', 'There was an error updating the user. Please try again.');
                 return $this->redirectToRoute('app_user_edit', ['id' => $user->getId()], Response::HTTP_SEE_OTHER);
             }
@@ -127,7 +127,7 @@ final class UserController extends AbstractController
     #[Route('/{id}', name: 'app_user_delete', methods: ['POST'])]
     public function delete(Request $request, User $user, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('delete'.$user->getId(), $request->getPayload()->getString('_token'))) {
+        if ($this->isCsrfTokenValid('delete' . $user->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($user);
             $entityManager->flush();
         }

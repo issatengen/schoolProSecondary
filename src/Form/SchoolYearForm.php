@@ -12,8 +12,7 @@ class SchoolYearForm extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('schoolYearLabel')
-        ;
+            ->add('schoolYearLabel');
     }
 
     public function configureOptions(OptionsResolver $resolver): void

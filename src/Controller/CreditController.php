@@ -17,7 +17,7 @@ final class CreditController extends AbstractController
     #[Route(name: 'app_credit_index', methods: ['GET'])]
     public function index(CreditRepository $creditRepository): Response
     {
-        if($this->getUser() == null){
+        if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         return $this->render('credit/index.html.twig', [
@@ -74,7 +74,7 @@ final class CreditController extends AbstractController
     #[Route('/{id}', name: 'app_credit_delete', methods: ['POST'])]
     public function delete(Request $request, Credit $credit, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('delete'.$credit->getId(), $request->getPayload()->getString('_token'))) {
+        if ($this->isCsrfTokenValid('delete' . $credit->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($credit);
             $entityManager->flush();
         }

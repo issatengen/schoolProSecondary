@@ -4,7 +4,7 @@
 
 {% block body %}
     <div class="pagetitle">
-        <h1>{{ trans['student_attendance'] }} - {{ student.studentName }} {{ student.studentLastName }}</h1>
+        <h1>{{ student.studentName }} {{ student.studentLastName }}</h1>
         <nav>
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
@@ -13,6 +13,13 @@
             </ol>
         </nav>
     </div>
+    {# School name #}
+    {% set schoolName = student.classe.school.name %}
+    {% if schoolName is not empty %}
+        <div class="alert alert-secondary text-center">
+            <h4 class="mb-0">{{ schoolName }}</h4>
+        </div>
+    {% endif %}
 
     <div class="row">
         <div class="col-md-12">
@@ -35,7 +42,7 @@
                 </div>
                 <div class="card-body">
                     {% if student_attendances is not empty %}
-                        <table class="table table-hover" id="attendanceTable">
+                        <table class="table datatable table-hover" id="attendanceTable">
                             <thead>
                                 <tr>
                                     <th>Date</th>
@@ -73,7 +80,7 @@
                                             {% endif %}
                                         </td>
                                         <td>
-                                            <a ref="{{ path('app_student_attendance_edit', {'id': attendance.id}) }}" 
+                                            <a href="{{ path('app_student_attendance_edit', {'id': attendance.id}) }}" 
                                                class="btn btn-sm btn-outline-primary">
                                                 <i class="bi bi-pencil-square"></i> Modifier
                                             </a>
@@ -144,6 +151,16 @@
                     <button onclick="window.print()" class="btn btn-primary">
                         <i class="bi bi-printer"></i> Imprimer
                     </button>
+                    {# Invite parent through WhatsApp #}
+                    <a href="https://wa.me/{{ student.parentPhone }}?text={{ 'Invitation au ' ~ schoolName ~' concernant l\'élève ' ~ student.studentName ~ ' ' ~ student.studentLastName ~ ' pour indiscipline dans trois jours. Veuillez contacter l\'administration pour plus de détails.'|url_encode }}" 
+                       target="_blank" class="btn btn-success">
+                        <i class="bi bi-whatsapp"></i> Inviter le parent
+                    </a>
+                    {# Invite through email #}
+                    <a href="mailto:{{ student.parentEmail }}?subject={{ 'Invitation au ' ~ schoolName ~' concernant l\'élève ' ~ student.studentName ~ ' ' ~ student.studentLastName ~ ' pour indiscipline dans trois jours'|url_encode }}&body={{ 'Bonjour, nous vous invitons à une réunion concernant votre enfant ' ~ student.studentName ~ ' ' ~ student.studentLastName ~ '. Veuillez contacter l\'administration pour plus de détails.'|url_encode }}" 
+                       class="btn btn-info">
+                        <i class="bi bi-envelope"></i> Inviter par email
+                    </a>
                 </div>
             </div>
         </div>

@@ -84,10 +84,10 @@
                 <tr>
                     <th style="width: 13%" scope="col">#</th>
                     <th style="width: 35%" scope="col">{{ trans['name'] }} & {{ trans['last_name'] }}</th>
-                    <th style="width: 15%" scope="col">{{ trans['dateOfBirth'] }}</th>
+                    {# <th class="d-none d-lg-block" style="width: 15%" scope="col">{{ trans['dateOfBirth'] }}</th> #}
                     <th style="width: 12%" scope="col">{{ trans['speciality'] }}</th>
                     <th style="width: 10%" scope="col">{{ trans['sex'] }}</th>
-                    <th style="width: 15%" scope="col">{{ trans['address'] }}</th>
+                    {# <th class="d-none d-lg-block" style="width: 15%" scope="col">{{ trans['address'] }}</th> #}
                     <th style="width: 15%" scope="col">actions</th>
                 </tr>
             </thead>
@@ -96,7 +96,7 @@
                     {% for student in students %}
                         <tr title="{{ student.studentName ~ ' ' ~ student.studentLastName }}">
                             <td title="{{ student.studentName ~ ' ' ~ student.studentLastName }}">
-                                {{ student.matricule }}
+                                {# {{ student.matricule }} #}
                                 {# Determine if student has an active registration (use registrations collection) #}
                                 {% set hasActiveRegistration = false %}
                                 {% if student.registrations is defined %}
@@ -114,10 +114,10 @@
                                 {% endif %}
                             </td>
                             <td class="badge">{{ student.studentName ~ ' ' ~ student.studentLastName }} </td>
-                            <td>{{ student.dateOfBirth ? student.dateOfBirth|date('Y-m-d') : '' }} </td>
+                            {# <td class="d-none d-lg-block">{{ student.dateOfBirth ? student.dateOfBirth|date('Y-m-d') : '' }} </td> #}
                             <td>{{ student.speciality.specialityCode }}</td>
                             <td>{{ student.sex }}</td>
-                            <td>{{ student.address }}</td>
+                            {# <td class="d-none d-lg-block">{{ student.address }}</td> #}
                             <td>
                                 <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
                                     <a href="{{ path('app_mark_new', {'student': student.id}) }}" class="btn btn-sm border border-bottom-1 shadow-sm btn-group-sm" title="Add grade(Marks)">
@@ -138,7 +138,7 @@
                                                 {% if terms is not empty %}
                                                     {% for term in terms %}
                                                         <li>
-                                                            <a class="dropdown-item" href="{{ path('app_report_cart_term', {'studentId': student.id, 'termId': term.id}) }}" title="{{ trans['print'] ~ ' ' ~ term.termLabel }}">
+                                                            <a class="dropdown-item" href="#" onclick="printPage('{{ path('app_report_cart_term', {'studentId': student.id, 'termId': term.id}) }}'); return false;" title="{{ trans['print'] ~ ' ' ~ term.termLabel }}">
                                                                 {{ term.termLabel }}
                                                                 <i class="bi bi-printer-fill"></i>
                                                             </a>

@@ -18,7 +18,7 @@ class SubjectForm extends AbstractType
         $builder
             ->add('subjectCode')
             ->add('subjectLabel')
-            ->add('subjectDescription',TextareaType::class)
+            ->add('subjectDescription', TextareaType::class)
             ->add('coefficient')
             ->add('classe', EntityType::class, [
                 'class' => Classe::class,

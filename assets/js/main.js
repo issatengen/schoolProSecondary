@@ -388,9 +388,11 @@ function printPage(url) {
   let printWindow = window.open(url);
   printWindow.onload = function() {
     printWindow.print();
-  };
+  }; 
 
   printWindow.onafterprint = function(){
     printWindow.close();
   }
 }
+
+
