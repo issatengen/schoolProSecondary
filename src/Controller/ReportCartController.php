@@ -11,6 +11,7 @@ use App\Entity\Coefficient;
 use App\Entity\Term;
 use App\Entity\EvaluatedCompetence;
 use App\Entity\SchoolYear;
+use App\Entity\SubjectGroup;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -651,6 +652,658 @@ final class ReportCartController extends AbstractController
         $finalHtml = ($pageHead ?? '') . implode("\n<hr style=\"page-break-after:always;\">\n", $renderedBodies) . "</body></html>";
 
         return new Response($finalHtml);
+    }
+
+    #[Route('/report/class/{classeId}/annual', name: 'app_annual_report_class', methods: ['GET'])]
+    public function classAnnualReport(int $classeId, EntityManagerInterface $entityManager): Response
+    {
+        if ($this->getUser() == null) {
+            return $this->redirectToRoute('app_login');
+        }
+
+        $classe = $entityManager->getRepository(Classe::class)->find($classeId);
+        if (!$classe) {
+            throw $this->createNotFoundException('Class not found');
+        }
+
+        // Determine current school year
+        $schoolYear = $entityManager->getRepository(SchoolYear::class)->findOneBy([], ['id' => 'DESC']);
+        if (!$schoolYear) {
+            throw $this->createNotFoundException('No school year found');
+        }
+
+        // Get up to three terms
+        $allTerms = $entityManager->getRepository(Term::class)->findBy([
+            'schoolYear' => $schoolYear
+        ], ['id' => 'ASC']);
+
+        $term1 = $allTerms[0] ?? null;
+        $term2 = $allTerms[1] ?? null;
+        $term3 = $allTerms[2] ?? null;
+
+        // Get students of the class
+        $allStudents = $entityManager->getRepository(Student::class)->findBy([
+            'classe' => $classe
+        ], ['speciality' => 'ASC', 'studentLastName' => 'ASC', 'studentName' => 'ASC']);
+
+        // Filter only students with an active registration
+        $students = [];
+        foreach ($allStudents as $s) {
+            $hasActive = false;
+            foreach ($s->getRegistrations() as $reg) {
+                if (method_exists($reg, 'getStatus') ? $reg->getStatus() === 'A' : (isset($reg->status) && $reg->status === 'A')) {
+                    $hasActive = true;
+                    break;
+                }
+            }
+            if ($hasActive) {
+                $students[] = $s;
+            }
+        }
+
+        $subjects = $entityManager->getRepository(Subject::class)->findAll();
+
+        // Pre-calculate rankings for all students
+        $studentAnnualAverages = [];
+        foreach ($students as $s) {
+            $t1Data = $term1 ? $this->calculateTermAverageData($s, $term1, $entityManager) : ['moyenne' => null];
+            $t2Data = $term2 ? $this->calculateTermAverageData($s, $term2, $entityManager) : ['moyenne' => null];
+            $t3Data = $term3 ? $this->calculateTermAverageData($s, $term3, $entityManager) : ['moyenne' => null];
+
+            $avail = [];
+            if ($t1Data['moyenne'] !== null) $avail[] = $t1Data['moyenne'];
+            if ($t2Data['moyenne'] !== null) $avail[] = $t2Data['moyenne'];
+            if ($t3Data['moyenne'] !== null) $avail[] = $t3Data['moyenne'];
+            $avg = !empty($avail) ? array_sum($avail) / count($avail) : null;
+
+            if ($avg !== null) {
+                $studentAnnualAverages[$s->getId()] = $avg;
+            }
+        }
+
+        arsort($studentAnnualAverages);
+
+        $renderedBodies = [];
+        $pageHead = null;
+
+        foreach ($students as $idx => $student) {
+            // Calculate rank for this student
+            $annualRank = null;
+            $pos = 0;
+            foreach ($studentAnnualAverages as $stuId => $avg) {
+                $pos++;
+                if ($stuId === $student->getId()) {
+                    $annualRank = $pos;
+                    break;
+                }
+            }
+
+            // Calculate term averages per student
+            $term1Data = $term1 ? $this->calculateTermAverageData($student, $term1, $entityManager) : ['moyenne' => null];
+            $term2Data = $term2 ? $this->calculateTermAverageData($student, $term2, $entityManager) : ['moyenne' => null];
+            $term3Data = $term3 ? $this->calculateTermAverageData($student, $term3, $entityManager) : ['moyenne' => null];
+
+            $available = [];
+            if ($term1Data['moyenne'] !== null) $available[] = $term1Data['moyenne'];
+            if ($term2Data['moyenne'] !== null) $available[] = $term2Data['moyenne'];
+            if ($term3Data['moyenne'] !== null) $available[] = $term3Data['moyenne'];
+            $annualAverage = !empty($available) ? array_sum($available) / count($available) : null;
+
+            // Build annual marks data per subject (similar to single-student annual)
+            $studentRegistrations = $student->getRegistrations()->toArray();
+            $allSequences = $entityManager->getRepository(Sequence::class)->findBy([
+                'schoolYear' => $schoolYear
+            ]);
+
+            $annualMarksData = [];
+            foreach ($subjects as $subject) {
+                if (empty($studentRegistrations)) {
+                    $subjectMarks = [];
+                } else {
+                    $subjectMarks = $entityManager->getRepository(Mark::class)->findBy([
+                        'subject' => $subject,
+                        'registration' => $studentRegistrations,
+                        'sequence' => $allSequences
+                    ]);
+                }
+
+                if (!empty($subjectMarks)) {
+                    $marksByTerm = ['term1' => [], 'term2' => [], 'term3' => []];
+                    foreach ($subjectMarks as $mark) {
+                        $sequence = $mark->getSequence();
+                        $sequenceCode = (int)$sequence->getSequenceCode();
+                        if ($sequenceCode <= 2) $marksByTerm['term1'][] = $mark->getValue();
+                        elseif ($sequenceCode <= 4) $marksByTerm['term2'][] = $mark->getValue();
+                        else $marksByTerm['term3'][] = $mark->getValue();
+                    }
+
+                    $termAverages = [];
+                    foreach (['term1','term2','term3'] as $tkey) {
+                        $termAverages[$tkey] = !empty($marksByTerm[$tkey]) ? array_sum($marksByTerm[$tkey]) / count($marksByTerm[$tkey]) : null;
+                    }
+
+                    $credit = null;
+                    $studentSpeciality = $student->getSpeciality();
+                    if ($studentSpeciality) {
+                        $coefEntity = $entityManager->getRepository(Coefficient::class)->findOneBy([
+                            'subject' => $subject,
+                            'speciality' => $studentSpeciality
+                        ]);
+                        if ($coefEntity) $credit = $coefEntity->getValue();
+                    }
+                    if ($credit === null) $credit = $subject->getCoefficient() ?? 0;
+
+                    $annualMarksData[] = [
+                        'subject' => $subject,
+                        'termAverages' => $termAverages,
+                        'credit' => $credit
+                    ];
+                }
+            }
+
+            // Prepare context and render per-student annual template
+            $hasEnglishSubject = $student->getLanguage() && $student->getLanguage()->getCode() == 'EN';
+            $context = [
+                'student' => $student,
+                'term1' => $term1,
+                'term2' => $term2,
+                'term3' => $term3,
+                'term1Data' => $term1Data,
+                'term2Data' => $term2Data,
+                'term3Data' => $term3Data,
+                'annualAverage' => $annualAverage,
+                'annualRank' => $annualRank,
+                'totalStudents' => count($students),
+                'schoolYearText' => $schoolYear->getSchoolYearLabel(),
+                'annualMarksData' => $annualMarksData,
+                'hasEnglishSubject' => $hasEnglishSubject
+            ];
+
+            $html = $this->renderView('report_cart/annual.html.twig', $context);
+
+            // Extract body content similar to classReport
+            if ($idx === 0 && empty($renderedBodies)) {
+                $posBodyStart = stripos($html, '<body');
+                if ($posBodyStart !== false) {
+                    $posBodyStart = strpos($html, '>', $posBodyStart) + 1;
+                    $pageHead = substr($html, 0, $posBodyStart);
+                    $body = substr($html, $posBodyStart);
+                } else {
+                    $pageHead = '';
+                    $body = $html;
+                }
+            } else {
+                $posBodyStart = stripos($html, '<body');
+                $posBodyEnd = stripos($html, '</body>');
+                if ($posBodyStart !== false && $posBodyEnd !== false) {
+                    $posBodyStart = strpos($html, '>', $posBodyStart) + 1;
+                    $body = substr($html, $posBodyStart, $posBodyEnd - $posBodyStart);
+                } else {
+                    $body = $html;
+                }
+            }
+
+            $body = preg_replace('#</body>\s*</html>\s*$#i', '', $body);
+            $renderedBodies[] = $body;
+        }
+
+        $finalHtml = ($pageHead ?? '') . implode("\n<hr style=\"page-break-after:always;\">\n", $renderedBodies) . "</body></html>";
+
+        return new Response($finalHtml);
+    }
+
+    #[Route('/report/annual/{studentId}', name: 'app_annual_report', methods: ['GET'])]
+    public function annualReport(int $studentId, EntityManagerInterface $entityManager): Response
+    {
+        if ($this->getUser() == null) {
+            return $this->redirectToRoute('app_login');
+        }
+
+        // Get student
+        $student = $entityManager->getRepository(Student::class)->find($studentId);
+        if (!$student) {
+            throw $this->createNotFoundException('Student not found');
+        }
+
+
+
+        // Get the latest school year
+        $schoolYear = $entityManager->getRepository(SchoolYear::class)->findOneBy([], ['id' => 'DESC']);
+        if (!$schoolYear) {
+            throw $this->createNotFoundException('No school year found');
+        }
+
+        // Get up to three terms for the school year
+        $allTerms = $entityManager->getRepository(Term::class)->findBy([
+            'schoolYear' => $schoolYear
+        ], ['id' => 'ASC']);
+
+        // assign terms if available, otherwise null
+        $term1 = $allTerms[0] ?? null;
+        $term2 = $allTerms[1] ?? null;
+        $term3 = $allTerms[2] ?? null;
+
+        // Calculate term averages (skip null terms)
+        $term1Data = $term1 ? $this->calculateTermAverageData($student, $term1, $entityManager) : ['moyenne' => null];
+        $term2Data = $term2 ? $this->calculateTermAverageData($student, $term2, $entityManager) : ['moyenne' => null];
+        $term3Data = $term3 ? $this->calculateTermAverageData($student, $term3, $entityManager) : ['moyenne' => null];
+
+        // Calculate annual average using available term data only
+        $available = [];
+        if ($term1Data['moyenne'] !== null) {
+            $available[] = $term1Data['moyenne'];
+        }
+        if ($term2Data['moyenne'] !== null) {
+            $available[] = $term2Data['moyenne'];
+        }
+        if ($term3Data['moyenne'] !== null) {
+            $available[] = $term3Data['moyenne'];
+        }
+        $annualAverage = !empty($available) ? array_sum($available) / count($available) : null;
+
+        // Get speciality and language info
+        $speciality = $student->getSpeciality();
+        $hasEnglishSubject = $student->getLanguage() && $student->getLanguage()->getCode() == 'EN';
+
+        // Get class and ranking info
+        $totalStudents = $entityManager->getRepository(Student::class)->count([
+            'speciality' => $speciality
+        ]);
+
+        // Calculate rank for annual average
+        $classStudents = $entityManager->getRepository(Student::class)->findBy([
+            'speciality' => $speciality
+        ]);
+
+        $studentAnnualAverages = [];
+        foreach ($classStudents as $clsStudent) {
+            $clsTerm1Data = $term1 ? $this->calculateTermAverageData($clsStudent, $term1, $entityManager) : ['moyenne' => null];
+            $clsTerm2Data = $term2 ? $this->calculateTermAverageData($clsStudent, $term2, $entityManager) : ['moyenne' => null];
+            $clsTerm3Data = $term3 ? $this->calculateTermAverageData($clsStudent, $term3, $entityManager) : ['moyenne' => null];
+
+            $availableCls = [];
+            if ($clsTerm1Data['moyenne'] !== null) {
+                $availableCls[] = $clsTerm1Data['moyenne'];
+            }
+            if ($clsTerm2Data['moyenne'] !== null) {
+                $availableCls[] = $clsTerm2Data['moyenne'];
+            }
+            if ($clsTerm3Data['moyenne'] !== null) {
+                $availableCls[] = $clsTerm3Data['moyenne'];
+            }
+            if (!empty($availableCls)) {
+                $clsAnnualAvg = array_sum($availableCls) / count($availableCls);
+                $studentAnnualAverages[$clsStudent->getId()] = $clsAnnualAvg;
+            }
+        }
+
+        arsort($studentAnnualAverages);
+        $annualRank = null;
+        $pos = 0;
+        foreach ($studentAnnualAverages as $stuId => $avg) {
+            $pos++;
+            if ($stuId === $student->getId()) {
+                $annualRank = $pos;
+                break;
+            }
+        }
+
+        // Get all subjects for annual report
+        $subjects = $entityManager->getRepository(Subject::class)->findAll();
+
+        // Get marks for all three terms
+        $studentRegistrations = $student->getRegistrations()->toArray();
+        $allSequences = $entityManager->getRepository(Sequence::class)->findBy([
+            'schoolYear' => $schoolYear
+        ]);
+
+        $annualMarksData = [];
+        foreach ($subjects as $subject) {
+            if (empty($studentRegistrations)) {
+                $subjectMarks = [];
+            } else {
+                $subjectMarks = $entityManager->getRepository(Mark::class)->findBy([
+                    'subject' => $subject,
+                    'registration' => $studentRegistrations,
+                    'sequence' => $allSequences
+                ]);
+            }
+
+            if (!empty($subjectMarks)) {
+                // Get evaluated competences for this subject
+                $evaluated_competences = $entityManager->getRepository(EvaluatedCompetence::class)->findBy([
+                    'subject' => $subject,
+                    'classe' => $student->getClasse()
+                ]);
+
+                // Determine coefficient
+                $credit = null;
+                $studentSpeciality = $student->getSpeciality();
+                if ($studentSpeciality) {
+                    $coefEntity = $entityManager->getRepository(Coefficient::class)->findOneBy([
+                        'subject' => $subject,
+                        'speciality' => $studentSpeciality
+                    ]);
+                    if ($coefEntity) {
+                        $credit = $coefEntity->getValue();
+                    }
+                }
+                if ($credit === null) {
+                    $credit = $subject->getCoefficient() ?? 0;
+                }
+
+                // Organize marks by term
+                $marksByTerm = [
+                    'term1' => [],
+                    'term2' => [],
+                    'term3' => []
+                ];
+
+                foreach ($subjectMarks as $mark) {
+                    $sequence = $mark->getSequence();
+                    $sequenceCode = (int)$sequence->getSequenceCode();
+
+                    if ($sequenceCode <= 2) {
+                        $marksByTerm['term1'][] = $mark->getValue();
+                    } elseif ($sequenceCode <= 4) {
+                        $marksByTerm['term2'][] = $mark->getValue();
+                    } else {
+                        $marksByTerm['term3'][] = $mark->getValue();
+                    }
+                }
+
+                // Calculate averages for each term
+                $termAverages = [];
+                foreach (['term1', 'term2', 'term3'] as $term) {
+                    if (!empty($marksByTerm[$term])) {
+                        $termAverages[$term] = array_sum($marksByTerm[$term]) / count($marksByTerm[$term]);
+                    } else {
+                        $termAverages[$term] = null;
+                    }
+                }
+
+                $annualMarksData[] = [
+                    'subject' => $subject,
+                    'termAverages' => $termAverages,
+                    'credit' => $credit,
+                    'evaluatedCompetences' => $evaluated_competences
+                ];
+            }
+        }
+
+        // Sort marks data by subject group
+        usort($annualMarksData, function ($a, $b) use ($student, $entityManager) {
+            $getGroupSortIndex = function ($entry) use ($student, $entityManager) {
+                $subject = $entry['subject'];
+                $groups = $subject->getSubjectGroups();
+                $studentSpec = $student->getSpeciality();
+
+                if ($groups && !$groups->isEmpty()) {
+                    foreach ($groups as $group) {
+                        $groupSpecialities = $group->getSpeciality();
+                        if ($groupSpecialities && $studentSpec && $groupSpecialities->contains($studentSpec)) {
+                            return $group->getId();
+                        }
+                    }
+
+                    foreach ($groups as $group) {
+                        $groupSpecialities = $group->getSpeciality();
+                        if (!$groupSpecialities || $groupSpecialities->isEmpty()) {
+                            return $group->getId();
+                        }
+                    }
+
+                    $firstGroup = $groups->first();
+                    return $firstGroup->getId();
+                }
+
+                return PHP_INT_MAX;
+            };
+
+            $aIndex = $getGroupSortIndex($a);
+            $bIndex = $getGroupSortIndex($b);
+
+            if ($aIndex === $bIndex) {
+                return strcmp($a['subject']->getSubjectLabel(), $b['subject']->getSubjectLabel());
+            }
+
+            return $aIndex <=> $bIndex;
+        });
+
+        return $this->render('report_cart/annual.html.twig', [
+            'student' => $student,
+            'term1' => $term1,
+            'term2' => $term2,
+            'term3' => $term3,
+            'term1Data' => $term1Data,
+            'term2Data' => $term2Data,
+            'term3Data' => $term3Data,
+            'annualAverage' => $annualAverage,
+            'annualRank' => $annualRank,
+            'totalStudents' => $totalStudents,
+            'schoolYearText' => $schoolYear->getSchoolYearLabel(),
+            'annualMarksData' => $annualMarksData,
+            'hasEnglishSubject' => $hasEnglishSubject
+        ]);
+    }
+
+    #[Route('/report/cart/{studentId}/trimesters', name: 'app_trimesters_report', methods: ['GET'])]
+    public function trimestersReport(int $studentId, EntityManagerInterface $entityManager): Response
+    {
+        if ($this->getUser() == null) {
+            return $this->redirectToRoute('app_login');
+        }
+
+        $student = $entityManager->getRepository(Student::class)->find($studentId);
+        if (!$student) {
+            throw $this->createNotFoundException('Student not found');
+        }
+
+        // retrieve school year and first three terms
+        $schoolYear = $entityManager->getRepository(SchoolYear::class)->findOneBy([], ['id' => 'DESC']);
+        if (!$schoolYear) {
+            throw $this->createNotFoundException('No school year found');
+        }
+        $allTerms = $entityManager->getRepository(Term::class)->findBy([
+            'schoolYear' => $schoolYear
+        ], ['id' => 'ASC']);
+        if (count($allTerms) < 3) {
+            return $this->render('report_cart/annual_error.html.twig', [
+                'student' => $student,
+                'error' => 'Moins de 3 trimestres trouvés pour cette année scolaire.',
+                'schoolYearText' => $schoolYear->getSchoolYearLabel()
+            ]);
+        }
+        $term1 = $allTerms[0];
+        $term2 = $allTerms[1];
+        $term3 = $allTerms[2];
+
+        $subjects = $entityManager->getRepository(Subject::class)->findAll();
+        $studentRegistrations = $student->getRegistrations()->toArray();
+
+        $trimestersData = [];
+
+        foreach ($subjects as $subject) {
+            $termAverages = ['term1' => null, 'term2' => null, 'term3' => null];
+
+            foreach (['term1' => $term1, 'term2' => $term2, 'term3' => $term3] as $key => $term) {
+                $sequences = $entityManager->getRepository(Sequence::class)->findBy([
+                    'term' => $term
+                ], ['sequenceCode' => 'ASC']);
+
+                if (empty($sequences)) {
+                    continue;
+                }
+
+                if (empty($studentRegistrations)) {
+                    $marks = [];
+                } else {
+                    $marks = $entityManager->getRepository(Mark::class)->findBy([
+                        'subject' => $subject,
+                        'registration' => $studentRegistrations,
+                        'sequence' => $sequences
+                    ]);
+                }
+
+                $values = [];
+                foreach ($marks as $m) {
+                    $values[] = $m->getValue();
+                }
+
+                if (!empty($values)) {
+                    $termAverages[$key] = array_sum($values) / count($values);
+                }
+            }
+
+            if ($termAverages['term1'] !== null || $termAverages['term2'] !== null || $termAverages['term3'] !== null) {
+                // determine credit (not strictly needed but keep similar format)
+                $credit = null;
+                $studentSpeciality = $student->getSpeciality();
+                if ($studentSpeciality) {
+                    $coefEntity = $entityManager->getRepository(Coefficient::class)->findOneBy([
+                        'subject' => $subject,
+                        'speciality' => $studentSpeciality
+                    ]);
+                    if ($coefEntity) {
+                        $credit = $coefEntity->getValue();
+                    }
+                }
+                if ($credit === null) {
+                    $credit = $subject->getCoefficient() ?? 0;
+                }
+
+                $trimestersData[] = [
+                    'subject' => $subject,
+                    'termAverages' => $termAverages,
+                    'credit' => $credit
+                ];
+            }
+        }
+
+        // sort by subject group similar to other reports
+        $studentSpec = $student->getSpeciality();
+        usort($trimestersData, function ($a, $b) use ($studentSpec, $entityManager) {
+            $getGroupSortIndex = function ($entry) use ($studentSpec, $entityManager) {
+                $subject = $entry['subject'];
+                $groups = $subject->getSubjectGroups();
+                if ($groups && !$groups->isEmpty()) {
+                    foreach ($groups as $group) {
+                        $groupSpecialities = $group->getSpeciality();
+                        if ($groupSpecialities && $studentSpec && $groupSpecialities->contains($studentSpec)) {
+                            return $group->getId();
+                        }
+                    }
+                    foreach ($groups as $group) {
+                        $groupSpecialities = $group->getSpeciality();
+                        if (!$groupSpecialities || $groupSpecialities->isEmpty()) {
+                            return $group->getId();
+                        }
+                    }
+                    return $groups->first()->getId();
+                }
+                return PHP_INT_MAX;
+            };
+            $aIndex = $getGroupSortIndex($a);
+            $bIndex = $getGroupSortIndex($b);
+            if ($aIndex === $bIndex) {
+                return strcmp($a['subject']->getSubjectLabel(), $b['subject']->getSubjectLabel());
+            }
+            return $aIndex <=> $bIndex;
+        });
+
+        return $this->render('report_cart/trimesters.html.twig', [
+            'student' => $student,
+            'term1' => $term1,
+            'term2' => $term2,
+            'term3' => $term3,
+            'trimestersData' => $trimestersData,
+            'totalStudents' => $entityManager->getRepository(Student::class)->count(['speciality' => $student->getSpeciality()]),
+            'schoolYearText' => $schoolYear->getSchoolYearLabel(),
+            'hasEnglishSubject' => $student->getLanguage() && $student->getLanguage()->getCode() == 'EN'
+        ]);
+    }
+
+    /**
+     * Helper function to calculate term average data
+     */
+    private function calculateTermAverageData(Student $student, Term $term, EntityManagerInterface $entityManager): array
+    {
+        // Get all sequences for this term
+        $sequences = $entityManager->getRepository(Sequence::class)->findBy([
+            'term' => $term
+        ], ['sequenceCode' => 'ASC']);
+
+        if (empty($sequences)) {
+            return ['moyenne' => null, 'marksData' => []];
+        }
+
+        // Get all subjects
+        $subjects = $entityManager->getRepository(Subject::class)->findAll();
+
+        $marksData = [];
+        $studentRegistrations = $student->getRegistrations()->toArray();
+        foreach ($subjects as $subject) {
+            if (empty($studentRegistrations)) {
+                $subjectMarks = [];
+            } else {
+                $subjectMarks = $entityManager->getRepository(Mark::class)->findBy([
+                    'subject' => $subject,
+                    'registration' => $studentRegistrations,
+                    'sequence' => $sequences
+                ]);
+            }
+
+            if (!empty($subjectMarks)) {
+                // Determine coefficient
+                $credit = null;
+                $studentSpeciality = $student->getSpeciality();
+                if ($studentSpeciality) {
+                    $coefEntity = $entityManager->getRepository(Coefficient::class)->findOneBy([
+                        'subject' => $subject,
+                        'speciality' => $studentSpeciality
+                    ]);
+                    if ($coefEntity) {
+                        $credit = $coefEntity->getValue();
+                    }
+                }
+                if ($credit === null) {
+                    $credit = $subject->getCoefficient() ?? 0;
+                }
+
+                // Calculate marks
+                $markValues = [];
+                foreach ($subjectMarks as $mark) {
+                    $markValues[] = $mark->getValue();
+                }
+
+                if (!empty($markValues)) {
+                    $subjectAvg = array_sum($markValues) / count($markValues);
+                    $marksData[] = [
+                        'subject' => $subject,
+                        'average' => $subjectAvg,
+                        'credit' => $credit
+                    ];
+                }
+            }
+        }
+
+        // Calculate weighted average for term
+        $totalMxCoef = 0;
+        $ttCoef = 0;
+        foreach ($marksData as $mark) {
+            $coef = is_numeric($mark['credit']) ? (int)$mark['credit'] : 0;
+            $totalMxCoef += $mark['average'] * $coef;
+            $ttCoef += $coef;
+        }
+
+        $moyenne = $ttCoef > 0 ? $totalMxCoef / $ttCoef : null;
+
+        return [
+            'moyenne' => $moyenne,
+            'marksData' => $marksData,
+            'totalMxCoef' => $totalMxCoef,
+            'ttCoef' => $ttCoef
+        ];
     }
 
     /**

@@ -151,16 +151,16 @@ final class StudentAttendanceController extends AbstractController
         }
 
         $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN'];
-<<<<<<< HEAD
+ 
         $hasAccess = (bool)array_intersect($roles, $allowed);
-=======
+ 
         $currentUser = $this->getUser();
         $roles = [];
         if (method_exists($currentUser, 'getRoles')) {
             $roles = $currentUser->getRoles();
         }
         $hasAccess = (bool) array_intersect($roles, $allowed);
->>>>>>> origin/main
+ 
 
         $studentAttendance = new StudentAttendance();
         $form = $this->createForm(StudentAttendanceForm::class, $studentAttendance);

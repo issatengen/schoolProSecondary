@@ -163,7 +163,6 @@
                 </table>
             </div>
         </div>
-
         <hr>
     </div>
     {# Compétences évaluées #}
@@ -297,9 +296,6 @@
                                 Mr/Mme{% else %}M/Mme{% endif %}: {{ teacherName }}
                             </strong>
                         </td>
-{#                        <td class="competency-cell">-</td>#}
-
-                        {# Afficher les notes pour les 2 séquences de CE trimestre #}
                         <td class="text-center">
                             {% set displayed = false %}
                             {% for seqCode in sequenceCodes %}
@@ -360,16 +356,6 @@
                             <td class="competency-cell">
                                 {{ mark.evaluatedCompetences[i].description|default('') }}
                             </td>
-{#                            <td class="text-center">#}
-{#                                {% set foundMark = false %}#}
-{#                                {% for seqCode in sequenceCodes %}#}
-{#                                    {% if marksBySequence[seqCode] is defined and marksBySequence[seqCode] and not foundMark %}#}
-{#                                        {{ marksBySequence[seqCode].value|number_format(1)|last() }}#}
-{#                                        {% set foundMark = true %}#}
-{#                                    {% endif %}#}
-{#                                {% endfor %}#}
-{#                                {% if not foundMark %}-{% endif %}#}
-{#                            </td>#}
                         </tr>
                     {% endfor %}
                 {% endif %}
@@ -516,12 +502,11 @@
             </tr>
         </tbody>
     </table>
-<<<<<<< HEAD
+ 
     <br><br><br>
-=======
     <br>
     <br><br><br><br><br><br>
->>>>>>> origin/main
+ 
 
     <div style="font-size: 0.8rem; width: 150%" class="mt-5 w-100 bg-gradient rounded-5 rounded-bottom-0">
         {% if hasEnglishSubject %}
