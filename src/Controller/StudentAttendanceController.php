@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\StudentAttendance;
 use App\Entity\Classe;
 use App\Entity\Student;
+use App\Entity\Speciality;
 use App\Entity\Registration;
 use App\Form\StudentAttendanceForm;
 use App\Repository\StudentAttendanceRepository;
@@ -150,7 +151,16 @@ final class StudentAttendanceController extends AbstractController
         }
 
         $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN'];
+<<<<<<< HEAD
         $hasAccess = (bool)array_intersect($roles, $allowed);
+=======
+        $currentUser = $this->getUser();
+        $roles = [];
+        if (method_exists($currentUser, 'getRoles')) {
+            $roles = $currentUser->getRoles();
+        }
+        $hasAccess = (bool) array_intersect($roles, $allowed);
+>>>>>>> origin/main
 
         $studentAttendance = new StudentAttendance();
         $form = $this->createForm(StudentAttendanceForm::class, $studentAttendance);
@@ -168,6 +178,9 @@ final class StudentAttendanceController extends AbstractController
         $studentsOfClasse = [];
         $registrations = $entityManager->getRepository(Registration::class)->createQueryBuilder('r')
             ->join('r.student', 's')
+            ->join('s.speciality', 'sp')
+            ->addOrderBy('sp.specialityLabel', 'ASC')
+            ->addOrderBy('s.studentName', 'ASC')
             ->where('s.classe = :classe')
             ->setParameter('classe', $classe)
             ->getQuery()

@@ -106,7 +106,7 @@
                 {% if teacher_classes is not empty %}
                     {% for classe in teacher_classes %}
                         <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="bg-dark badge m-1 text-decoration-none text-white" title="{{ classe.classCode }}">
-                            {{ classe.classCode }}
+                            {# {{ classe.classCode }} #}
                             <tr title="{{ classe.classLabel }}">
                                 <td>
                                     <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="bg-secondary badge text-decoration-none text-dark" title="{{ classe.classCode }}">

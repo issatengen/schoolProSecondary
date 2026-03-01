@@ -4,7 +4,10 @@ namespace App\Form;
 
 use App\Entity\Classe;
 use App\Entity\School;
+<<<<<<< HEAD
 use App\Entity\SchoolYear;
+=======
+>>>>>>> origin/main
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;

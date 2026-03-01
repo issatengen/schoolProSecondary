@@ -33,7 +33,7 @@
         font-weight: 600;
     }
 </style>
-<div class="container-fluid" style="background: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('{{ asset('img/fonds.jpg') }}'); background-size: cover; background-repeat: no-repeat; background-position: center; ">
+<div class="container-fluid" style="background: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('{{ asset('img/fonds0.jpg') }}'); background-size: cover; background-repeat: no-repeat; background-position: center; ">
     <div id="target-content" style="padding: 12px;">
         <div class="row" style="font-size: 1em;">
             <div class="col-4 text-center">
@@ -304,7 +304,7 @@
                             {% set displayed = false %}
                             {% for seqCode in sequenceCodes %}
                                 {% if marksBySequence[seqCode] is defined and marksBySequence[seqCode] %}
-                                    <span class="{% if marksBySequence[seqCode].value <10 %} text-danger {% endif %} ">
+                                    <span class=" fw-bold {% if marksBySequence[seqCode].value <10 %} text-white {% endif %} ">
                                         {{ marksBySequence[seqCode].value|number_format(1) }}
                                     </span>
                                     {% if not loop.last %}<hr style="border: 1px solid black">{% endif %}
@@ -314,7 +314,7 @@
                             {% if not displayed %}-{% endif %}
                         </td>
 
-                        <td class="text-center fw-bold {% if avg < 10 %} text-danger {% endif %} ">{{ avg|number_format(2) }}</td>
+                        <td class="text-center fw-bold {% if avg < 10 %} text-white {% endif %} ">{{ avg|number_format(2) }}</td>
                         <td class="text-center">{{ coef }}</td>
                         <td class="text-center">{{ mXcoef|number_format(2) }}</td>
                         <td class="text-center">{{ appreciation }}</td>
@@ -503,7 +503,10 @@
                 <td class="fw-bold">{{ successRate|number_format(2) ~ '%' }}</td>
             </tr>
             <tr >
-                <td colspan="4" class="pb-5" rowspan="2">{% if hasEnglishSubject %}Appreciation of student's work (strengths and areas for improvement){% else %}Appréciation du travail de l'élève (points forts et points à améliorer){% endif %}</td>
+                <td colspan="4" class="pb-5" rowspan="2">
+                    {% if hasEnglishSubject %}Appreciation of student's work (strengths and areas for improvement){% else %}Appréciation du travail de l'élève (points forts et points à améliorer){% endif %}
+                    <br><br><br><br>
+                </td>
                 <td colspan="2" rowspan="4">{% if hasEnglishSubject %}Parent/Guardian Signature{% else %}Visa du parent / Tuteur{% endif %}</td>
                 <td colspan="2" rowspan="4">
                     {% if hasEnglishSubject %}Name and signature of class master{% else %}Nom et visa du professeur principal{% endif %}
@@ -513,7 +516,12 @@
             </tr>
         </tbody>
     </table>
+<<<<<<< HEAD
     <br><br><br>
+=======
+    <br>
+    <br><br><br><br><br><br>
+>>>>>>> origin/main
 
     <div style="font-size: 0.8rem; width: 150%" class="mt-5 w-100 bg-gradient rounded-5 rounded-bottom-0">
         {% if hasEnglishSubject %}

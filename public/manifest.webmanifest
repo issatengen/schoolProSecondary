@@ -8,25 +8,45 @@
     "theme_color": "#007bff",
     "orientation": "portrait-primary",
     "categories": ["education", "productivity"],
-    "lang": "en-US",
+    "lang": "fr-FR",
     "icons": [
         {
-            "src": "/assets/img/CreateTech.png",
-            "sizes": "192x192",
-            "type": "image/png",
-            "purpose": "any maskable"
+        "src": "img/CreateTech.png",
+        "sizes": "192x192",
+        "type": "image/png",
+        "purpose": "any"
         },
         {
-            "src": "/assets/img/CreateTech.png",
-            "sizes": "32x32",
-            "type": "image/png",
-            "purpose": "any maskable"
+        "src": "img/CreateTech.png",
+        "sizes": "512x512",
+        "type": "image/png",
+        "purpose": "any"
         },
         {
-            "src": "/assets/img/CreateTech.png",
-            "sizes": "180x180",
-            "type": "image/png",
-            "purpose": "any maskable"
+        "src": "img/CreateTech.png",
+        "sizes": "192x192",
+        "type": "image/png",
+        "purpose": "maskable"
+        },
+        {
+        "src": "img/CreateTech.png",
+        "sizes": "512x512",
+        "type": "image/png",
+        "purpose": "maskable"
         }
-    ]
+  ],
+  "screenshots": [
+    {
+      "src": "images/PrPro_1280X720A.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "description": "Dashboard view showing task statistics"
+    },
+    {
+      "src": "images/PrPro_1280X720B.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "description": "Task list with completion options"
+    }
+  ]
 }
