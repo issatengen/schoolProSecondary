@@ -65,6 +65,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             ->innerJoin('u.school', 's') // 'school' matches your property name
             ->where('s.id = :schoolId')
             ->setParameter('schoolId', $school->getId())
+            ->orderBy('u.userName', 'ASC') // Order by userName in ascending order
             ->getQuery()
             ->getResult();
     }

@@ -176,8 +176,8 @@ final class ReportCartController extends AbstractController
         // Get class info
         $speciality = $student->getSpeciality();
         $totalStudents = $entityManager->getRepository(Student::class)->count([
-            'speciality' => $speciality
-//            'classe' => $student->getClasse()
+            'speciality' => $speciality,
+            'classe' => $student->getClasse()
         ]);
 
         // Calculate student's pass rate for this term
@@ -219,8 +219,8 @@ final class ReportCartController extends AbstractController
 
         // Get students in same class for ranking
         $classStudents = $entityManager->getRepository(Student::class)->findBy([
-            'speciality' => $speciality
-//            'classe' => $student->getClasse()
+            'speciality' => $speciality,
+            'classe' => $student->getClasse()
         ]);
 
         // Calculate rank for this student in this term
@@ -726,6 +726,16 @@ final class ReportCartController extends AbstractController
         $renderedBodies = [];
         $pageHead = null;
 
+        // Pre-calculate counts per speciality so each student's bulletin shows
+        // the number of students in their speciality (within this class)
+        $specialityCounts = [];
+        foreach ($students as $sCount) {
+            $spec = $sCount->getSpeciality();
+            $specId = $spec ? $spec->getId() : 'none';
+            if (!isset($specialityCounts[$specId])) $specialityCounts[$specId] = 0;
+            $specialityCounts[$specId]++;
+        }
+
         foreach ($students as $idx => $student) {
             // Calculate rank for this student
             $annualRank = null;
@@ -803,6 +813,9 @@ final class ReportCartController extends AbstractController
 
             // Prepare context and render per-student annual template
             $hasEnglishSubject = $student->getLanguage() && $student->getLanguage()->getCode() == 'EN';
+            $spec = $student->getSpeciality();
+            $specId = $spec ? $spec->getId() : 'none';
+
             $context = [
                 'student' => $student,
                 'term1' => $term1,
@@ -813,7 +826,8 @@ final class ReportCartController extends AbstractController
                 'term3Data' => $term3Data,
                 'annualAverage' => $annualAverage,
                 'annualRank' => $annualRank,
-                'totalStudents' => count($students),
+                // show number of students in the SAME speciality (within the class)
+                'totalStudents' => $specialityCounts[$specId] ?? 0,
                 'schoolYearText' => $schoolYear->getSchoolYearLabel(),
                 'annualMarksData' => $annualMarksData,
                 'hasEnglishSubject' => $hasEnglishSubject
@@ -907,12 +921,14 @@ final class ReportCartController extends AbstractController
 
         // Get class and ranking info
         $totalStudents = $entityManager->getRepository(Student::class)->count([
-            'speciality' => $speciality
+            'speciality' => $speciality,
+            'classe' => $student->getClasse()
         ]);
 
         // Calculate rank for annual average
         $classStudents = $entityManager->getRepository(Student::class)->findBy([
-            'speciality' => $speciality
+            'speciality' => $speciality,
+            'classe' => $student->getClasse()
         ]);
 
         $studentAnnualAverages = [];
@@ -1217,7 +1233,10 @@ final class ReportCartController extends AbstractController
             'term2' => $term2,
             'term3' => $term3,
             'trimestersData' => $trimestersData,
-            'totalStudents' => $entityManager->getRepository(Student::class)->count(['speciality' => $student->getSpeciality()]),
+            'totalStudents' => $entityManager->getRepository(Student::class)->count([
+                'speciality' => $student->getSpeciality(),
+                'classe' => $student->getClasse()
+            ]),
             'schoolYearText' => $schoolYear->getSchoolYearLabel(),
             'hasEnglishSubject' => $student->getLanguage() && $student->getLanguage()->getCode() == 'EN'
         ]);

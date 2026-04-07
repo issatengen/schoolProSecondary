@@ -31,7 +31,12 @@ class SchoolYear
     /**
      * @var Collection<int, Classe>
      */
-    #[ORM\OneToMany(targetEntity: Classe::class, mappedBy: 'shoolYear')]
+    #[ORM\OneToMany(
+        targetEntity: Classe::class, 
+        mappedBy: 'shoolYear',
+        orphanRemoval: true,
+        cascade: ['remove']
+    )]
     private Collection $classes;
 
     /**

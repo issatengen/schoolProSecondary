@@ -36,6 +36,7 @@
            <table class="table table-bordered table-striped table-hover" id="table">
                 <thead>
                     <tr>
+                        <th>Logo</th>
                         <th>Name</th>
                         <th>Code</th>
                         <th>Address</th>
@@ -47,6 +48,14 @@
                 <tbody>
                 {% for school in schools %}
                     <tr>
+                        <td>
+                            {% if school.logo %}
+                                <img src="{{ asset('img/schools/' ~ school.logo) }}" alt="{{ school.name }} logo" width="50" height="50">
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+
                         <td>{{ school.name }}</td>
                         <td>{{ school.code }}</td>
                         <td>{{ school.address }}</td>

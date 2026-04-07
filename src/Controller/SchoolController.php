@@ -10,6 +10,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 #[Route('/schools')]
 final class SchoolController extends AbstractController
@@ -23,11 +24,23 @@ final class SchoolController extends AbstractController
     }
 
     #[Route('/new', name: 'app_school_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    public function new(
+        Request $request, 
+        EntityManagerInterface $entityManager,
+        #[Autowire('img/schools')] string $location
+        ): Response
     {
         $school = new School();
         $form = $this->createForm(SchoolForm::class, $school);
         $form->handleRequest($request);
+
+        $image = $form->get('logo')->getData();
+        if ($image) {
+            $newFilename = uniqid() . '.' . $image->guessExtension();
+            $image->move($location, $newFilename);
+            $school->setLogo($newFilename);
+        }
+
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->persist($school);

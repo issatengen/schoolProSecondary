@@ -39,9 +39,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?int $phone = null;
 
 
-    // #[ORM\ManyToOne(inversedBy: 'users')]
-    // private ?Subject $subject = null;
-
     /**
      * @var Collection<int, Student>
      */
@@ -424,4 +421,5 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
         return $this;
     }
+
 }

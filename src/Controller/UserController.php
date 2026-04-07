@@ -44,7 +44,7 @@ final class UserController extends AbstractController
 
         // 3. Use the custom repository method
         return $this->render('user/index.html.twig', [
-            'users' => $userRepository->findBySchool($userSchool),
+            'users' => $userRepository->findBySchool($userSchool)
         ]);
     }
 

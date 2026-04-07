@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Installment{% endblock %}
+
+{% block body %}
+    <h1>Installment</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ installment.id }}</td>
+            </tr>
+            <tr>
+                <th>Code</th>
+                <td>{{ installment.code }}</td>
+            </tr>
+            <tr>
+                <th>Label</th>
+                <td>{{ installment.label }}</td>
+            </tr>
+            <tr>
+                <th>StartDate</th>
+                <td>{{ installment.startDate ? installment.startDate|date('Y-m-d') : '' }}</td>
+            </tr>
+            <tr>
+                <th>EndDate</th>
+                <td>{{ installment.endDate ? installment.endDate|date('Y-m-d') : '' }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_installment_index') }}">back to list</a>
+
+    <a href="{{ path('app_installment_edit', {'id': installment.id}) }}">edit</a>
+
+    {{ include('installment/_delete_form.html.twig') }}
+{% endblock %}

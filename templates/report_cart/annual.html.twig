@@ -17,11 +17,11 @@
     <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
     <link href="{{ asset('css/style.css') }}" rel="stylesheet">
 
-    <style>
+    {# <style>
         body {
             font-family: 'Poppins', sans-serif;
             padding: 20px;
-            background: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('{{ asset('img/fonds0.jpg') }}');
+            background: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.1)), url('{{ asset('img/fonds0.jpg') }}');
             background-size: cover;
         }
         
@@ -77,17 +77,6 @@
             color: #2c3e50;
             display: inline-block;
             width: 150px;
-        }
-
-        .student-photo {
-            text-align: center;
-        }
-
-        .student-photo img {
-            max-width: 150px;
-            height: auto;
-            border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
         }
 
         .summary-table {
@@ -206,13 +195,29 @@
         }
 
         @media print {
-            body {
-                background: white;
+            @page { size: A4 portrait; margin: 10mm; }
+            html, body {
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 210mm;
+                height: 297mm;
             }
-            .annual-report-container {
-                box-shadow: none;
-                max-width: 100%;
+            .container-fluid, .annual-report-container {
+                box-shadow: none !important;
+                max-width: none !important;
+                width: auto !important;
+                margin: 0 !important;
+                padding: 10mm !important;
+                page-break-after: always;
+                page-break-inside: avoid;
+                break-inside: avoid;
             }
+            .container-fluid * {
+                -webkit-print-color-adjust: exact;
+                color-adjust: exact;
+            }
+            img { max-width: 100% !important; height: auto !important; }
         }
 
         .print-button {
@@ -228,10 +233,10 @@
             color: #6c757d;
             text-align: center;
         }
-    </style>
+    </style> #}
 </head>
 <body>
-    <div class="annual-report-container">
+    <div class="container-fluid" style="background: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('{{ asset('img/fonds.jpg') }}'); background-size: cover; background-repeat: no-repeat; background-position: center; ">
         <!-- Header -->
         <div class="report-header">
             <div class="row" style="font-size: 1em;">
@@ -296,11 +301,14 @@
         </div>
 
         <!-- School Information -->
-        <div class="school-info">
-
-            <div class="report-title">BULLETIN ANNUEL</div>
-            <div style="color: #6c757d; margin-top: 10px;">
-                Année Scolaire: <strong>{{ schoolYearText }}</strong>
+        <div class="row">
+            <div class="col-md-12 text-center" style="font-size: 0.8rem">
+                <h4 class="text-primary-emphasis fw-bold">
+                    {% if hasEnglishSubject %}Annual Report{% else %}Bulletin annuel{% endif %}
+                </h4>
+                <h5>
+                    {% if hasEnglishSubject %}School Year{% else %}Année scolaire{% endif %}: <strong>{{ schoolYearText }}</strong>
+                </h5>
             </div>
         </div>
 
@@ -309,7 +317,7 @@
         <div class="row" style="font-size: 1em">
             <div class="col-2 text-center mb-3 p-0">
                 <figure>
-                    <img src="{{ asset('img/profile.svg') }}" class="w-50 m-0 h-100 border text-primary-emphasis border-black" style="">
+                    <img src="{{ asset('img/profile.svg') }}" class="w-50 me-1 h-100 border text-primary-emphasis border-black" style="">
                     <figcaption style="font-size: 0.3rem">{{ student.studentName ~ ' ' ~ student.studentLastName }}</figcaption>
                 </figure>
             </div>
@@ -354,59 +362,6 @@
                 Certaines moyennes trimestrielles sont manquantes. Le calcul annuel est basé uniquement sur les trimestres disponibles.
             </div>
         {% endif %}
-        <table class="summary-table">
-            <thead>
-                <tr>
-                    {% if term1 %}<th>{{ term1.termLabel }}</th>{% endif %}
-                    {% if term2 %}<th>{{ term2.termLabel }}</th>{% endif %}
-                    {% if term3 %}<th>{{ term3.termLabel }}</th>{% endif %}
-                    <th style="background-color: #1565c0;">MOYENNE ANNUELLE</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    {% if term1 %}<td>{{ term1Data.moyenne ? term1Data.moyenne|round(2) : '—' }}</td>{% endif %}
-                    {% if term2 %}<td>{{ term2Data.moyenne ? term2Data.moyenne|round(2) : '—' }}</td>{% endif %}
-                    {% if term3 %}<td>{{ term3Data.moyenne ? term3Data.moyenne|round(2) : '—' }}</td>{% endif %}
-                    <td style="color: #1565c0; font-size: 1.2em;">{{ annualAverage is not null ? annualAverage|round(2) : '—' }}</td>
-                </tr>
-            </tbody>
-        </table>
-
-        <!-- Ranking Information -->
-        <div class="ranking-info">
-            <div class="ranking-card">
-                <div class="ranking-card-title">Classement Général</div>
-                <div class="ranking-card-value">{{ annualRank ? annualRank : '—' }}<span style="font-size: 0.6em;">/ {{ totalStudents }}</span></div>
-            </div>
-            <div class="ranking-card">
-                <div class="ranking-card-title">Mention</div>
-                <div class="ranking-card-value" style="font-size: 1.2em;">
-                    {% if annualAverage is not null %}
-                        {% if annualAverage >= 18 %}
-                            Excellente
-                        {% elseif annualAverage >= 16 %}
-                            Très Bien
-                        {% elseif annualAverage >= 14 %}
-                            Bien
-                        {% elseif annualAverage >= 12 %}
-                            Assez Bien
-                        {% elseif annualAverage >= 10 %}
-                            Passable
-                        {% else %}
-                            À Améliorer
-                        {% endif %}
-                    {% else %}
-                        —
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-
-        <!-- Detailed Marks Table -->
-        <h4 style="margin-top: 40px; margin-bottom: 20px; color: #2c3e50; border-left: 5px solid #2c3e50; padding-left: 15px;">
-            Résultats Détaillés par Matière
-        </h4>
 
         {% if annualMarksData is not empty %}
             <table class="table table-bordered border-black">
@@ -430,9 +385,19 @@
                     </tr>
                 </thead>
                 <tbody>
+                    {% set totalCoef = 0 %}
+                    {% set totalMxCoef = 0 %}
+                    {% set numberSubject = 0 %}
+                    {% set numberSubjectPassed = 0 %}
                     {% for mark in annualMarksData %}
+                        {% set numberSubject = numberSubject + 1 %}
                         <tr>
-                            <td class="subject-name">{{ mark.subject.subjectLabel }}</td>
+                            <td class="subject-name">
+                                {{ mark.subject.subjectLabel }}
+                                    {% if mark.user is defined and mark.user is not null %}
+                                        <br><small class="text-muted">({{ mark.user.userName ~ ' ' ~ mark.user.userLastName }})</small>                                        
+                                    {% endif %}
+                            </td>
                             <td>
                                 {% if mark.termAverages.term1 is not null %}
                                     <div class="mark-value {% if mark.termAverages.term1 >= 16 %}excellent{% elseif mark.termAverages.term1 >= 14 %}good{% elseif mark.termAverages.term1 >= 10 %}average{% else %}poor{% endif %}">
@@ -465,6 +430,7 @@
                                     <div class="mark-value">
                                         {% set mean = (mark.termAverages.term1 + mark.termAverages.term2 + mark.termAverages.term3) / 3 %}
                                         {{ mean|round(0) }}
+                                        
                                     </div>
                                 {% else %}
                                     <div class="mark-value">-</div>
@@ -507,7 +473,7 @@
 
                             {% set mXcoef = 0 %}
                             {% set range = '' %}
-                            {% if mark.termAverages.term1 is not null and mark.termAverages.term2 is not null and mark.termAverages.term3 is not null %}
+                            {% if mark.termAverages.term1 is not null or mark.termAverages.term2 is not null or mark.termAverages.term3 is not null %}
                                 {% set mean = (mark.termAverages.term1 + mark.termAverages.term2 + mark.termAverages.term3) / 3 %}
                                 {% set mXcoef = mean * coef %}
                             {% endif %}
@@ -515,17 +481,24 @@
                             
                             <td>{{ appreciation }}</td>
                         </tr>
+                        {% if mean >= 10 %}
+                            {% set numberSubjectPassed = numberSubjectPassed + 1 %}
+                        {% endif %}
+                        {% set totalCoef = totalCoef + coef %}
+                        {% set totalMxCoef = totalMxCoef + mXcoef %}
                     {% endfor %}
+                    {% set ttAVG = totalMxCoef / totalCoef %}
+                    {% set successRate = (numberSubjectPassed / numberSubject) * 100 %}
                     <tr>
                         <td>
                             <b>Total</b>
                         </td>
                         <td colspan = "4" class="bg-black">
                         </td>
-                        <td></td>
-                        <td></td>
+                        <td><strong>{{ totalCoef }}</strong></td>
+                        <td><strong>{{ totalMxCoef|round(0) }}</strong></td>
                         <td colspan="2">
-                            {{ hasEnglishSubject ? 'Average :' : 'Moyenne :' }}: <span class="fw-bold">{{ annualAverage is not null ? annualAverage|round(2) : '—' }}</span>
+                            {{ hasEnglishSubject ? 'Average :' : 'Moyenne :' }} <span class="fw-bold">{{ ttAVG is not null ? ttAVG|round(2) : '—' }}</span>
                         </td>
                     </tr>
                 </tbody>
@@ -533,6 +506,22 @@
         {% else %}
             <div class="no-data">Aucune donnée de notes disponible</div>
         {% endif %}
+        <table class="table table-bordered border-black text-center">
+            <thead>
+                <tr>
+                    {% if term1 %}<th class="bg-secondary text-white">{{ term1.termLabel }}</th>{% endif %}
+                    {% if term2 %}<th class="bg-secondary text-white">{{ term2.termLabel }}</th>{% endif %}
+                    {% if term3 %}<th class="bg-secondary text-white">{{ term3.termLabel }}</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    {% if term1 %}<td>{{ term1Data.moyenne ? term1Data.moyenne|round(2) : '—' }}</td>{% endif %}
+                    {% if term2 %}<td>{{ term2Data.moyenne ? term2Data.moyenne|round(2) : '—' }}</td>{% endif %}
+                    {% if term3 %}<td>{{ term3Data.moyenne ? term3Data.moyenne|round(2) : '—' }}</td>{% endif %}
+                </tr>
+            </tbody>
+        </table>
 
 
 
@@ -545,64 +534,45 @@
                 </tr>
             </thead>
             <tbody>
-            {% set totalAvg = 0 %}
-            {% set moyenne = 0 %}
-            {% set ttCoef = 0 %}
-            {% set totalStudents = 0 %}
-            {% set classRank = 0 %}
-            {% set successRate = 0 %}
-            
-            {# {% for mark in annualMarksData #}
                 <tr>
                     <td>{% if hasEnglishSubject %}Unexcused Abs. (h){% else %}Abs. non. J. (h){% endif %} </td>
                     <td></td>
                     <td>{% if hasEnglishSubject %}Conduct Warning{% else %}Avertissement de conduite{% endif %} </td>
                     <td>{% if hasEnglishSubject %}No{% else %}Non{% endif %}</td>
                     <td class="fw-bold">{% if hasEnglishSubject %}TOTAL GENERAL{% else %}TOTAL GENERAL{% endif %}</td>
-                    <td class="bg-secondary   fw-bold h5 {% if totalAvg < 10 %} text-danger {% endif %}">{{ totalAvg }}</td>
-                    <td colspan="2"><b>{% if hasEnglishSubject %}COMMENTS{% else %}APPRECIATIONS{% endif %} </b></td>
+                    <td class="bg-secondary   fw-bold h5 {% if totalMxCoef < 10 %} text-danger {% endif %}">{{ totalMxCoef|round(0) }}</td>
+                    <td colspan="2"><b>{% if hasEnglishSubject %}CLASS COUNCIL DECISION{% else %}DECISION DU CONSEIL DE CLASSE{% endif %} </b></td>
                     <td>{% if hasEnglishSubject %}General Average{% else %}Moyenne. Générale.{% endif %} </td>
                     <td class="fw-bold"></td>
                 </tr>
                 <tr>
-                    <td rowspan="2">{% if hasEnglishSubject %}Excused Abs. (h){% else %}Abs just. (h){% endif %} </td>
-                    <td rowspan="2"></td>
-                    <td rowspan="2">{% if hasEnglishSubject %}Conduct Reprimand{% else %}Blâme de conduite{% endif %} </td>
-                    <td rowspan="2">0</td>
-                    <td rowspan="2" class="fw-bold">{% if hasEnglishSubject %}TOTAL COEF{% else %}TOTAL COEF{% endif %}</td>
-                    <td rowspan="2" class="bg-secondary   fw-bold h5">{{ ttCoef }}</td>
-                    <td>{% if hasEnglishSubject %}CVWA{% else %}CTBA{% endif %}</td>
-                    <td class="{% if moyenne >= 16 and moyenne <= 20 %} bg-secondary   h5{% endif %}">
-                        {% if moyenne >= 16 and moyenne <= 20 %} ✔ {% endif %}
+                    <td rowspan="">{% if hasEnglishSubject %}Excused Abs. (h){% else %}Abs just. (h){% endif %} </td>
+                    <td rowspan=""></td>
+                    <td rowspan="">{% if hasEnglishSubject %}Conduct Reprimand{% else %}Blâme de conduite{% endif %} </td>
+                    <td rowspan=""></td>
+                    <td rowspan="" class="fw-bold">{% if hasEnglishSubject %}TOTAL COEF{% else %}TOTAL COEF{% endif %}</td>
+                    <td rowspan="" class="bg-secondary   fw-bold h5">{{ totalCoef }}</td>
+                    <td>{% if hasEnglishSubject %}Promoted{% else %}Promu(e){% endif %}</td>
+                    <td class="{% if ttAVG >= 9.5 %} bg-secondary   h5{% endif %}">
+                        {% if ttAVG >= 9.5 %} ✔ {% endif %} 
                     </td>
-                    <td rowspan="2"><b>[Min – Max] </b></td>
-                    <td rowspan="2" class="fw-bold">-</td>
+                    <td rowspan=""><b>[Min – Max] </b></td>
+                    <td rowspan="" class="fw-bold">-</td>
                 </tr>
+                
                 <tr>
-                    <td>{% if hasEnglishSubject %}CWA{% else %}CBA{% endif %}</td>
-                    <td class="{% if moyenne >= 14 and moyenne < 16 %} bg-secondary   h5 {% endif %}">
-                        {% if moyenne >= 14 and moyenne < 16 %} ✔ {% endif %}
+                    <td rowspan="">{% if hasEnglishSubject %}Delays (times){% else %}Retards (nombre de fois){% endif %}  </td>
+                    <td rowspan=""></td>
+                    <td rowspan="">{% if hasEnglishSubject %}Exclusions (days){% else %}Exclusions (jours){% endif %} </td>
+                    <td rowspan=""></td>
+                    <td rowspan="" class="fw-bold">{% if hasEnglishSubject %}ANNUAL AVERAGE{% else %}MOYENNE ANNUELLE{% endif %} </td>
+                    <td rowspan="" class="bg-secondary   fw-bold h5">{{ ttAVG|number_format(2) }} / 20</td>
+                    <td>{% if hasEnglishSubject %}Repeat{% else %}Redouble{% endif %}</td>
+                    <td class="{% if ttAVG < 9.5 %} bg-secondary   h5 {% endif %}">
+                        {% if ttAVG < 9.5 %} ✔ {% endif %}
                     </td>
-                </tr>
-                <tr>
-                    <td rowspan="2">{% if hasEnglishSubject %}Delays (times){% else %}Retards (nombre de fois){% endif %}  </td>
-                    <td rowspan="2"></td>
-                    <td rowspan="2">{% if hasEnglishSubject %}Exclusions (days){% else %}Exclusions (jours){% endif %} </td>
-                    <td rowspan="2"></td>
-                    <td rowspan="2" class="fw-bold">{% if hasEnglishSubject %}TERM AVERAGE{% else %}MOYENNE TRIM{% endif %} </td>
-                    <td rowspan="2" class="bg-secondary   fw-bold h5">{{ moyenne|number_format(2) }} / 20</td>
-                    <td>{% if hasEnglishSubject %}CA{% else %}CA{% endif %}</td>
-                    <td class="{% if moyenne >= 12 and moyenne < 14 %} bg-secondary   h5 {% endif %}">
-                        {% if moyenne >= 12 and moyenne < 14 %} ✔ {% endif %}
-                    </td>
-                    <td rowspan="2"><b>{% if hasEnglishSubject %}Number of averages{% else %}Nombre de moyennes{% endif %}  </b></td>
-                    <td rowspan="2" class="fw-bold"></td>
-                </tr>
-                <tr>
-                    <td>{% if hasEnglishSubject %}CAA{% else %}CMA{% endif %}</td>
-                    <td class="{% if moyenne >= 10 and moyenne < 12 %} bg-secondary   h5 {% endif %}">
-                        {% if moyenne >= 10 and moyenne < 12 %} ✔ {% endif %}
-                    </td>
+                    <td rowspan=""><b>{% if hasEnglishSubject %}Number of averages{% else %}Nombre de moyennes{% endif %}  </b></td>
+                    <td rowspan="" class="fw-bold"></td>
                 </tr>
                 <tr>
                     <td>{% if hasEnglishSubject %}Detention (hours){% else %}Consignes (heures){% endif %}  </td>
@@ -611,12 +581,12 @@
                     <td>{% if hasEnglishSubject %}No{% else %}Non{% endif %}</td>
                     <td class="fw-bold">{% if hasEnglishSubject %}RANK{% else %}RANG{% endif %}</td>
                     <td class="bg-secondary fw-bold h5">
-                        {{ classRank }} <sup>o</sup>/ {{ totalStudents }}
+                        {{ annualRank ? annualRank : '—' }} <sup>o</sup>/ {{ totalStudents }}
                         {# {% endif %} #}
                     </td>
-                    <td >{% if hasEnglishSubject %}CNA{% else %}CNA{% endif %}</td>
-                    <td class="{% if moyenne < 10 %} bg-secondary fw-bold h5 {% endif %}">
-                        {% if moyenne < 10 %} ✔ {% endif %}
+                    <td>{% if hasEnglishSubject %}Dismiss{% else %}Exclu(e){% endif %}</td>
+                    <td>
+                        -
                     </td>
                     <td>{% if hasEnglishSubject %}Success Rate{% else %}Taux de réussite{% endif %}  </td>
                     <td class="fw-bold">{{ successRate|number_format(2) ~ '%' }}</td>

@@ -7,6 +7,7 @@ use App\Entity\Subject;
 use App\Entity\User;
 use App\Entity\Language;
 use App\Entity\School;
+use App\Entity\AccessLevel;
 use Doctrine\ORM\EntityRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -34,6 +35,7 @@ class UserForm extends AbstractType
                 'choice_label' => 'subjectLabel',
                 'expanded' => true,
                 'multiple' => true,
+                'required' => false,
                 'query_builder' => function (EntityRepository $entityRepository) {
                     return $entityRepository->createQueryBuilder('s')
                         ->orderBy('s.subjectLabel', 'ASC');
@@ -44,6 +46,13 @@ class UserForm extends AbstractType
                 'choice_label' => 'roleLabel',
                 'expanded' => true,
                 'multiple' => true,
+                'required' => false,
+            ])
+            ->add('accessLevel', EntityType::class, [
+                'class' => AccessLevel::class,
+                'choice_label' => 'value',
+                'expanded' => true,
+                'multiple' => true,
             ])
             ->add('status', ChoiceType::class, [
                 'choices' => [
@@ -51,15 +60,9 @@ class UserForm extends AbstractType
                     'Not active' => 'NA',
                     'Suspended' => 'S',
                 ],
-                // The key setting to render as radio buttons:
                 'expanded' => true,
-                'multiple' => false, // Ensure only one can be selected
+                'multiple' => false,
                 'label' => 'Status',
-            ])
-            ->add('language', EntityType::class, [
-                'class' => Language::class,
-                'choice_label' => 'label',
-                'required' => True,
             ])
             ->add('school', EntityType::class, [
                 'class' => School::class,

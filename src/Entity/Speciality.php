@@ -49,12 +49,19 @@ class Speciality
     #[ORM\JoinColumn(nullable: false)]
     private ?Level $level = null;
 
+    /**
+     * @var Collection<int, SpecialityClasse>
+     */
+    #[ORM\OneToMany(targetEntity: SpecialityClasse::class, mappedBy: 'speciality')]
+    private Collection $specialityClasses;
+
     public function __construct()
     {
         $this->class = new ArrayCollection();
         $this->students = new ArrayCollection();
         $this->coefficients = new ArrayCollection();
         $this->subjectGroups = new ArrayCollection();
+        $this->specialityClasses = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -205,6 +212,36 @@ class Speciality
     public function setLevel(?Level $level): static
     {
         $this->level = $level;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, SpecialityClasse>
+     */
+    public function getSpecialityClasses(): Collection
+    {
+        return $this->specialityClasses;
+    }
+
+    public function addSpecialityClass(SpecialityClasse $specialityClass): static
+    {
+        if (!$this->specialityClasses->contains($specialityClass)) {
+            $this->specialityClasses->add($specialityClass);
+            $specialityClass->setSpeciality($this);
+        }
+
+        return $this;
+    }
+
+    public function removeSpecialityClass(SpecialityClasse $specialityClass): static
+    {
+        if ($this->specialityClasses->removeElement($specialityClass)) {
+            // set the owning side to null (unless already changed)
+            if ($specialityClass->getSpeciality() === $this) {
+                $specialityClass->setSpeciality(null);
+            }
+        }
 
         return $this;
     }

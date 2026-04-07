@@ -53,12 +53,27 @@ class Classe
     #[ORM\JoinColumn(nullable: false)]
     private ?SchoolYear $shoolYear = null;
 
+    /**
+     * @var Collection<int, SpecialityClasse>
+     */
+    #[ORM\OneToMany(targetEntity: SpecialityClasse::class, mappedBy: 'classe')]
+    private Collection $specialityClasses;
+
     public function __construct()
     {
         $this->students = new ArrayCollection();
         $this->subjects = new ArrayCollection();
         $this->specialities = new ArrayCollection();
         $this->evaluatedCompetences = new ArrayCollection();
+        $this->specialityClasses = new ArrayCollection();
+    }
+    public function __clone()
+    {
+        // Si l'ID est généré automatiquement, 
+        // le mettre à null force Doctrine à créer une nouvelle entrée.
+        if ($this->id) {
+            $this->id = null;
+        }
     }
 
     public function getId(): ?int
@@ -224,6 +239,36 @@ class Classe
     public function setShoolYear(?SchoolYear $shoolYear): static
     {
         $this->shoolYear = $shoolYear;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, SpecialityClasse>
+     */
+    public function getSpecialityClasses(): Collection
+    {
+        return $this->specialityClasses;
+    }
+
+    public function addSpecialityClass(SpecialityClasse $specialityClass): static
+    {
+        if (!$this->specialityClasses->contains($specialityClass)) {
+            $this->specialityClasses->add($specialityClass);
+            $specialityClass->setClasse($this);
+        }
+
+        return $this;
+    }
+
+    public function removeSpecialityClass(SpecialityClasse $specialityClass): static
+    {
+        if ($this->specialityClasses->removeElement($specialityClass)) {
+            // set the owning side to null (unless already changed)
+            if ($specialityClass->getClasse() === $this) {
+                $specialityClass->setClasse(null);
+            }
+        }
 
         return $this;
     }

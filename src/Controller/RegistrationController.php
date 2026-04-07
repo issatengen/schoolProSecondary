@@ -34,7 +34,7 @@ final class RegistrationController extends AbstractController
 
             $schoolYear = $entityManager->getRepository(SchoolYear::class)->findOneBy([], ['id' => 'DESC']);
             $registration->setSchoolYear($schoolYear);
-            $code = strtoupper(bin2hex(random_bytes(4)));
+            $code = 'REG' . date('Ymd') . date('His');
             $registration->setCode($code);
             $registration->setDate(new \DateTime(date('Y-m-d H:i:s')));
             $registration->setStatus('A');

@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New Deduction{% endblock %}
+
+{% block body %}
+    <h1>Create new Deduction</h1>
+
+    {{ include('deduction/_form.html.twig') }}
+
+    <a href="{{ path('app_deduction_index') }}">back to list</a>
+{% endblock %}

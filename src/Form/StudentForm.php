@@ -14,6 +14,8 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
+use Symfony\Component\Validator\Constraints\File;
 
 class StudentForm extends AbstractType
 {
@@ -32,14 +34,6 @@ class StudentForm extends AbstractType
             ->add('address')
             ->add('parentPhone')
             ->add('parentEmail')
-//            ->add('classe', EntityType::class, [
-//                'class' => Classe::class,
-//                'choice_label' => 'classLabel',
-//            ])
-//            ->add('user', EntityType::class, [
-//                'class' => User::class,
-//                'choice_label' => 'userName',
-//            ])
             ->add('speciality', EntityType::class, [
                 'class' => Speciality::class,
                 'choice_label' => 'specialityLabel',
@@ -52,6 +46,22 @@ class StudentForm extends AbstractType
                 'class' => Language::class,
                 'choice_label' => 'label',
                 'required' => True,
+            ])
+            ->add('stdentPicture', FileType::class, [
+                'label' => 'Student Picture',
+                'mapped' => false,
+                'required' => false,
+                'constraints' => [
+                    new File([
+                        'maxSize' => '2M',
+                        'mimeTypes' => [
+                            'image/jpeg',
+                            'image/png',
+                            'image/gif',
+                        ],
+                        'mimeTypesMessage' => 'Please upload a valid image file (JPEG, PNG, GIF)',
+                    ])
+                ],
             ]);
     }
 

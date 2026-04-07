@@ -42,10 +42,24 @@ class Registration
     #[ORM\ManyToMany(targetEntity: StudentAttendance::class, mappedBy: 'registration')]
     private Collection $studentAttendances;
 
+    /**
+     * @var Collection<int, Payment>
+     */
+    #[ORM\ManyToMany(targetEntity: Payment::class, mappedBy: 'registration')]
+    private Collection $payments;
+
+    /**
+     * @var Collection<int, Deduction>
+     */
+    #[ORM\ManyToMany(targetEntity: Deduction::class, mappedBy: 'registration')]
+    private Collection $deductions;
+
     public function __construct()
     {
         $this->marks = new ArrayCollection();
         $this->studentAttendances = new ArrayCollection();
+        $this->payments = new ArrayCollection();
+        $this->deductions = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -165,6 +179,60 @@ class Registration
     {
         if ($this->studentAttendances->removeElement($studentAttendance)) {
             $studentAttendance->removeRegistration($this);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Payment>
+     */
+    public function getPayments(): Collection
+    {
+        return $this->payments;
+    }
+
+    public function addPayment(Payment $payment): static
+    {
+        if (!$this->payments->contains($payment)) {
+            $this->payments->add($payment);
+            $payment->addRegistration($this);
+        }
+
+        return $this;
+    }
+
+    public function removePayment(Payment $payment): static
+    {
+        if ($this->payments->removeElement($payment)) {
+            $payment->removeRegistration($this);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Deduction>
+     */
+    public function getDeductions(): Collection
+    {
+        return $this->deductions;
+    }
+
+    public function addDeduction(Deduction $deduction): static
+    {
+        if (!$this->deductions->contains($deduction)) {
+            $this->deductions->add($deduction);
+            $deduction->addRegistration($this);
+        }
+
+        return $this;
+    }
+
+    public function removeDeduction(Deduction $deduction): static
+    {
+        if ($this->deductions->removeElement($deduction)) {
+            $deduction->removeRegistration($this);
         }
 
         return $this;

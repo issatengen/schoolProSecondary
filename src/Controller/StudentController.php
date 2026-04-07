@@ -17,6 +17,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 #[Route('/student')]
 final class StudentController extends AbstractController
@@ -35,7 +36,12 @@ final class StudentController extends AbstractController
     }
 
     #[Route('/new{id}', name: 'app_student_new', methods: ['GET', 'POST'])]
-    public function new($id, Request $request, EntityManagerInterface $entityManager): Response
+    public function new(
+        $id, 
+        Request $request, 
+        EntityManagerInterface $entityManager,
+        #[Autowire('img/students')] string $location
+        ): Response
     {
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
@@ -44,6 +50,12 @@ final class StudentController extends AbstractController
         $registration = new Registration();
         $form = $this->createForm(StudentForm::class, $student);
         $form->handleRequest($request);
+        $image = $form->get('stdentPicture')->getData();
+        if($image){
+            $newFileName = $image.uniqid() . '.' . $image->guessExtension();
+            $image->move($location, $newFileName);
+            $student->setStdentPicture($newFileName);
+        }
         $classeId = $entityManager->getRepository(Classe::class)->find($id);
         $speciality = $request->request->get('speciality');
         if ($speciality) {
@@ -67,7 +79,7 @@ final class StudentController extends AbstractController
 
             if ($registrationData == 'Yes') {
                 $schoolYear = $entityManager->getRepository(SchoolYear::class)->findOneBy([], ['id' => 'DESC']);
-                $code = 'REG' . date('Ymd') . mt_rand(1000, 9999);
+                $code = 'REG' . date('Ymd') . date('His');
                 $registration->setSchoolYear($schoolYear);
                 $registration->setCode($code);
                 $registration->setDate(new \DateTime(date('Y-m-d H:i:s')));

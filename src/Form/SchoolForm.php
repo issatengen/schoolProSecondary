@@ -9,6 +9,7 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 
 class SchoolForm extends AbstractType
 {
@@ -19,7 +20,20 @@ class SchoolForm extends AbstractType
             ->add('code')
             ->add('address')
             ->add('city')
-            ->add('logo')
+            ->add('logo', FileType::class, [
+                'constraints' => [
+                    new \Symfony\Component\Validator\Constraints\File([
+                        'maxSize' => '2M',
+                        'mimeTypes' => [
+                            'image/jpeg',
+                            'image/png',
+                            'image/gif',
+                        ],
+                        'mimeTypesMessage' => 'Please upload a valid image file (JPEG, PNG, GIF)',
+                    ])
+                ],
+                'required' => false,
+            ])
             ->add('users', EntityType::class, [
                 'class' => User::class,
                 'choice_label' => 'userName',

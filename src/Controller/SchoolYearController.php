@@ -4,6 +4,8 @@ namespace App\Controller;
 
 use App\Entity\SchoolYear;
 use App\Form\SchoolYearForm;
+use App\Entity\Classe;
+use App\Entity\ClasseSubject;
 use App\Repository\SchoolYearRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -38,8 +40,30 @@ final class SchoolYearController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $schoolYear->setCurentYear(new \DateTime());
+            $lastSchoolYear = $entityManager->getRepository(SchoolYear::class)->findOneBy([], ['id' => 'DESC']);
+            if ($lastSchoolYear) {
+                // Récupérer les classes de l'année dernière
+                $classesToCopy = $lastSchoolYear->getClasses(); // Plus simple si la relation est bien définie
+                
+                foreach ($classesToCopy as $oldClasse) {
+                    $newClasse = clone $oldClasse; // On crée une copie
+                    
+                    // On lie la copie à la NOUVELLE année
+                    $newClasse->setShoolYear($schoolYear); 
+                    
+                    // Lier les matières et spécialités à la nouvelle classe
+                    foreach ($oldClasse->getSubjects() as $subject) {
+                        $newClasse->addSubject($subject);
+                    }
+                    foreach ($oldClasse->getSpecialities() as $speciality) {
+                        $newClasse->addSpeciality($speciality);
+                    }
+                    
+                    $entityManager->persist($newClasse);
+                }
+
+            }
             $entityManager->persist($schoolYear);
-            $entityManager->flush();
             if ($entityManager->flush() === null) {
                 $this->addFlash('success', 'The school year has been created successfully.');
             } else {

@@ -210,6 +210,14 @@
         </li><!-- End Level Page Nav -->
 
         <li class="nav-item">
+          <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_registration' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_registration_index') }}">
+            <i class="bi bi-water {% if app.request.attributes.get('_route') starts with 'app_registration' %} text-white {% endif %}"></i>
+            <span>Registration</span>
+          </a>
+        </li><!-- End Level Page Nav -->
+
+
+        <li class="nav-item">
           <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_subject_group' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_subject_group_index') }}">
             <i class="bi bi-water {% if app.request.attributes.get('_route') starts with 'app_subject_group' %} text-white {% endif %}"></i>
             <span>Subject Group</span>

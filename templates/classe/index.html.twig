@@ -62,8 +62,18 @@
                 {% for classe in classes %}
                     <tr title="{{ classe.classLabel }}">
                         <td>
-                            <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="bg-secondary badge text-decoration-none text-dark" title="{{ classe.classCode }}">
-                                {{ classe.classCode }}
+                            <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="bg-secondary badge text-decoration-none text-white" title="{{ classe.classCode }}">
+                                {% if classe.classCode == 1 %}
+                                    Première année
+                                    {% elseif classe.classCode == 2 %}
+                                        Deuxième année
+                                    {% elseif classe.classCode == 3 %}
+                                        Trosième année
+                                    {% elseif classe.classCode == 4 %}
+                                        Quatrième année
+                                    {% else %}
+                                        {{ classe.classCode }}
+                                {% endif %}
                             </a>
                         </td>
                         <td>

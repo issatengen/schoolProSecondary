@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New Installment{% endblock %}
+
+{% block body %}
+    <h1>Create new Installment</h1>
+
+    {{ include('installment/_form.html.twig') }}
+
+    <a href="{{ path('app_installment_index') }}">back to list</a>
+{% endblock %}

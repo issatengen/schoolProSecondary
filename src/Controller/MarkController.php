@@ -34,6 +34,7 @@ final class MarkController extends AbstractController
             ->leftJoin('r.student', 's')
             ->leftJoin('s.classe', 'c')
             ->addSelect('r', 's', 'c')
+            ->orderBy('m.date', 'DESC')
             ->getQuery()
             ->getResult();
 
@@ -392,7 +393,7 @@ final class MarkController extends AbstractController
                 'studentsWithMarks' => $studentsWithMarks,
                 'existingMarks' => $existingMarks,
                 'message' => $hasExistingMarks
-                    ? "Des notes existent déjà pour cette séquence et matière. {$studentsWithMarks} étudiants sur {$totalStudents} ont déjà des notes."
+                    ? "Des notes existent déjà pour cette séquence et matière. {$studentsWithMarks} étudiant(s) sur {$totalStudents} a(ont) déjà des notes."
                     : "Aucune note trouvée pour cette séquence et matière."
             ]);
 

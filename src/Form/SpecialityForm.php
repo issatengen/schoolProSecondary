@@ -3,7 +3,7 @@
 namespace App\Form;
 
 use App\Entity\Speciality;
-use App\Entity\classe;
+use App\Entity\Classe;
 use App\Entity\Level;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;

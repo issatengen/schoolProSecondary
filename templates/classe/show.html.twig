@@ -10,7 +10,19 @@
         {% endif %}
     {% endfor %}
     <div class="pagetitle">
-        <h1>{{ classe.classLabel ~ '(' ~ classe.classCode ~ ')' }}</h1>
+        <h1>
+            {% if classe.classCode == 1 %}
+                Première année
+            {% elseif classe.classCode == 2 %}
+                Deuxième année
+            {% elseif classe.classCode == 3 %}
+                Trosième année
+            {% elseif classe.classCode == 4 %}
+                Quatrième année
+            {% else %}
+                {{ classe.classCode }}
+            {% endif %}
+        </h1>
         <nav>
             <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>

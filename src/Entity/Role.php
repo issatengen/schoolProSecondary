@@ -36,10 +36,17 @@ class Role
     #[ORM\ManyToMany(targetEntity: User::class, mappedBy: 'roll')]
     private Collection $user;
 
+    /**
+     * @var Collection<int, Permission>
+     */
+    #[ORM\ManyToMany(targetEntity: Permission::class, mappedBy: 'role')]
+    private Collection $permissions;
+
     public function __construct()
     {
         $this->users = new ArrayCollection();
         $this->user = new ArrayCollection();
+        $this->permissions = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -119,5 +126,32 @@ class Role
     public function getUser(): Collection
     {
         return $this->user;
+    }
+
+    /**
+     * @return Collection<int, Permission>
+     */
+    public function getPermissions(): Collection
+    {
+        return $this->permissions;
+    }
+
+    public function addPermission(Permission $permission): static
+    {
+        if (!$this->permissions->contains($permission)) {
+            $this->permissions->add($permission);
+            $permission->addRole($this);
+        }
+
+        return $this;
+    }
+
+    public function removePermission(Permission $permission): static
+    {
+        if ($this->permissions->removeElement($permission)) {
+            $permission->removeRole($this);
+        }
+
+        return $this;
     }
 }

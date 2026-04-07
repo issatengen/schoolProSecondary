@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Installment index{% endblock %}
+
+{% block body %}
+    <h1>Installment index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Code</th>
+                <th>Label</th>
+                <th>StartDate</th>
+                <th>EndDate</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for installment in installments %}
+            <tr>
+                <td>{{ installment.id }}</td>
+                <td>{{ installment.code }}</td>
+                <td>{{ installment.label }}</td>
+                <td>{{ installment.startDate ? installment.startDate|date('Y-m-d') : '' }}</td>
+                <td>{{ installment.endDate ? installment.endDate|date('Y-m-d') : '' }}</td>
+                <td>
+                    <a href="{{ path('app_installment_show', {'id': installment.id}) }}">show</a>
+                    <a href="{{ path('app_installment_edit', {'id': installment.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_installment_new') }}">Create new</a>
+{% endblock %}
