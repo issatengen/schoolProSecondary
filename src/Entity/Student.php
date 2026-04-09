@@ -40,6 +40,9 @@ class Student
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $parentEmail = null;
 
+    #[ORM\Column(length: 70, nullable: true)]
+    private ?string $placeOfBirth = null;
+
     #[ORM\ManyToOne(inversedBy: 'students')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Classe $classe = null;
@@ -50,8 +53,6 @@ class Student
     /**
      * @var Collection<int, Mark>
      */
-//    #[ORM\OneToMany(targetEntity: Mark::class, mappedBy: 'student', orphanRemoval: true)]
-//    private Collection $marks;
 
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $stdentPicture = null;
@@ -178,6 +179,17 @@ class Student
         return $this;
     }
 
+     public function getPlaceOfBirth(): ?string
+    {
+        return $this->placeOfBirth;
+    }
+
+    public function setPlaceOfBirth(?string $placeOfBirth): static
+    {
+        $this->placeOfBirth = $placeOfBirth;
+        return $this;
+    }
+
     public function getClasse(): ?Classe
     {
         return $this->classe;
@@ -219,28 +231,6 @@ class Student
 
         return $marks;
     }
-
-//    public function addMark(Mark $mark): static
-//    {
-//        if (!$this->marks->contains($mark)) {
-//            $this->marks->add($mark);
-//            $mark->setStudent($this);
-//        }
-//
-//        return $this;
-//    }
-
-//    public function removeMark(Mark $mark): static
-//    {
-//        if ($this->marks->removeElement($mark)) {
-//            // set the owning side to null (unless already changed)
-//            if ($mark->getStudent() === $this) {
-//                $mark->setStudent(null);
-//            }
-//        }
-//
-//        return $this;
-//    }
 
     public function getStdentPicture(): ?string
     {

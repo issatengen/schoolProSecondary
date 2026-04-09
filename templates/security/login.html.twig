@@ -63,6 +63,19 @@
                                             </div>
                                         {% endif %}
 
+                                        {# School year field #}
+                                        <div class="col-12">
+                                            <label for="schoolYear" class="form-label">Année scolaire</label>
+                                            <select name="schoolYear" id="schoolYear" class="form-select" required>
+                                                {% for schoolYear in school_years %}
+                                                    <option value="{{ schoolYear.id }}" {% if schoolYear.curentYear %} selected {% endif %}>
+                                                        {{ schoolYear.schoolYearLabel }}
+                                                    </option>
+                                                {% endfor %}
+                                            </select>
+                                            <div class="invalid-feedback">Veuillez sélectionner une année scolaire.</div>
+                                        </div>
+
                                         {# Email Field #}
                                         <div class="col-12">
                                             <label for="username" class="form-label">Login</label>

@@ -1,0 +1,265 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogixXYZ | School ID Cards{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    .print-button {
+        display: inline-block;
+        margin: 20px;
+        padding: 10px 18px;
+        background: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .id-card {
+        width: 8.4cm;
+        height: 5.6cm;
+        border: 2px solid #000;
+        border-radius: 10px;
+        margin: 10px;
+        padding: 6px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        font-family: Arial, sans-serif;
+        box-sizing: border-box;
+        overflow: hidden;
+    }
+
+    .id-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 3px;
+    }
+
+    .school-logo {
+        width: 50px;
+        height: 50px;
+        margin-right: 10px;
+        border-radius: 5px;
+    }
+
+    .school-name {
+        font-size: 14px;
+        font-weight: bold;
+        color: #270992;
+    }
+
+    .id-card-body {
+        display: flex;
+        flex: 1;
+        gap: 6px;
+        align-items: flex-start;
+        overflow: hidden;
+        min-height: 0;
+    }
+
+    .photo-section {
+        margin-right: 8px;
+        flex: 0 0 70px;
+    }
+
+    .student-photo {
+        width: 70px;
+        height: 90px;
+        border: 1px solid #000;
+        border-radius: 5px;
+        object-fit: cover;
+    }
+
+    .info-section {
+        flex: 1;
+        font-size: 10.5px;
+        overflow: hidden;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .student-name {
+        font-size: 11px;
+        font-weight: bold;
+        color: #000;
+        margin-bottom: 3px;
+    }
+
+    .info-item {
+        margin-bottom: 2px;
+        line-height: 1.1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .label {
+        font-weight: bold;
+        color: #555;
+    }
+
+    .value {
+        color: #000;
+    }
+
+    .id-cards-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+
+        .printable-area,
+        .printable-area * {
+            visibility: visible;
+        }
+
+        .printable-area {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+        }
+
+        .print-button {
+            display: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+        }
+
+
+        .id-card {
+            width: 8.4cm;
+            height: 5.6cm;
+            margin: 0;
+            box-shadow: none;
+            border-color: #000;
+            page-break-inside: avoid;
+            break-inside: avoid;
+            min-height: auto;
+            overflow: hidden;
+        }
+
+        .id-card-header {
+            margin-bottom: 3px;
+        }
+
+        .student-name {
+            font-size: 12px;
+        }
+
+        .school-name {
+            font-size: 11px;
+        }
+
+        .page-break {
+            display: block;
+            page-break-after: always;
+        }
+
+        @page {
+            size: A4 portrait;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="pagetitle">
+    <h1>School ID {{ classe.classCode }}</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_classe_show', {'id': classe.id}) }} "></a> {{ classe.classLabel }}</li>
+            <li class="breadcrumb-item active"> School ID</li>
+        </ol>
+        <div class="d-flex justify-content-end">
+            <button class="print-button" onclick="window.print()">Print ID Cards</button>
+            <button class="signature-button" onclick="openSignatureModal()">Créer Signature Numérique</button>
+        </div>
+    </nav>
+</div><!-- End Page Title -->
+<hr>
+
+<div class="printable-area">
+    <div class="id-cards-container">
+        {% for student in students %} 
+    <div class="id-card">
+        <div class="id-card-header">
+            <div style="font-size: 8px; font-weight: bold; text-align: center; margin-right: 10px;">
+                RÉPUBLIQUE DU CAMEROUN<br>
+                <span style="font-size: 7px;">PAIX - TRAVAIL - PATRIE</span>
+            </div>
+            <div>
+                {% if student.classe.school.logo %}
+                    <img src="{{ asset('img/schools/' ~ student.classe.school.logo) }}" alt="School Logo" class="school-logo">
+                {% endif %}
+            </div>
+            <div style="font-size: 8px; font-weight: bold; text-align: center;">
+                REPUBLIC OF CAMEROON <br>
+                <span style="font-size: 7px;">PEACE - WORK - FATHERLAND</span>
+            </div>
+        </div>
+        <div class="school-name" style="text-align: center; font-size: 14px; margin-bottom: 4px;">
+            {{ student.classe.school.name }}
+        </div>
+        <h4 style="text-align: center; font-size: 12px; background-color: orange; color: white; padding: 2px; border-radius: 5px; margin: 0 0 8px; font-weight: bold;">
+            CARTE D'IDENTITÉ SCOLAIRE / SCHOOL ID CARD
+        </h4>
+        <div class="id-card-body">
+            <div class="photo-section">
+                {% if student.stdentPicture %}
+                    <img src="{{ asset('img/students/' ~ student.stdentPicture) }}" alt="Student Photo" class="student-photo">
+                {% elseif student.sex is defined and student.sex|upper == 'F' %}
+                    <img src="{{ asset('img/female_avatar.JPG') }}" alt="Female Avatar" class="student-photo">
+                {% else %}
+                    <img src="{{ asset('img/male_avatar.JPG') }}" alt="Male Avatar" class="student-photo">
+                {% endif %}
+            </div>
+            <div class="info-section">
+                <div class="student-name">{{ student.studentName }} {{ student.studentLastName }}</div>
+                <div class="info-item">
+                    <span class="label">Class:</span> <span class="value">{{ student.classe.classLabel }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Academic Year:</span> <span class="value">{{ student.classe.shoolYear.schoolYearLabel }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Born on:</span>
+                    <span class="value">{{ student.dateOfBirth ? student.dateOfBirth|date('d/m/Y') : 'N/A' }}</span>
+                    at
+                    <span class="value">{{ student.address ?: 'N/A' }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Matricule:</span>
+                    <span class="value">{{ student.matricule ?: 'N/A' }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Delivered on:</span>
+                    <span class="value">{{ "now"|date('d/m/Y') }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% if loop.index % 10 == 0 and not loop.last %}
+        <div class="page-break"></div>
+    {% endif %}
+    {% endfor %}
+    </div>
+</div>
+{% endblock %}

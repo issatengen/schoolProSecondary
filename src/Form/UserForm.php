@@ -48,12 +48,12 @@ class UserForm extends AbstractType
                 'multiple' => true,
                 'required' => false,
             ])
-            ->add('accessLevel', EntityType::class, [
-                'class' => AccessLevel::class,
-                'choice_label' => 'value',
-                'expanded' => true,
-                'multiple' => true,
-            ])
+            // ->add('accessLevel', EntityType::class, [
+            //     'class' => AccessLevel::class,
+            //     'choice_label' => 'value',
+            //     'expanded' => true,
+            //     'multiple' => true,
+            // ])
             ->add('status', ChoiceType::class, [
                 'choices' => [
                     'Active' => 'A',

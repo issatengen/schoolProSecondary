@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\Classe;
+use App\Entity\Student;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Doctrine\ORM\EntityManagerInterface;
+
+final class SchoolIdController extends AbstractController
+{
+    #[Route('/schoolid/{id}', name: 'app_school_id')]
+    public function index($id, EntityManagerInterface $entityManager): Response
+    {
+        $classe = $entityManager->getRepository(Classe::class)->find($id);
+        if (!$classe) {
+            throw $this->createNotFoundException('Classe not found');
+        }
+        return $this->render('school_id/index.html.twig', [
+            'students' => $classe->getStudents(),
+            'classe' => $classe,
+        ]);
+    }
+}

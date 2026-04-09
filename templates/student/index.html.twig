@@ -70,9 +70,7 @@
                     <th>{{ trans['name'] }} & {{ trans['last_name'] }}</th>
                     {# <th>Matricule</th> #}
                     <th>{{ trans['class'] }}</th>
-                    <th>{{ trans['dateOfBirth'] }}</th>
                     <th>{{ trans['sex'] }}</th>
-                    <th>{{ trans['address'] }}</th>
                     <th>{{ trans['phone'] }}</th>
                     <th>{{ trans['email'] }}l</th>
                     {# <th>actions</th> #}
@@ -82,9 +80,10 @@
             {% for student in students %}
                 <tr id="display_list">
                     <td title="{{ student.classe.classCode ~ ' ' ~ student.speciality.specialityCode }} Show details">
-                        <a href="{{ path('app_student_show', {'id' : student.id}) }}" class="text-decoration-none text-black bg-light badge">
-                            {{ student.matricule }}
-                        </a>
+                        <figure class="figure">
+                            <img src="{{ asset('img/students/' ~ student.stdentPicture) }}" class="figure-img img-fluid rounded" alt="PHOTO" style="width: 50px; height: 50px; object-fit: cover;">
+                            <figcaption class="figure-caption text-center">{{ student.matricule }}</figcaption>
+                        </figure>
                     </td>
                     <td title="{{ student.studentName ~ ' ' ~ student.studentLastName }}" class="text-capitalize badge">
                         {{ student.studentName ~ ' ' ~ student.studentLastName }}
@@ -94,9 +93,7 @@
                             {{ student.classe.classCode ~ ' ' ~ student.speciality.specialityCode }}
                         </a>
                     </td>
-                    <td>{{ student.dateOfBirth ? student.dateOfBirth|date('Y-m-d') : '' }}</td>
                     <td>{{ student.sex }}</td>
-                    <td title="{{ student.address }}">{{ student.address|slice(0,10) ~ '...' }}</td>
                     <td>{{ student.parentPhone }}</td>
                     <td title="{{ student.parentEmail }}">
                         {{ student.parentEmail|slice(0,10) ~ '...' }}

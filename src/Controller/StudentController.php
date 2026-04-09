@@ -24,14 +24,39 @@ final class StudentController extends AbstractController
 {
 
     #[Route(name: 'app_student_index', methods: ['GET'])]
-    public function index(StudentRepository $studentRepository, EntityManagerInterface $entityManager): Response
+    public function index(StudentRepository $studentRepository, EntityManagerInterface $entityManager, Request $request): Response
     {
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
+
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $currentSchoolYear = null;
+        if ($schoolYearId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+        }
+
+        if ($currentSchoolYear) {
+            // Filter students by current school year via registrations
+            $qb = $entityManager->createQueryBuilder();
+            $students = $qb->select('s')
+                ->from(Student::class, 's')
+                ->join('s.registrations', 'r')
+                ->where('r.schoolYear = :schoolYear')
+                ->setParameter('schoolYear', $currentSchoolYear)
+                ->getQuery()->getResult();
+
+            // Filter classes by current school year
+            $classes = $entityManager->getRepository(Classe::class)->findBy(['shoolYear' => $currentSchoolYear]);
+        } else {
+            $students = $studentRepository->findAll();
+            $classes = $entityManager->getRepository(Classe::class)->findAll();
+        }
+
         return $this->render('student/index.html.twig', [
-            'students' => $studentRepository->findAll(),
-            'classes' => $entityManager->getRepository(Classe::class)->findAll(),
+            'students' => $students,
+            'classes' => $classes,
         ]);
     }
 
@@ -52,7 +77,7 @@ final class StudentController extends AbstractController
         $form->handleRequest($request);
         $image = $form->get('stdentPicture')->getData();
         if($image){
-            $newFileName = $image.uniqid() . '.' . $image->guessExtension();
+            $newFileName = uniqid() . '.' . $image->guessExtension();
             $image->move($location, $newFileName);
             $student->setStdentPicture($newFileName);
         }
@@ -78,7 +103,15 @@ final class StudentController extends AbstractController
             $registrationData = $request->request->get('registration');
 
             if ($registrationData == 'Yes') {
-                $schoolYear = $entityManager->getRepository(SchoolYear::class)->findOneBy([], ['id' => 'DESC']);
+                $session = $request->getSession();
+                $schoolYearId = $session->get('school_year_id');
+                $schoolYear = null;
+                if ($schoolYearId) {
+                    $schoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+                }
+                if (!$schoolYear) {
+                    $schoolYear = $entityManager->getRepository(SchoolYear::class)->findOneBy([], ['id' => 'DESC']);
+                }
                 $code = 'REG' . date('Ymd') . date('His');
                 $registration->setSchoolYear($schoolYear);
                 $registration->setCode($code);
@@ -119,23 +152,7 @@ final class StudentController extends AbstractController
 
         // Prepare data: for each subject, get marks for SQC1 and SQC2
         $marksData = [];
-//        foreach ($subjects as $subject) {
-//            $markSQC1 = $entityManager->getRepository(Registration::class)->findOneBy([
-//                'student' => $student,
-//                'subject' => $subject,
-//                'sequence' => $entityManager->getRepository(Sequence::class)->findOneBy(['sequenceCode' => 'SQC1'])
-//            ]);
-//            $markSQC2 = $entityManager->getRepository(Mark::class)->findOneBy([
-//                'student' => $student,
-//                'subject' => $subject,
-//                'sequence' => $entityManager->getRepository(Sequence::class)->findOneBy(['sequenceCode' => 'SQC2'])
-//            ]);
-//            $marksData[] = [
-//                'subject' => $subject,
-//                'markSQC1' => $markSQC1,
-//                'markSQC2' => $markSQC2,
-//            ];
-//        }
+
 
         return $this->render('student/show.html.twig', [
             'student' => $student,
@@ -144,14 +161,28 @@ final class StudentController extends AbstractController
     }
 
     #[Route('/{id}/edit/{class}', name: 'app_student_edit', methods: ['GET', 'POST'])]
-    public function edit($class, Request $request, Student $student, EntityManagerInterface $entityManager): Response
-    {
+    public function edit(
+        $class, 
+        Request $request, 
+        Student $student, 
+        EntityManagerInterface $entityManager,
+        #[Autowire('img/students')] string $location 
+        ): Response
+    { 
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
         $form = $this->createForm(StudentForm::class, $student);
         $registration = new Registration();
         $form->handleRequest($request);
+
+        $image = $form->get('stdentPicture')->getData();
+        if($image){
+            $newFileName = uniqid() . '.' . $image->guessExtension();
+            $image->move($location, $newFileName);
+            $student->setStdentPicture($newFileName);
+        }
+
         $classeId = $entityManager->getRepository(Classe::class)->find($class);
 
         $dql = "

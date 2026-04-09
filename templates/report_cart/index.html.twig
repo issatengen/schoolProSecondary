@@ -33,7 +33,7 @@
         font-weight: 600;
     }
 </style>
-<div class="container-fluid" style="background: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('{{ asset('img/fonds0.jpg') }}'); background-size: cover; background-repeat: no-repeat; background-position: center; ">
+<div class="container-fluid" style="background: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('{{ asset('img/schools/' ~ school.logo) }}'); background-size: cover; background-repeat: no-repeat; background-position: center; ">
     <div id="target-content" style="padding: 12px;">
         <div class="row" style="font-size: 1em;">
             <div class="col-4 text-center">
@@ -125,7 +125,7 @@
         <div class="row" style="font-size: 1em">
             <div class="col-2 text-center mb-3 p-0">
                 <figure>
-                    <img src="{{ asset('img/profile.svg') }}" class="w-50 m-0 h-100 border text-primary-emphasis border-black" style="">
+                    <img src="{{ asset('img/students/' ~ student.stdentPicture) }}" class="w-50 m-0 h-100 border text-primary-emphasis border-black" style="">
                     <figcaption style="font-size: 0.3rem">{{ student.studentName ~ ' ' ~ student.studentLastName }}</figcaption>
                 </figure>
             </div>

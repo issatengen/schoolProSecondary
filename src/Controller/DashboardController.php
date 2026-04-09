@@ -43,20 +43,57 @@ class DashboardController extends AbstractController
             // Vue administrateur/directeur
             // Priorité : paramètre de route, puis paramètre GET
             $selectedTermId = $termId ?: ($request->query->get('term') ? (int)$request->query->get('term') : null);
-            return $this->adminDashboard($entityManager, $selectedTermId);
+            return $this->adminDashboard($entityManager, $selectedTermId, $request);
         } else {
             // Vue enseignant
             return $this->teacherDashboard($entityManager);
         }
     }
 
-    private function adminDashboard(EntityManagerInterface $entityManager, ?int $termId = null): Response
+    private function adminDashboard(EntityManagerInterface $entityManager, ?int $termId = null, Request $request = null): Response
     {
+        // Get current school year from session
+        $currentSchoolYearLabel = 'N/A';
+        $currentSchoolYear = null;
+        if ($request) {
+            $session = $request->getSession();
+            $currentSchoolYearLabel = $session->get('school_year_label', 'N/A');
+            $schoolYearId = $session->get('school_year_id');
+            if ($schoolYearId) {
+                $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            }
+        }
         // 1. Statistiques principales
-        $totalStudents = $entityManager->getRepository(Student::class)->count([]);
-        $totalClasses = $entityManager->getRepository(Classe::class)->count([]);
-        $totalSubjects = $entityManager->getRepository(Subject::class)->count([]);
-        $totalUsers = $entityManager->getRepository(User::class)->count([]);
+        if ($currentSchoolYear) {
+            // Count students with registrations in current school year
+            $qb = $entityManager->createQueryBuilder();
+            $totalStudents = $qb->select('COUNT(DISTINCT s.id)')
+                ->from(Student::class, 's')
+                ->join('s.registrations', 'r')
+                ->where('r.schoolYear = :schoolYear')
+                ->setParameter('schoolYear', $currentSchoolYear)
+                ->getQuery()->getSingleScalarResult();
+
+            // Count classes in current school year
+            $totalClasses = $entityManager->getRepository(Classe::class)->count(['shoolYear' => $currentSchoolYear]);
+
+            // Count distinct subjects associated with classes in current school year
+            $qb = $entityManager->createQueryBuilder();
+            $totalSubjects = $qb->select('COUNT(DISTINCT sub.id)')
+                ->from(Subject::class, 'sub')
+                ->join('sub.classe', 'c')
+                ->where('c.shoolYear = :schoolYear')
+                ->setParameter('schoolYear', $currentSchoolYear)
+                ->getQuery()->getSingleScalarResult();
+
+            // Users are global, no filter
+            $totalUsers = $entityManager->getRepository(User::class)->count([]);
+        } else {
+            $totalStudents = $entityManager->getRepository(Student::class)->count([]);
+            $totalClasses = $entityManager->getRepository(Classe::class)->count([]);
+            $totalSubjects = $entityManager->getRepository(Subject::class)->count([]);
+            $totalUsers = $entityManager->getRepository(User::class)->count([]);
+        }
 
         // Récupérer le trimestre sélectionné ou le premier par défaut
         $selectedTerm = null;
@@ -66,6 +103,9 @@ class DashboardController extends AbstractController
 
         // Récupérer tous les trimestres pour le menu déroulant
         $allTerms = $entityManager->getRepository(Term::class)->findBy([], ['id' => 'ASC']);
+        if ($currentSchoolYear) {
+            $allTerms = $entityManager->getRepository(Term::class)->findBy(['schoolYear' => $currentSchoolYear], ['id' => 'ASC']);
+        }
 
         // Si aucun trimestre n'est sélectionné, prendre le premier
         if (!$selectedTerm && !empty($allTerms)) {
@@ -82,6 +122,9 @@ class DashboardController extends AbstractController
 
         // 2. Récupérer toutes les classes pour les métriques
         $classes = $entityManager->getRepository(Classe::class)->findAll();
+        if ($currentSchoolYear) {
+            $classes = $entityManager->getRepository(Classe::class)->findBy(['shoolYear' => $currentSchoolYear]);
+        }
         $classMetrics = [];
         $classLabels = [];
         $classAverages = [];
@@ -94,7 +137,20 @@ class DashboardController extends AbstractController
         $allStudentAverages = []; // Pour calculer la moyenne des moyennes individuelles
 
         foreach ($classes as $classe) {
-            $students = $entityManager->getRepository(Student::class)->findBy(['classe' => $classe]);
+            if ($currentSchoolYear) {
+                // Get students registered in this class for the current school year
+                $qb = $entityManager->createQueryBuilder();
+                $students = $qb->select('s')
+                    ->from(Student::class, 's')
+                    ->join('s.registrations', 'r')
+                    ->where('s.classe = :classe')
+                    ->andWhere('r.schoolYear = :schoolYear')
+                    ->setParameter('classe', $classe)
+                    ->setParameter('schoolYear', $currentSchoolYear)
+                    ->getQuery()->getResult();
+            } else {
+                $students = $entityManager->getRepository(Student::class)->findBy(['classe' => $classe]);
+            }
 
             $classTotalMarks = 0;
             $classMarkCount = 0;
@@ -177,7 +233,14 @@ class DashboardController extends AbstractController
         $overallPassRate = $totalStudents > 0 ? round(($overallPassCount / $totalStudents) * 100, 2) : 0;
 
         // 4. Top 5 étudiants (toutes classes confondues)
-        $allStudents = $entityManager->getRepository(Student::class)->findAll();
+        $qb = $entityManager->createQueryBuilder();
+        $qb->select('s')
+           ->from(Student::class, 's')
+           ->join('s.registrations', 'r')
+           ->where('r.schoolYear = :schoolYear')
+           ->setParameter('schoolYear', $currentSchoolYear);
+
+        $allStudents = $qb->getQuery()->getResult();
         $studentAverages = [];
 
         foreach ($allStudents as $student) {
@@ -220,11 +283,29 @@ class DashboardController extends AbstractController
         $topStudents = array_slice($studentAverages, 0, 5);
 
         // 5. Étudiants récemment enregistrés (les 5 derniers)
-        $recentStudents = $entityManager->getRepository(Student::class)
-            ->findBy([], ['id' => 'DESC'], 5);
+        $qb = $entityManager->createQueryBuilder();
+        $qb->select('s')
+           ->from(Student::class, 's')
+           ->join('s.registrations', 'r')
+           ->where('r.schoolYear = :schoolYear')
+           ->setParameter('schoolYear', $currentSchoolYear)
+           ->orderBy('s.id', 'DESC')
+           ->setMaxResults(5);
+
+        $recentStudents = $qb->getQuery()->getResult();
 
         // 6. Meilleurs par matière
-        $subjects = $entityManager->getRepository(Subject::class)->findAll();
+        if ($currentSchoolYear) {
+            $subjects = $entityManager->createQueryBuilder()
+                ->select('DISTINCT sub')
+                ->from(Subject::class, 'sub')
+                ->join('sub.classe', 'c')
+                ->where('c.shoolYear = :schoolYear')
+                ->setParameter('schoolYear', $currentSchoolYear)
+                ->getQuery()->getResult();
+        } else {
+            $subjects = $entityManager->getRepository(Subject::class)->findAll();
+        }
         $subjectRanks = [];
 
         foreach ($subjects as $subject) {
@@ -285,6 +366,7 @@ class DashboardController extends AbstractController
             'selectedTerm' => $selectedTerm,
             'termSequencesCount' => count($termSequences),
             'has_public_access' => true,
+            'currentSchoolYearLabel' => $currentSchoolYearLabel ?? 'N/A',
         ]);
     }
 

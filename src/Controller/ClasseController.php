@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Classe;
 use App\Entity\Term;
+use App\Entity\SchoolYear;
 use App\Form\ClasseForm;
 use App\Repository\ClasseRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -13,18 +14,34 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/classe')]
-final class ClasseController extends AbstractController
+class ClasseController extends AbstractController
 {
 
     #[Route(name: 'app_classe_index', methods: ['GET'])]
-    public function index(ClasseRepository $classeRepository): Response
+    public function index(ClasseRepository $classeRepository, EntityManagerInterface $entityManager, Request $request): Response
     {
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
+
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $currentSchoolYear = null;
+        if ($schoolYearId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+        }
+
+        if ($currentSchoolYear) {
+            $classes = $entityManager->getRepository(Classe::class)->findBy(['shoolYear' => $currentSchoolYear]);
+            $classeCount = count($classes);
+        } else {
+            $classes = $classeRepository->findAll();
+            $classeCount = $classeRepository->count();
+        }
+
         return $this->render('classe/index.html.twig', [
-            'classes' => $classeRepository->findAll(),
-            'classeCount' => $classeRepository->count(),
+            'classes' => $classes,
+            'classeCount' => $classeCount,
         ]);
     }
 
@@ -34,9 +51,21 @@ final class ClasseController extends AbstractController
         $classe = new Classe();
         $form = $this->createForm(ClasseForm::class, $classe);
         $form->handleRequest($request);
-        $lastSchoolYear = $entityManager->getRepository(Classe::class)->findOneBy([], ['id' => 'DESC']);
-        if ($lastSchoolYear) {
-            $classe->setShoolYear($lastSchoolYear->getShoolYear());
+
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $currentSchoolYear = null;
+        if ($schoolYearId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+        }
+        if ($currentSchoolYear) {
+            $classe->setShoolYear($currentSchoolYear);
+        } else {
+            // Fallback to last school year if none in session
+            $lastSchoolYear = $entityManager->getRepository(SchoolYear::class)->findOneBy([], ['id' => 'DESC']);
+            if ($lastSchoolYear) {
+                $classe->setShoolYear($lastSchoolYear);
+            }
         }
 
         if ($form->isSubmitted() && $form->isValid()) {
