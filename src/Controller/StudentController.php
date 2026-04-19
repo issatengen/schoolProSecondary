@@ -176,8 +176,16 @@ final class StudentController extends AbstractController
         $registration = new Registration();
         $form->handleRequest($request);
 
+        $oldPicture = $student->getStdentPicture();
+
         $image = $form->get('stdentPicture')->getData();
         if($image){
+            if($oldPicture){
+                $path = $location . '/' . $oldPicture;
+                if(file_exists($path)){
+                    unlink($path);
+                }
+            }
             $newFileName = uniqid() . '.' . $image->guessExtension();
             $image->move($location, $newFileName);
             $student->setStdentPicture($newFileName);
@@ -211,6 +219,11 @@ final class StudentController extends AbstractController
 
                     $student->addRegistration($registration);
                 }
+            }
+            $speciality = $request->request->get('speciality');
+            if($speciality){
+                $specialityId = $entityManager->getRepository(Speciality::class)->find($speciality);
+                $student->setSpeciality($specialityId);
             }
             $entityManager->flush();
             $this->addFlash('success', 'The student has been updated successfully.');

@@ -34,6 +34,9 @@ class Installment
     #[ORM\ManyToMany(targetEntity: SpecialityClasse::class, inversedBy: 'installments')]
     private Collection $specialityClasse;
 
+    #[ORM\Column]
+    private ?int $amount = null;
+
     public function __construct()
     {
         $this->specialityClasse = new ArrayCollection();
@@ -112,6 +115,18 @@ class Installment
     public function removeSpecialityClasse(SpecialityClasse $specialityClasse): static
     {
         $this->specialityClasse->removeElement($specialityClasse);
+
+        return $this;
+    }
+
+    public function getAmount(): ?int
+    {
+        return $this->amount;
+    }
+
+    public function setAmount(int $amount): static
+    {
+        $this->amount = $amount;
 
         return $this;
     }

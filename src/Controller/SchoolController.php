@@ -64,10 +64,22 @@ final class SchoolController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'app_school_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, School $school, EntityManagerInterface $entityManager): Response
+    public function edit(
+        Request $request,
+        School $school,
+        EntityManagerInterface $entityManager,
+        #[Autowire('img/schools')] string $location
+        ): Response
     {
         $form = $this->createForm(SchoolForm::class, $school);
         $form->handleRequest($request);
+
+        $image = $form->get('logo')->getData();
+        if($image){
+            $newImage = uniqid() . '.' . $image->guessExtension();
+            $image->move($location, $newImage);
+            $school->setLogo($newImage);
+        }
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();

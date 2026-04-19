@@ -33,7 +33,9 @@
                     </tr>
                     <tr>
                         <th>Logo</th>
-                        <td>{{ school.logo }}</td>
+                        <td>
+                            <img src="{{ asset('img/schools/'~ school.logo) }}" alt="Logo" style="width: 70px">
+                        </td>
                     </tr>
                 </tbody>
             </table>

@@ -1,9 +1,24 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}New SpecialityClasse{% endblock %}
+{% block title %}LogixXYZ | New School Fee{% endblock %}
 
 {% block body %}
-    <h1>Create new SpecialityClasse</h1>
+    {% include 'partials/managementnav.html.twig' %}
+    <div class="pagetitle">
+        <h1>New School Fee</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ path('app_management') }}">{{ trans['home'] }}</a>
+                </li>
+                    <li class="breadcrumb-item">
+                    <a href="{{ path('app_speciality_classe_index') }}">School Fees</a>
+                </li>
+
+                <li class="breadcrumb-item active" aria-current="page">New School Fee</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
 
     {{ include('speciality_classe/_form.html.twig') }}
 

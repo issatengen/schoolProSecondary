@@ -31,6 +31,11 @@ class StudentForm extends AbstractType
                 'expanded' => true,
                 'multiple' => false,
             ])
+            ->add('status', ChoiceType::class, [
+                'choices' => ['Active' => 'A', 'Not Active' => 'NA'],
+                'expanded' => true,
+                'multiple' => false,
+            ])
             ->add('address')
             ->add('parentPhone')
             ->add('parentEmail')

@@ -176,7 +176,12 @@
         <li class="nav-item dropdown pe-3">
 
           <a class="nav-link nav-profile d-flex align-items-center pe-0" href="#" data-bs-toggle="dropdown" title="{{ app.user.userName ~ '. ' ~ app.user.userLastName }}">
-            <img src="{{  asset('img/profile.svg') }}" alt="Profile" class="rounded-circle border-1 border-primary">
+            {% if app.user.picture %}
+              <img src="{{  asset('img/users/' ~ app.user.picture) }}" alt="Profile" class="rounded-circle border-1 border-primary">
+            {% else %}
+              <i class="bi bi-person h3"></i>
+            {% endif %}
+
             <span class="d-none d-md-block dropdown-toggle ps-2">{{ app.user.userName|slice(0,1) ~ '. ' ~ app.user.userLastName }}</span>
           </a><!-- End Profile Iamge Icon -->
 
@@ -203,6 +208,16 @@
               <a class="dropdown-item d-flex align-items-center" href="{{ path('app_user_show', {'id': app.user.id}) }}">
                 <i class="bi bi-person"></i>
                 <span>{{ trans['my_profile'] }}</span>
+              </a>
+            </li>
+            <li>
+              <hr class="dropdown-divider">
+            </li>
+
+            <li>
+              <a class="dropdown-item d-flex align-items-center" href="{{ path('app_management') }}">
+                <i class="bi bi-bank"></i>
+                <span>Management</span>
               </a>
             </li>
             <li>

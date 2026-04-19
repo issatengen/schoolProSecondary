@@ -1,5 +1,5 @@
 
-<div class="me-5 border p-4 bg-white rounded shadow-sm">
+<div class="me-1 border p-4 bg-white rounded shadow-sm">
     {{ form_start(form) }}
         <div class="row">
             <div class=" col-md-4 ">
@@ -35,8 +35,11 @@
                 {{ form_widget(form.parentEmail, {'attr': {'class': 'form-control'}}) }}
             </div>
             <div class=" col-md-4 ">
-                <label for="speciality" class="form-label fw-bold">{{ trans['speciality'] }}</label>
-{#                {{ form_widget(form.speciality, {'attr': {'class': 'form-control'}}) }}#}
+                <label for="speciality" class="form-label fw-bold">
+                    {{ trans['speciality'] }}
+                    <span class="badge bg-info">{{ student.classe.classCode }} {{ student.speciality.specialityCode }}</span>
+                </label>
+                {{ form_widget(form.speciality, {'attr': {'class': 'form-control d-none'}}) }}
                 <select name="speciality" class="form-select">
                     {% if specialities is not empty %}
                         {% for speciality in specialities %}
@@ -58,7 +61,22 @@
             </div>
             <div class=" col-md-4 ">
                 <label for="studentPicture" id="studentPicture" class="form-label fw-bold">Photo</label>
-                {{ form_widget(form.stdentPicture, {'attr': {'class': 'form-control'}}) }}
+                {% if student.stdentPicture %}
+                    <div class="row">
+                        <div class="col-4">
+                            <img src="{{ asset('img/students/'~ student.stdentPicture) }}" alt="Logo" style="width: 100px" class="rounded-bottom shadow">
+                        </div>
+                        <div class="col-8">
+                            {{ form_widget(form.stdentPicture, {'attr': {'class': 'form-control'}}) }}
+                        </div>
+                    </div>
+                {% else %}
+                    {{ form_widget(form.stdentPicture, {'attr': {'class': 'form-control'}}) }}
+                {% endif %}
+            </div>
+            <div>
+                <label class="form-label fw-bold">Status</label>
+                {{ form_widget(form.status, {'attr': {'class': 'form-coltrol'}}) }}
             </div>
         </div>
         <hr>

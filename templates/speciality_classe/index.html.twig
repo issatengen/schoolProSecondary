@@ -1,35 +1,87 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}SpecialityClasse index{% endblock %}
+{% block title %}LogixXYZ | School fees{% endblock %}
 
 {% block body %}
-    <h1>SpecialityClasse index</h1>
+    {% include 'partials/managementnav.html.twig' %}
+    <div class="pagetitle">
+        <h1>School Fees</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ path('app_management') }}">{{ trans['home'] }}</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">School Fees</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <div class="row">
+        <div class="col-md-6 shadow-sm" title="{{ trans['search'] }}">
+            <input type="{{ trans['search'] }}" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}..." aria-label="Search in table">
+        </div>
+        <div class="col-md-4" title="Exporter">
+            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['print'] }}">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="Excel">
+                    <i class="bi bi-file-excel"></i>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <a href="{{ path('app_speciality_classe_new') }}" class="btn btn-primary shadow-sm btn-sm hover" title="New payment">
+                <i class="bi bi-database-add"></i>
+                {{ trans['add'] }}
+            </a>
+        </div>
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Id</th>
-                <th>Fees</th>
-                <th>actions</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for speciality_classe in speciality_classes %}
-            <tr>
-                <td>{{ speciality_classe.id }}</td>
-                <td>{{ speciality_classe.fees }}</td>
-                <td>
-                    <a href="{{ path('app_speciality_classe_show', {'id': speciality_classe.id}) }}">show</a>
-                    <a href="{{ path('app_speciality_classe_edit', {'id': speciality_classe.id}) }}">edit</a>
-                </td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="3">no records found</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+    </div>
+    <hr>
+
+    <div class="bg-white p-4 rounded shadow-sm">
+        <table class="table datatable table-bordered table-hover table-sm table-responsive" id="table">
+            <thead>
+                <tr>
+                    <th>Classe/Spécialité</th>
+                    <th>Frais totaux</th>
+                    <th>Échéances</th>
+                    <th>Montant par échéance</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for speciality_classe in speciality_classes %}
+                    {% for installment in speciality_classe.installments %}
+                        <tr>
+                            <td>{{ speciality_classe.classe.classCode ~ ' ' ~ speciality_classe.speciality.specialityCode }}</td>
+                            <td>{{ speciality_classe.fees|number_format(2, ',', ' ') }} FCFA</td>
+                            <td>{{ installment.code }} - {{ installment.label }}</td>
+                            <td>{{ installment.amount|number_format(2, ',', ' ') }} FCFA</td>
+                            <td>
+                                <a href="{{ path('app_speciality_classe_show', {'id': speciality_classe.id}) }}">show</a>
+                                <a href="{{ path('app_speciality_classe_edit', {'id': speciality_classe.id}) }}">edit</a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td>{{ speciality_classe.classe.classCode ~ ' ' ~ speciality_classe.speciality.specialityCode }}</td>
+                            <td>{{ speciality_classe.fees|number_format(2, ',', ' ') }} FCFA</td>
+                            <td colspan="2">Aucune échéance configurée</td>
+                            <td>
+                                <a href="{{ path('app_speciality_classe_show', {'id': speciality_classe.id}) }}">show</a>
+                                <a href="{{ path('app_speciality_classe_edit', {'id': speciality_classe.id}) }}">edit</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5">Aucun enregistrement trouvé</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 
     <a href="{{ path('app_speciality_classe_new') }}">Create new</a>
 {% endblock %}

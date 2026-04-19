@@ -3,7 +3,21 @@
 {% block title %}Edit Installment{% endblock %}
 
 {% block body %}
-    <h1>Edit Installment</h1>
+    {% include 'partials/managementnav.html.twig' %}
+    <div class="pagetitle">
+        <h1>Edit Installment</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ path('app_management') }}">{{ trans['home'] }}</a>
+                </li>
+                <li class="breadcrumb-item" aria-current="page">
+                    <a href="{{ path('app_installment_index') }}">Installments</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">{{ trans['edit'] }}</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
 
     {{ include('installment/_form.html.twig', {'button_label': 'Update'}) }}
 

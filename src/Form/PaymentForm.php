@@ -3,7 +3,6 @@
 namespace App\Form;
 
 use App\Entity\Payment;
-use App\Entity\Registration;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -16,11 +15,6 @@ class PaymentForm extends AbstractType
         $builder
             ->add('date')
             ->add('amount')
-            ->add('registration', EntityType::class, [
-                'class' => Registration::class,
-                'choice_label' => 'id',
-                'multiple' => true,
-            ])
         ;
     }
 

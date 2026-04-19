@@ -3,12 +3,13 @@
 {% block title %}LogixXYZ | registrations{% endblock %}
 
 {% block body %}
+{% include 'partials/managementnav.html.twig' %}
     <div class="pagetitle">
         <h1>Registrations</h1>
         <nav>
             <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">Home</a></li>
-            <li class="breadcrumb-item active">Registrations</li>
+                <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+                <li class="breadcrumb-item active">Registrations</li>
             </ol>
         </nav>
     </div><!-- End Page Title -->
@@ -57,6 +58,9 @@
                         </a>
                         <a href="{{ path('app_registration_edit', {'id': registration.id}) }}" class="btn btn-primary btn-sm">
                             <i class="bi bi-pencil"></i>
+                        </a>
+                        <a href="{{ path('app_payment_view',{'id': registration.id})}}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-cash"></i>
                         </a>
                     </td>
                 </tr>

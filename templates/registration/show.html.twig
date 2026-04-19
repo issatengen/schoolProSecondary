@@ -3,7 +3,19 @@
 {% block title %}Registration{% endblock %}
 
 {% block body %}
-    <h1>Registration</h1>
+{% include 'partials/managementnav.html.twig' %}
+    <div class="pagetitle">
+        <h1>Registration: {{ registration.student.studentName ~ ' ' ~ registration.student.studentLastName }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_registration_index') }}">Registrations</a></li>
+            <li class="breadcrumb-item active">
+                {{ registration.student.studentName ~ ' ' ~ registration.student.studentLastName ~ ' - ' ~ registration.student.classe.classCode ~ ' ' ~ registration.student.speciality.specialityCode }}
+            </li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
 
     <table class="table">
         <tbody>

@@ -1,0 +1,81 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogixXYZ | Management{% endblock %}
+
+{% block body %}
+{% include 'partials/managementnav.html.twig' %}
+<div class="container py-4">
+    <div class="pagetitle">
+        <h1>{{ trans['dashboard'] }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item active">
+                    <a href="{{ path('app_management') }}">{{ trans['home'] }}</a>
+                </li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+
+    <div class="row g-4">
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-secondary mb-2">School fees</h6>
+                    <h2 class="fw-bold">{{ schoolFeesCount }}</h2>
+                    <p class="mb-2 text-muted">Total fee records</p>
+                    <p class="small mb-3">Total fees amount: <strong>{{ schoolFeesTotal|number_format(0, ',', ' ') }} CFA</strong></p>
+                    <a href="{{ path('app_speciality_classe_index') }}" class="btn btn-sm btn-primary">Manage fees</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-secondary mb-2">Payments</h6>
+                    <h2 class="fw-bold">{{ paymentsCount }}</h2>
+                    <p class="mb-2 text-muted">Recorded payments</p>
+                    <p class="small mb-3">Total paid: <strong>{{ paymentsTotal|number_format(0, ',', ' ') }} CFA</strong></p>
+                    <a href="{{ path('app_payment_index') }}" class="btn btn-sm btn-primary">View payments</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-secondary mb-2">Deductions</h6>
+                    <h2 class="fw-bold">{{ deductionsCount }}</h2>
+                    <p class="mb-2 text-muted">Deduction records</p>
+                    <p class="small mb-3">Total deductions: <strong>{{ deductionsTotal|number_format(0, ',', ' ') }} CFA</strong></p>
+                    <a href="{{ path('app_deduction_index') }}" class="btn btn-sm btn-primary">Manage deductions</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-secondary mb-2">Installments</h6>
+                    <h2 class="fw-bold">{{ installmentsCount }}</h2>
+                    <p class="mb-2 text-muted">Installment periods</p>
+                    <p class="small mb-3">Update installment schedules and assignments.</p>
+                    <a href="{{ path('app_installment_index') }}" class="btn btn-sm btn-primary">View installments</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-4 shadow-sm">
+        <div class="card-body">
+            <h5 class="card-title mb-3">Quick actions</h5>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ path('app_speciality_classe_new') }}" class="btn btn-outline-primary btn-sm">New fee entry</a>
+                <a href="{{ path('app_payment_new') }}" class="btn btn-outline-primary btn-sm">New payment</a>
+                <a href="{{ path('app_deduction_new') }}" class="btn btn-outline-primary btn-sm">New deduction</a>
+                <a href="{{ path('app_installment_new') }}" class="btn btn-outline-primary btn-sm">New installment</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

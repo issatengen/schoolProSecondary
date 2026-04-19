@@ -33,6 +33,7 @@ class SchoolForm extends AbstractType
                     ])
                 ],
                 'required' => false,
+                'mapped' => false,
             ])
             ->add('users', EntityType::class, [
                 'class' => User::class,

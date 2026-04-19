@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Payment;
 use App\Form\PaymentForm;
 use App\Repository\PaymentRepository;
+use App\Entity\Registration;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -29,6 +30,14 @@ final class PaymentController extends AbstractController
         $form = $this->createForm(PaymentForm::class, $payment);
         $form->handleRequest($request);
 
+        $registration = $request->request->get('registration');
+        if ($registration) {
+            $registrationEntity = $entityManager->getRepository(Registration::class)->find($registration);
+            if ($registrationEntity) {
+                $payment->addRegistration($registrationEntity);
+            }
+        }
+
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->persist($payment);
             $entityManager->flush();
@@ -39,6 +48,7 @@ final class PaymentController extends AbstractController
         return $this->render('payment/new.html.twig', [
             'payment' => $payment,
             'form' => $form,
+            'registrations' => $entityManager->getRepository(Registration::class)->findAll(),
         ]);
     }
 
@@ -77,5 +87,83 @@ final class PaymentController extends AbstractController
         }
 
         return $this->redirectToRoute('app_payment_index', [], Response::HTTP_SEE_OTHER);
+    }
+    #[Route('/view/{id}', name: 'app_payment_view', methods: ['GET'])]
+    public function view($id, EntityManagerInterface $entityManager, Request $request): Response
+    {
+        $registrationId = $entityManager->getRepository(Registration::class)->find($id);
+        
+        if (!$registrationId) {
+            throw $this->createNotFoundException('Registration not found');
+        }
+        
+        $payments = $entityManager->createQuery('
+            SELECT p FROM App\Entity\Payment p 
+            JOIN p.registration r 
+            WHERE r.id = :registrationId
+        ')
+            ->setParameter('registrationId', $registrationId->getId())
+            ->getResult();
+            
+        $queryTotalPaid = $entityManager->createQuery('
+            SELECT SUM(p.amount) 
+            FROM App\Entity\Payment p 
+            JOIN p.registration r 
+            WHERE r.id = :registrationId
+        ')
+            ->setParameter('registrationId', $registrationId->getId())
+            ->getSingleScalarResult();
+            
+        $totalPaid = $queryTotalPaid ? (float)$queryTotalPaid : 0;
+
+        $schoolFees = $entityManager->createQuery('
+            SELECT SUM(sc.fees) 
+            FROM App\Entity\SpecialityClasse sc 
+            JOIN sc.classe c
+            JOIN c.students s
+            JOIN s.registrations r
+            WHERE r.id = :registrationId
+        ')
+            ->setParameter('registrationId', $registrationId->getId())
+            ->getSingleScalarResult();
+
+        $schoolFees = $schoolFees ? (int)$schoolFees : 0;
+
+        return $this->render('payment/view.html.twig', [
+            'payments' => $payments,
+            'totalPaid' => $totalPaid,
+            'registration' => $registrationId,
+            'schoolFees' => $schoolFees,
+            'balance' => $schoolFees - $totalPaid,
+        ]);
+    }
+    #[Route('/new/{id}', name: 'app_payment_newPayment', methods: ['GET', 'POST'])]
+    public function newPayment(Request $request, EntityManagerInterface $entityManager, $id): Response
+    {
+        $registration = $entityManager->getRepository(Registration::class)->find($id);
+
+        if (!$registration) {
+            throw $this->createNotFoundException('Registration not found');
+        }
+
+        $payment = new Payment();
+        $form = $this->createForm(PaymentForm::class, $payment);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $payment->addRegistration($registration);
+            $entityManager->persist($payment);
+            $entityManager->flush();
+
+            return $this->redirectToRoute('app_payment_index', [], Response::HTTP_SEE_OTHER);
+            return $this->addFlash('success', 'Payment created successfully!');
+        }
+
+        return $this->render('payment/newPayment.html.twig', [
+            'payment' => $payment,
+            'form' => $form,
+            'registration' => $registration,
+        ]);
+
     }
 }

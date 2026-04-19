@@ -70,6 +70,14 @@ class Payment
         return $this->registration;
     }
 
+    public function setRegistration(Collection $registration): static
+    {
+        $this->registration = $registration;
+
+        return $this;
+    }
+
+
     public function addRegistration(Registration $registration): static
     {
         if (!$this->registration->contains($registration)) {

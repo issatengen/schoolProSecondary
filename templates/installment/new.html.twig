@@ -1,9 +1,20 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}New Installment{% endblock %}
+{% block title %}LogixXYZ | New Installment{% endblock %}
 
 {% block body %}
-    <h1>Create new Installment</h1>
+    {% include 'partials/managementnav.html.twig' %}
+    <div class="pagetitle">
+        <h1>New installment</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ path('app_management') }}">{{ trans['home'] }}</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">New Installment</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
 
     {{ include('installment/_form.html.twig') }}
 

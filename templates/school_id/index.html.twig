@@ -18,6 +18,19 @@
         cursor: pointer;
     }
 
+    .signature-button {
+        display: inline-block;
+        margin: 20px 10px;
+        padding: 10px 18px;
+        background: #28a745;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
     .id-card {
         width: 8.4cm;
         height: 5.6cm;
@@ -28,7 +41,8 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+
+        background-image: url('assets/images/id-card-background.png'); background-repeat: repeat;
         box-shadow: 0 4px 8px rgba(0,0,0,0.1);
         font-family: Arial, sans-serif;
         box-sizing: border-box;
@@ -137,8 +151,9 @@
             display: none;
         }
 
-        body {
-            margin: 0;
+    .signature-button {
+        display: none;
+    }
             padding: 0;
         }
 
@@ -176,6 +191,45 @@
             size: A4 portrait;
         }
     }
+</style>
+
+<style>
+/* Modal styles */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.4);
+}
+
+.modal-content {
+    background-color: #fefefe;
+    margin: 15% auto;
+    padding: 20px;
+    border: 1px solid #888;
+    width: 80%;
+    max-width: 500px;
+    border-radius: 10px;
+}
+
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close:hover,
+.close:focus {
+    color: black;
+    text-decoration: none;
+}
 </style>
 {% endblock %}
 
@@ -218,7 +272,7 @@
         <div class="school-name" style="text-align: center; font-size: 14px; margin-bottom: 4px;">
             {{ student.classe.school.name }}
         </div>
-        <h4 style="text-align: center; font-size: 12px; background-color: orange; color: white; padding: 2px; border-radius: 5px; margin: 0 0 8px; font-weight: bold;">
+        <h4 style="text-align: center; font-size: 12px; background-color: orange; color: white; padding: 2px; border-radius: 0px; margin: 0 0 8px; font-weight: bold;">
             CARTE D'IDENTITÉ SCOLAIRE / SCHOOL ID CARD
         </h4>
         <div class="id-card-body">
@@ -234,27 +288,30 @@
             <div class="info-section">
                 <div class="student-name">{{ student.studentName }} {{ student.studentLastName }}</div>
                 <div class="info-item">
-                    <span class="label">Class:</span> <span class="value">{{ student.classe.classLabel }}</span>
+                    {# class and speciality #}
+                    <span class="label">Class:</span> <span class="value fw-bold text-uppercase">{{ student.classe.classLabel }} - {{ student.speciality.specialityLabel }}</span>
                 </div>
-                <div class="info-item">
-                    <span class="label">Academic Year:</span> <span class="value">{{ student.classe.shoolYear.schoolYearLabel }}</span>
+                <div class="info-item" style="display: flex;">
+                    <span class="label">Academic Year: </span> <span class="value fw-bold text-uppercase"> {{ student.classe.shoolYear.schoolYearLabel }}</span>
+                    <img id="signature-image-{{ loop.index }}" src="" alt="Signature" class="signature-image" style="display: none; width: 100px; height: 30px; color: #270870;">
                 </div>
                 <div class="info-item">
                     <span class="label">Born on:</span>
-                    <span class="value">{{ student.dateOfBirth ? student.dateOfBirth|date('d/m/Y') : 'N/A' }}</span>
+                    <span class="value fw-bold text-uppercase">{{ student.dateOfBirth ? student.dateOfBirth|date('d/m/Y') : 'N/A' }}</span>
                     at
-                    <span class="value">{{ student.address ?: 'N/A' }}</span>
+                    <span class="value fw-bold text-uppercase">{{ student.address ?: 'N/A' }}</span>
                 </div>
                 <div class="info-item">
                     <span class="label">Matricule:</span>
-                    <span class="value">{{ student.matricule ?: 'N/A' }}</span>
+                    <span class="value fw-bold text-uppercase">{{ student.matricule ?: 'N/A' }}</span>
                 </div>
                 <div class="info-item">
                     <span class="label">Delivered on:</span>
-                    <span class="value">{{ "now"|date('d/m/Y') }}</span>
+                    <span class="value fw-bold text-uppercase">{{ "now"|date('d/m/Y') }}</span>
                 </div>
             </div>
         </div>
+        
     </div>
     {% if loop.index % 10 == 0 and not loop.last %}
         <div class="page-break"></div>
@@ -262,4 +319,76 @@
     {% endfor %}
     </div>
 </div>
+
+<!-- Modal for Signature -->
+<div id="signature-modal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeSignatureModal()">&times;</span>
+        <h2>Créer une Signature Numérique</h2>
+        <canvas id="signature-canvas" width="400" height="200" style="border: 1px solid #000;"></canvas>
+        <br>
+        <button onclick="clearSignature()">Effacer</button>
+        <button onclick="saveSignature()">Sauvegarder</button>
+    </div>
+</div>
+
+<script>
+    let signatureDataURL = '';
+
+    function openSignatureModal() {
+        document.getElementById('signature-modal').style.display = 'block';
+    }
+
+    function closeSignatureModal() {
+        document.getElementById('signature-modal').style.display = 'none';
+    }
+
+    const canvas = document.getElementById('signature-canvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', stopDrawing);
+    canvas.addEventListener('mouseout', stopDrawing);
+
+    function startDrawing(e) {
+        drawing = true;
+        ctx.beginPath();
+        ctx.moveTo(e.offsetX, e.offsetY);
+    }
+
+    function draw(e) {
+        if (!drawing) return;
+        ctx.lineTo(e.offsetX, e.offsetY);
+        ctx.stroke();
+    }
+
+    function stopDrawing() {
+        drawing = false;
+    }
+
+    function clearSignature() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function saveSignature() {
+        signatureDataURL = canvas.toDataURL();
+        // Display on all cards
+        const signatureImages = document.querySelectorAll('.signature-image');
+        signatureImages.forEach(img => {
+            img.src = signatureDataURL;
+            img.style.display = 'block';
+        });
+        closeSignatureModal();
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('signature-modal');
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    }
+</script>
 {% endblock %}

@@ -1,41 +1,80 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Installment index{% endblock %}
+{% block title %}LogixXYZ | Installments{% endblock %}
 
 {% block body %}
-    <h1>Installment index</h1>
+    {% include 'partials/managementnav.html.twig' %}
+    <div class="pagetitle">
+        <h1>Installments</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ path('app_management') }}">{{ trans['home'] }}</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">Installments</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <div class="row">
+        <div class="col-md-6 shadow-sm" title="{{ trans['search'] }}">
+            <input type="{{ trans['search'] }}" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}..." aria-label="Search in table">
+        </div>
+        <div class="col-md-4" title="Exporter">
+            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['print'] }}">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="#" class="btn btn-outline-secondary btn-group-sm" title="Excel">
+                    <i class="bi bi-file-excel"></i>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <a href="{{ path('app_installment_new') }}" class="btn btn-primary shadow-sm btn-sm hover" title="New payment">
+                <i class="bi bi-database-add"></i>
+                {{ trans['add'] }}
+            </a>
+        </div>
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Id</th>
-                <th>Code</th>
-                <th>Label</th>
-                <th>StartDate</th>
-                <th>EndDate</th>
-                <th>actions</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for installment in installments %}
-            <tr>
-                <td>{{ installment.id }}</td>
-                <td>{{ installment.code }}</td>
-                <td>{{ installment.label }}</td>
-                <td>{{ installment.startDate ? installment.startDate|date('Y-m-d') : '' }}</td>
-                <td>{{ installment.endDate ? installment.endDate|date('Y-m-d') : '' }}</td>
-                <td>
-                    <a href="{{ path('app_installment_show', {'id': installment.id}) }}">show</a>
-                    <a href="{{ path('app_installment_edit', {'id': installment.id}) }}">edit</a>
-                </td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="6">no records found</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+    </div>
+    <hr>
+    <div class="bg-white p-4 rounded shadow-sm">
+        <table class="table datatable table-sm" id="table">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Amount</th>
+                    <th>{{ trans['label'] }}</th>
+                    <th>StartDate</th>
+                    <th>EndDate</th>
+                    <th>actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for installment in installments %}
+                <tr>
+                    <td>{{ installment.code }}</td>
+                    <td>{{ installment.amount|number_format(2, ',', ' ') }} FCFA</td>
+                    <td>{{ installment.label }}</td>
+                    <td>{{ installment.startDate ? installment.startDate|date('Y-m-d') : '' }}</td>
+                    <td>{{ installment.endDate ? installment.endDate|date('Y-m-d') : '' }}</td>
+                    <td>
+                        <a href="{{ path('app_installment_show', {'id': installment.id}) }}" class="btn btn-info btn-sm">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{{ path('app_installment_edit', {'id': installment.id}) }}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6">no records found</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
 
     <a href="{{ path('app_installment_new') }}">Create new</a>
 {% endblock %}

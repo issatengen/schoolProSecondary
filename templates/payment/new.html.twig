@@ -1,11 +1,26 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}New Payment{% endblock %}
+{% block title %}LogixXYZ | New Payment{% endblock %}
 
 {% block body %}
-    <h1>Create new Payment</h1>
+    {% include 'partials/managementnav.html.twig' %}
+    <div class="pagetitle">
+        <h1>New Payment</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ path('app_management') }}">{{ trans['home'] }}</a>
+                </li>
+                <li class="breadcrumb-item" aria-current="page">Payments</li>
+                <li class="breadcrumb-item active" aria-current="page">New Payment</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
 
-    {{ include('payment/_form.html.twig') }}
+    {{ include('payment/_form.html.twig', {'button_label': trans['save'] }) }}
 
-    <a href="{{ path('app_payment_index') }}">back to list</a>
+    <a href="{{ path('app_payment_index') }}" class="btn btn-secondary btn-sm mt-2">
+        <i class="bi bi-arrow-left"></i> 
+        back to list
+    </a>
 {% endblock %}
