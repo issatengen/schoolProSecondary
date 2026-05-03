@@ -1,7 +1,7 @@
-<nav class="navbar navbar-expand-lg navbar-light bg-white border rounded shadow-sm mb-1 sticky-top col-10 ms-2">
+<nav class="navbar navbar-expand-lg navbar-light bg-white rounded mb-0 sticky-top col-10 ms-2">
     <div class="container-fluid px-3">
-        <a class="navbar-brand fw-bold d-none d-lg-block" href="{{ path('app_management') }}">
-            <i class="bi bi-bank me-1"></i>Management
+        <a class="navbar-brand fw-bold d-none d-lg-block text-primary-emphasis" href="{{ path('app_management') }}">
+            <i class="bi bi-bank me-1"></i>Finance Manager
         </a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#managementNavbar"
@@ -10,11 +10,11 @@
         </button>
 
         <div class="collapse navbar-collapse" id="managementNavbar">
-            <ul class="navbar-nav me-auto mb-1 mb-lg-0">
+            <ul class="navbar-nav me-auto mb-0 mb-lg-0">
                 <li class="nav-item ms-3">
                     <a class="nav-link shadow-sm rounded {% if app.request.attributes.get('_route') == 'app_management' %}active bg-light text-primary fw-bold border{% endif %}"
-                        href="{{ path('app_management') }}" title="Dashboard">
-                        <i class="bi bi-speedometer2 h3"></i>
+                        href="{{ path('app_management') }}" title="{{ trans['dashboard'] }}">
+                        <i class="bi bi-speedometer2 h5"></i>
                         {% if app.request.attributes.get('_route') == 'app_management' %}
                             <span class="d-lg-none ms-2">Dashboard</span>
                         {% endif %}
@@ -22,8 +22,8 @@
                 </li>
                 <li class="nav-item ms-3">
                     <a class="nav-link shadow-sm rounded {% if app.request.attributes.get('_route') starts with 'app_speciality_classe' %}active bg-light text-primary fw-bold border{% endif %}"
-                        href="{{ path('app_speciality_classe_index') }}" title="Manage school fees">
-                        <i class="bi bi-currency-dollar h3"></i>
+                        href="{{ path('app_speciality_classe_index') }}" title=" {{ trans['school_fees'] }} ">
+                        <i class="bi bi-currency-dollar h5"></i>
                         {% if app.request.attributes.get('_route') starts with 'app_speciality_classe' %}
                             <span class="d-lg-none ms-2">School fees</span>
                         {% endif %}
@@ -31,8 +31,8 @@
                 </li>
                 <li class="nav-item ms-3">
                     <a class="nav-link shadow-sm rounded {% if app.request.attributes.get('_route') starts with 'app_payment' %}active bg-light text-primary fw-bold border{% endif %}"
-                        href="{{ path('app_payment_index') }}" title="Manage payments">
-                        <i class="bi bi-credit-card-fill h3"></i>
+                        href="{{ path('app_payment_index') }}" title="{{ trans['payment'] }}s">
+                        <i class="bi bi-credit-card-fill h5"></i>
                         {% if app.request.attributes.get('_route') starts with 'app_payment' %}
                             <span class="d-lg-none ms-2">Payments</span>
                         {% endif %}
@@ -40,8 +40,8 @@
                 </li>
                 <li class="nav-item ms-3">
                     <a class="nav-link shadow-sm rounded {% if app.request.attributes.get('_route') starts with 'app_deduction' %}active bg-light text-primary fw-bold border{% endif %}"
-                        href="{{ path('app_deduction_index') }}" title="Manage deductions">
-                        <i class="bi bi-bag-fill h3"></i>
+                        href="{{ path('app_deduction_index') }}" title="{{ trans['reduction'] }}s">
+                        <i class="bi bi-plus-slash-minus h5"></i>
                         {% if app.request.attributes.get('_route') starts with 'app_deduction' %}
                             <span class="d-lg-none ms-2">Deductions</span>
                         {% endif %}
@@ -49,17 +49,26 @@
                 </li>
                 <li class="nav-item ms-3">
                     <a class="nav-link shadow-sm rounded {% if app.request.attributes.get('_route') starts with 'app_installment' %}active bg-light text-primary fw-bold border{% endif %}"
-                        href="{{ path('app_installment_index') }}" title="Manage installments">
-                        <i class="bi bi-wallet-fill h3"></i>
+                        href="{{ path('app_installment_index') }}" title="{{ trans['instalment'] }}s">
+                        <i class="bi bi-wallet-fill h5"></i>
                         {% if app.request.attributes.get('_route') starts with 'app_installment' %}
                             <span class="d-lg-none ms-2">Installments</span>
                         {% endif %}
                     </a>
                 </li>
                 <li class="nav-item ms-3">
+                    <a class="nav-link shadow-sm rounded {% if app.request.attributes.get('_route') starts with 'app_student' %}active bg-light text-primary fw-bold border{% endif %}"
+                        href="{{ path('app_student_index') }}" title="{{ trans['student'] }}s">
+                        <i class="bi bi-people-fill  h5"></i>
+                        {% if app.request.attributes.get('_route') starts with 'app_student' %}
+                            <span class="d-lg-none ms-2">Students</span>
+                        {% endif %}
+                    </a>
+                </li>
+                <li class="nav-item ms-3">
                     <a class="nav-link shadow-sm rounded {% if app.request.attributes.get('_route') starts with 'app_registration' %}active bg-light text-primary fw-bold border{% endif %}"
-                        href="{{ path('app_registration_index') }}" title="Manage registrations">
-                        <i class="bi bi-people-fill  h3"></i>
+                        href="{{ path('app_registration_index') }}" title="{{ trans['registration'] }}s">
+                        <i class="bi bi-person-fill-check  h5"></i>
                         {% if app.request.attributes.get('_route') starts with 'app_registration' %}
                             <span class="d-lg-none ms-2">Registrations</span>
                         {% endif %}

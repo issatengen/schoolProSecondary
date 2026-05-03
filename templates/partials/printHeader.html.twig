@@ -1,0 +1,16 @@
+{# Document header #}
+<div class="row" id="printHeader">
+    {% for school in app.user.school %}
+        {% if school.logo %}
+            <div class="col-sm-4 mb-0">
+                <img src="{{ asset('img/schools/' ~ school.logo) }}" alt="Logo" class="img-fluid rounded-circle" style="max-height: 40px;">
+            </div>
+        {% endif %}
+        <div class="col-sm-8">
+            {# school name #}
+            <h4 class="">{{ school.name }}</h3>
+            {# school address #}
+            <p class="">{{ school.address }}</p>
+        </div>
+    {% endfor %}
+</div>

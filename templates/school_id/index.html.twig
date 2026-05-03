@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LogixXYZ | School ID Cards{% endblock %}
+{% block title %}LogixXYZ | School ID Cards {{ classe.classLabel }}{% endblock %}
 
 {% block stylesheets %}
 {{ parent() }}
@@ -53,7 +53,6 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 3px;
     }
 
     .school-logo {
@@ -105,7 +104,7 @@
         font-size: 11px;
         font-weight: bold;
         color: #000;
-        margin-bottom: 3px;
+        margin-bottom: 1px;
     }
 
     .info-item {
@@ -194,42 +193,42 @@
 </style>
 
 <style>
-/* Modal styles */
-.modal {
-    display: none;
-    position: fixed;
-    z-index: 1000;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    overflow: auto;
-    background-color: rgba(0,0,0,0.4);
-}
+    /* Modal styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0,0,0,0.4);
+    }
 
-.modal-content {
-    background-color: #fefefe;
-    margin: 15% auto;
-    padding: 20px;
-    border: 1px solid #888;
-    width: 80%;
-    max-width: 500px;
-    border-radius: 10px;
-}
+    .modal-content {
+        background-color: #fefefe;
+        margin: 15% auto;
+        padding: 20px;
+        border: 1px solid #888;
+        width: 80%;
+        max-width: 500px;
+        border-radius: 10px;
+    }
 
-.close {
-    color: #aaa;
-    float: right;
-    font-size: 28px;
-    font-weight: bold;
-    cursor: pointer;
-}
+    .close {
+        color: #aaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+    }
 
-.close:hover,
-.close:focus {
+    .close:hover,
+    .close:focus {
     color: black;
     text-decoration: none;
-}
+    }
 </style>
 {% endblock %}
 
@@ -240,7 +239,7 @@
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="#">{{ trans['home'] }}</a></li>
             <li class="breadcrumb-item"><a href="{{ path('app_classe_show', {'id': classe.id}) }} "></a> {{ classe.classLabel }}</li>
-            <li class="breadcrumb-item active"> School ID</li>
+            <li class="breadcrumb-item active"> School ID {{ classe.classCode }}</li>
         </ol>
         <div class="d-flex justify-content-end">
             <button class="print-button" onclick="window.print()">Print ID Cards</button>
@@ -253,69 +252,66 @@
 <div class="printable-area">
     <div class="id-cards-container">
         {% for student in students %} 
-    <div class="id-card">
-        <div class="id-card-header">
-            <div style="font-size: 8px; font-weight: bold; text-align: center; margin-right: 10px;">
-                RÉPUBLIQUE DU CAMEROUN<br>
-                <span style="font-size: 7px;">PAIX - TRAVAIL - PATRIE</span>
-            </div>
-            <div>
-                {% if student.classe.school.logo %}
-                    <img src="{{ asset('img/schools/' ~ student.classe.school.logo) }}" alt="School Logo" class="school-logo">
-                {% endif %}
-            </div>
-            <div style="font-size: 8px; font-weight: bold; text-align: center;">
-                REPUBLIC OF CAMEROON <br>
-                <span style="font-size: 7px;">PEACE - WORK - FATHERLAND</span>
-            </div>
-        </div>
-        <div class="school-name" style="text-align: center; font-size: 14px; margin-bottom: 4px;">
-            {{ student.classe.school.name }}
-        </div>
-        <h4 style="text-align: center; font-size: 12px; background-color: orange; color: white; padding: 2px; border-radius: 0px; margin: 0 0 8px; font-weight: bold;">
-            CARTE D'IDENTITÉ SCOLAIRE / SCHOOL ID CARD
-        </h4>
-        <div class="id-card-body">
-            <div class="photo-section">
-                {% if student.stdentPicture %}
-                    <img src="{{ asset('img/students/' ~ student.stdentPicture) }}" alt="Student Photo" class="student-photo">
-                {% elseif student.sex is defined and student.sex|upper == 'F' %}
-                    <img src="{{ asset('img/female_avatar.JPG') }}" alt="Female Avatar" class="student-photo">
-                {% else %}
-                    <img src="{{ asset('img/male_avatar.JPG') }}" alt="Male Avatar" class="student-photo">
-                {% endif %}
-            </div>
-            <div class="info-section">
-                <div class="student-name">{{ student.studentName }} {{ student.studentLastName }}</div>
-                <div class="info-item">
-                    {# class and speciality #}
-                    <span class="label">Class:</span> <span class="value fw-bold text-uppercase">{{ student.classe.classLabel }} - {{ student.speciality.specialityLabel }}</span>
+            {% if student.stdentPicture %}
+                <div class="id-card">
+                    <div class="id-card-header">
+                        <div style="font-size: 8px; font-weight: bold; text-align: center; margin-right: 10px;">
+                            RÉPUBLIQUE DU CAMEROUN<br>
+                            <span style="font-size: 7px;">PAIX - TRAVAIL - PATRIE</span>
+                        </div>
+                        <div>
+                            {% if student.classe.school.logo %}
+                                <img src="{{ asset('img/schools/' ~ student.classe.school.logo) }}" alt="School Logo" class="school-logo">
+                            {% endif %}
+                        </div>
+                        <div style="font-size: 8px; font-weight: bold; text-align: center;">
+                            REPUBLIC OF CAMEROON <br>
+                            <span style="font-size: 7px;">PEACE - WORK - FATHERLAND</span>
+                        </div>
+                    </div>
+                    <div class="school-name" style="text-align: center; font-size: 14px;">
+                        {{ student.classe.school.name }}
+                    </div>
+                    <h4 style="text-align: center; font-size: 12px; background-color: orange; color: white; padding: 2px; border-radius: 0px; margin: 0 0 8px; font-weight: bold;">
+                        CARTE D'IDENTITÉ SCOLAIRE / SCHOOL ID CARD
+                    </h4>
+                    <div class="id-card-body">
+                        <div class="photo-section">
+                            <img src="{{ asset('img/students/' ~ student.stdentPicture) }}" alt="Student Photo" class="student-photo">
+                        </div>
+                        <div class="info-section">
+                            <div class="student-name">{{ student.studentName }} {{ student.studentLastName|slice(0,16) }}</div>
+                            <div class="info-item">
+                                {# class and speciality #}
+                                <span class="label"> {{ trans['class'] }} :</span> <span class="value fw-bold text-uppercase">{{ student.classe.classLabel }} - {{ student.speciality.specialityLabel }}</span>
+                            </div>
+                            <div class="info-item" style="display: flex;">
+                                <span class="label">{{ trans['school_year'] }}: </span> <span class="value fw-bold text-uppercase"> {{ student.classe.shoolYear.schoolYearLabel }}</span>
+                                <img id="signature-image-{{ loop.index }}" src="" alt="Signature" class="signature-image" style="display: none; width: 100px; height: 30px; color: #270870;">
+                            </div>
+                            <div class="info-item">
+                                <span class="label">{{ trans['born_on'] }}:</span>
+                                <span class="value fw-bold text-uppercase">{{ student.dateOfBirth ? student.dateOfBirth|date('d/m/Y') : 'N/A' }}</span>
+                                at
+                                <span class="value fw-bold text-uppercase">{{ student.placeOfBirth ?: 'N/A' }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Matricule: </span>
+                                <span class="value fw-bold text-uppercase">{{ student.matricule ?: 'N/A' }}</span>
+                            </div>
+                            <div class="text-danger">
+                                <span class="label">{{ trans['delivered_on'] }}:</span>
+                                <span class="value text-danger fw-bold text-uppercase">{{ "now"|date('d/m/Y') }}</span>
+                            </div>
+                            {% if student.classe.school.stamp %}
+                                <img src="{{ asset('img/schools/' ~ student.classe.school.stamp) }}" alt="Principal Stamp" style="width:80px; margin-top:-68px; margin-left:130px" >
+                            {% endif %}
+                        </div>
+                    </div>
+                    
                 </div>
-                <div class="info-item" style="display: flex;">
-                    <span class="label">Academic Year: </span> <span class="value fw-bold text-uppercase"> {{ student.classe.shoolYear.schoolYearLabel }}</span>
-                    <img id="signature-image-{{ loop.index }}" src="" alt="Signature" class="signature-image" style="display: none; width: 100px; height: 30px; color: #270870;">
-                </div>
-                <div class="info-item">
-                    <span class="label">Born on:</span>
-                    <span class="value fw-bold text-uppercase">{{ student.dateOfBirth ? student.dateOfBirth|date('d/m/Y') : 'N/A' }}</span>
-                    at
-                    <span class="value fw-bold text-uppercase">{{ student.address ?: 'N/A' }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="label">Matricule:</span>
-                    <span class="value fw-bold text-uppercase">{{ student.matricule ?: 'N/A' }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="label">Delivered on:</span>
-                    <span class="value fw-bold text-uppercase">{{ "now"|date('d/m/Y') }}</span>
-                </div>
-            </div>
-        </div>
-        
-    </div>
-    {% if loop.index % 10 == 0 and not loop.last %}
-        <div class="page-break"></div>
-    {% endif %}
+            {% endif %}
+            
     {% endfor %}
     </div>
 </div>

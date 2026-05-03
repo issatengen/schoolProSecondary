@@ -19,6 +19,10 @@
                 {{ form_widget(form.dateOfBirth, {'attr': {'class': 'form-control'}}) }}
             </div>
             <div class=" col-md-4 ">
+                <label for="placeOfBirth" class="form-label fw-bold">{{ trans['placeOfBirth'] }}</label>
+                {{ form_widget(form.placeOfBirth, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-4 ">
                 <label for="sex" class="form-label fw-bold">{{ trans['sex'] }}</label>
                 {{ form_widget(form.sex, {'attr': {'class': 'form-control'}}) }}
             </div>
@@ -35,10 +39,12 @@
                 {{ form_widget(form.parentEmail, {'attr': {'class': 'form-control'}}) }}
             </div>
             <div class=" col-md-4 ">
-                <label for="speciality" class="form-label fw-bold">
-                    {{ trans['speciality'] }}
-                    <span class="badge bg-info">{{ student.classe.classCode }} {{ student.speciality.specialityCode }}</span>
-                </label>
+                {{ trans['speciality'] }}
+                {% if student.classe %}
+                    <label for="speciality" class="form-label fw-bold">
+                        <span class="badge bg-info">{{ student.classe.classCode }} {{ student.speciality.specialityCode }}</span>
+                    </label>
+                {% endif %}
                 {{ form_widget(form.speciality, {'attr': {'class': 'form-control d-none'}}) }}
                 <select name="speciality" class="form-select">
                     {% if specialities is not empty %}

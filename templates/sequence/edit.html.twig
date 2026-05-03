@@ -3,6 +3,7 @@
 {% block title %}Edit Sequence{% endblock %}
 
 {% block body %}
+    {{ include('partials/pedagogynav.html.twig') }}
     <h1>Edit Sequence</h1>
 
     {{ include('sequence/_form.html.twig', {'button_label': 'Update'}) }}

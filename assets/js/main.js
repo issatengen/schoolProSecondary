@@ -394,5 +394,3 @@ function printPage(url) {
     printWindow.close();
   }
 }
-
-

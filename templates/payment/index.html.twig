@@ -1,25 +1,25 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LogixXYZ | Payments{% endblock %}
+{% block title %}LogixXYZ | {{ trans['payment'] }}s{% endblock %}
 
 {% block body %}
     {% include 'partials/managementnav.html.twig' %}
     <div class="pagetitle">
-        <h1>Payments</h1>
+        <h1>{{ trans['payment'] }}s</h1>
         <nav>
             <ol class="breadcrumb">
                 <li class="breadcrumb-item">
                     <a href="{{ path('app_management') }}">{{ trans['home'] }}</a>
                 </li>
-                <li class="breadcrumb-item active" aria-current="page">Payments</li>
+                <li class="breadcrumb-item active" aria-current="page">{{ trans['payment'] }}s</li>
             </ol>
         </nav>
     </div><!-- End Page Title -->
     <div class="row">
-        <div class="col-md-6 shadow-sm" title="{{ trans['search'] }}">
+        <div class="col-md-6 shadow-sm" title="{{ trans['search'] }} {{ trans['a'] }} {{ trans['student'] }}">
             <input type="{{ trans['search'] }}" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}..." aria-label="Search in table">
         </div>
-        <div class="col-md-4" title="Exporter">
+        <div class="col-md-3" title="Exporter">
             <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
                 <a href="#" class="btn btn-outline-secondary btn-group-sm" title="{{ trans['print'] }}">
                     <i class="bi bi-printer"></i>
@@ -29,8 +29,8 @@
                 </a>
             </div>
         </div>
-        <div class="col-md-2">
-            <a href="{{ path('app_payment_new') }}" class="btn btn-primary shadow-sm btn-sm hover" title="New payment">
+        <div class="col-md-3">
+            <a href="{{ path('app_payment_new') }}" class="btn btn-primary shadow-sm hover" title="{{ trans['add'] }} {{ trans['payment'] }}">
                 <i class="bi bi-database-add"></i>
                 {{ trans['add'] }}
             </a>
@@ -40,11 +40,11 @@
     <hr>
 
     <div class="bg-white p-4 rounded shadow-sm">
-        <table class="table datatable table-bordered table-hover table-sm table-responsive" id="table">
+        <table class="table table-bordered table-hover table-sm table-responsive" id="table">
             <thead>
                 <tr>
                     <th>Date</th>
-                    <th>Amount</th>
+                    <th> {{ trans['amount'] }} </th>
                     <th>{{trans['student']}}</th>
                     <th>{{trans['class']}}</th>
                     <th>actions</th>
@@ -55,7 +55,7 @@
                 <tr>
                     <td>{{ payment.date ? payment.date|date('d/m/Y') : '' }}</td>
                     <td>
-                        {{ payment.amount|number_format(2, ',', ' ') ~ ' FCFA' }}
+                        {{ payment.amount|number_format(0, ',', ' ') ~ ' FCFA' }}
                         
                         </td>
                     <td>
@@ -64,16 +64,18 @@
                                 {{ registration.student.studentName ~ ' ' ~ registration.student.studentLastName }}
                             {% endfor %}
                         {% else %}
-                            No student
+                            {{ trans['no_data'] }}
                         {% endif %}
                     </td>
                     <td>
                         {% if payment.registration %}
                             {% for registration in payment.registration %}
-                                {{ registration.student.classe.classLabel ~ ' ' ~ registration.student.speciality.specialityCode }}
+                                <a href="{{ path('app_payment_by_class', {'classCode': registration.student.classe.classCode}) }}" class="badge bg-light text-primary-emphasis" title="View payment details">
+                                    {{ registration.student.classe.classCode ~ ' ' ~ registration.student.classe.classLabel }}
+                                </a>
                             {% endfor %}
                         {% else %}
-                            No class
+                            {{ trans['no_data'] }}
                         {% endif %}
                     </td>
                     <td>
@@ -101,5 +103,8 @@
             </tbody>
         </table>
     </div>
-    <a href="{{ path('app_payment_new') }}" class="btn btn-primary btn-sm mt-3">Create new</a>
+    <a href="{{ path('app_payment_new') }}" class="btn btn-primary shadow-sm hover" title="{{ trans['add'] }} {{ trans['payment'] }}">
+        <i class="bi bi-database-add"></i>
+        {{ trans['add'] }}
+    </a>
 {% endblock %}

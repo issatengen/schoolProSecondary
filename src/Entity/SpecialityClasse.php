@@ -32,6 +32,9 @@ class SpecialityClasse
     #[ORM\ManyToMany(targetEntity: Installment::class, mappedBy: 'specialityClasse')]
     private Collection $installments;
 
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $code = null;
+
     public function __construct()
     {
         $this->installments = new ArrayCollection();
@@ -101,6 +104,18 @@ class SpecialityClasse
         if ($this->installments->removeElement($installment)) {
             $installment->removeSpecialityClasse($this);
         }
+
+        return $this;
+    }
+
+    public function getCode(): ?string
+    {
+        return $this->code;
+    }
+
+    public function setCode(?string $code): static
+    {
+        $this->code = $code;
 
         return $this;
     }

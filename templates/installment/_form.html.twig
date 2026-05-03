@@ -10,17 +10,22 @@
                 {{ form_widget(form.label, {'attr': {'class': 'form-control'}}) }}
             </div>
             <div class="col-md-7">
-                <label for="amount" class="form-label fw-bold">Amount</label>
+                <label for="amount" class="form-label fw-bold">{{ trans['amount'] }}</label>
                 {{ form_widget(form.amount, {'attr': {'class': 'form-control'}}) }}
-            </div>
+            </div> 
             <div class="col-md-5">
-                <label for="startDate" class="form-label fw-bold">Start Date</label>
+                <label for="startDate" class="form-label fw-bold">{{ trans['start'] }}</label>
                 {{ form_widget(form.startDate, {'attr': {'class': 'form-control'}}) }}
             </div>
             <div class="col-md-5">
-                <label for="endDate" class="form-label fw-bold">End Date</label>
+                <label for="endDate" class="form-label fw-bold">{{ trans['end'] }}</label>
                 {{ form_widget(form.endDate, {'attr': {'class': 'form-control'}}) }}
             </div>
+            <div class="col-md-7">
+                <label for="specialityClasse" class="form-label fw-bold">{{ trans['classes'] }}</label>
+                {{ form_widget(form.specialityClasse, {'attr': {'class': 'form-select', 'multiple': 'multiple'}}) }}
+            </div>
+
         </div>
         {# <div class="mb-3">
             <label for="specialityClasse" class="form-label fw-bold">Assign to Classes</label>

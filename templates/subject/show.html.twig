@@ -3,6 +3,7 @@
 {% block title %}LogixXYZ | {{ trans['subject'] }} {{ subject.subjectLabel }}{% endblock %}
 
 {% block body %}
+    {{ include('partials/pedagogynav.html.twig') }}
     <div class="pagetitle">
         <h1>{{ trans['subject'] }}</h1>
         <nav>

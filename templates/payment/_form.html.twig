@@ -6,10 +6,10 @@
                 {{ form_widget(form.date, {'attr': {'class': 'form-control'}}) }}
             </div>
             <div class="col-md-6 ">
-                <label for="amount" class="form-label fw-bold">Amount</label>
+                <label for="amount" class="form-label fw-bold">{{ trans['amount'] }}</label>
                 {{ form_widget(form.amount, {'attr': {'class': 'form-control'}}) }}
             </div>
-            <div class="col-md-6">
+            <div class="col-md-6 {% if app.request.get('_route') == 'app_payment_edit' %}d-none{% endif %}">
                 <label for="registration" class="form-label fw-bold">{{ trans['student'] }}</label>
                 
                 <input list="registrations-list" name="registration" id="registration" class="form-control" >               

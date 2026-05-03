@@ -10,6 +10,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 #[Route('/user')]
 final class UserController extends AbstractController
@@ -64,11 +65,24 @@ final class UserController extends AbstractController
     }
 
     #[Route('/new', name: 'app_user_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    public function new(
+        Request $request, 
+        EntityManagerInterface $entityManager,
+        #[Autowire('img/users')] string $location,
+        // include password during create
+
+        ): Response
     {
         $user = new User();
         $form = $this->createForm(UserForm::class, $user);
         $form->handleRequest($request);
+
+        $picture = $form->get('picture')->getData();
+        if($picture){
+            $newPicture = uniqid('pic_lgx_', true) .'.'. $picture->guessExtension();
+            $picture->move($location, $newPicture);
+            $user->setPicture($newPicture);
+        }
 
         if ($form->isSubmitted() && $form->isValid()) {
             $password = $user->getPassword();
@@ -101,10 +115,29 @@ final class UserController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'app_user_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, User $user, EntityManagerInterface $entityManager): Response
+    public function edit(
+        Request $request, 
+        User $user, 
+        EntityManagerInterface $entityManager,
+        #[Autowire('img/users')] string $location,
+        ): Response
     {
-        $form = $this->createForm(UserForm::class, $user);
+        $form = $this->createForm(UserForm::class, $user, ['is_edit' => true]);
         $form->handleRequest($request);
+
+        $picture = $form->get('picture')->getData();
+        if($picture){
+            $oldPicture = $user->getPicture();
+            if($oldPicture){
+                $oldPath = $location . '/' . $oldPicture;
+                if(file_exists($oldPath)){
+                    unlink($oldPath);
+                }
+            }
+            $newPicture = uniqid('pic_lgx_', true) .'.'. $picture->guessExtension();
+            $picture->move($location, $newPicture);
+            $user->setPicture($newPicture);
+        }
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();
@@ -133,5 +166,57 @@ final class UserController extends AbstractController
         }
 
         return $this->redirectToRoute('app_user_index', [], Response::HTTP_SEE_OTHER);
+    }
+    #[Route('/{id}/change-password', name: 'app_user_change_password', methods: ['GET', 'POST'])]
+    public function updatePassword(Request $request, User $user, EntityManagerInterface $entityManager): Response
+    {
+        // Récupération correcte des données POST
+        $oldPassword = $request->request->get('oldPassword');
+        $newPassword = $request->request->get('newPassword');
+        $confirmPassword = $request->request->get('confirmPassword');
+
+        // Vérification que les champs ne sont pas vides
+        if (empty($oldPassword) || empty($newPassword) || empty($confirmPassword)) {
+            $this->addFlash('error', 'All fields are required.');
+            return $this->redirectToRoute('app_user_edit', ['id' => $user->getId()]);
+        }
+
+        // Vérification de l'ancien mot de passe
+        $currentPassword = $user->getPassword();
+        if (!password_verify($oldPassword, $currentPassword)) {
+            $this->addFlash('error', 'Current password is incorrect.');
+            return $this->redirectToRoute('app_user_show', ['id' => $user->getId()]);
+        }
+
+        // Vérification que les nouveaux mots de passe correspondent
+        if ($newPassword !== $confirmPassword) {
+            $this->addFlash('error', 'New password and confirmation do not match.');
+            return $this->redirectToRoute('app_user_show', ['id' => $user->getId()]);
+        }
+
+        // Vérification que le nouveau mot de passe est différent de l'ancien
+        if (password_verify($newPassword, $currentPassword)) {
+            $this->addFlash('error', 'New password must be different from current password.');
+            return $this->redirectToRoute('app_user_show', ['id' => $user->getId()]);
+        }
+
+        // Validation de la force du mot de passe (optionnel)
+        if (strlen($newPassword) < 8) {
+            $this->addFlash('error', 'New password must be at least 8 characters long.');
+            return $this->redirectToRoute('app_user_show', ['id' => $user->getId()]);
+        }
+
+        // Mise à jour du mot de passe
+        $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+        $user->setPassword($hashedPassword);
+        
+        try {
+            $entityManager->flush();
+            $this->addFlash('success', 'Password updated successfully.');
+        } catch (\Exception $e) {
+            $this->addFlash('error', 'An error occurred while updating the password.');
+        }
+
+        return $this->redirectToRoute('app_user_show', ['id' => $user->getId()]);
     }
 }

@@ -3,6 +3,7 @@
 {% block title %}Edit Coefficient{% endblock %}
 
 {% block body %}
+{{ include('partials/pedagogynav.html.twig') }}
     <h1>Edit Coefficient</h1>
 
     {{ include('coefficient/_form.html.twig', {'button_label': 'Update'}) }}

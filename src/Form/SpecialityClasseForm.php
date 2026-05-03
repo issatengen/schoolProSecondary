@@ -16,7 +16,8 @@ class SpecialityClasseForm extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('fees') 
+            ->add('fees')
+            ->add('code')
             ->add('speciality', EntityType::class, [
                 'class' => Speciality::class,
                 'choice_label' => 'specialityCode',
@@ -24,11 +25,6 @@ class SpecialityClasseForm extends AbstractType
             ->add('classe', EntityType::class, [
                 'class' => Classe::class,
                 'choice_label' => 'classLabel',
-            ])
-            ->add('installments', EntityType::class, [
-                'class' => Installment::class,
-                'choice_label' => 'label',
-                'multiple' => true,
             ])
         ;
     }

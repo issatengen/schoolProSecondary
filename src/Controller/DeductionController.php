@@ -3,7 +3,8 @@
 namespace App\Controller;
 
 use App\Entity\Deduction;
-use App\Form\Deduction1Form;
+use App\Entity\Registration;
+use App\Form\DeductionForm;
 use App\Repository\DeductionRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -26,8 +27,16 @@ final class DeductionController extends AbstractController
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
         $deduction = new Deduction();
-        $form = $this->createForm(Deduction1Form::class, $deduction);
+        $form = $this->createForm(DeductionForm::class, $deduction);
         $form->handleRequest($request);
+
+        $checkedRegistrations = $request->request->get('deduction')['registration'] ?? [];
+        foreach ($checkedRegistrations as $registrationId) {
+            $registration = $entityManager->getRepository(Registration::class)->find($registrationId);
+            if ($registration) {
+                $deduction->addRegistration($registration);
+            }
+        }
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->persist($deduction);
@@ -39,6 +48,7 @@ final class DeductionController extends AbstractController
         return $this->render('deduction/new.html.twig', [
             'deduction' => $deduction,
             'form' => $form,
+            'registrations' => $entityManager->getRepository(Registration::class)->findAll(),
         ]);
     }
 
@@ -53,10 +63,19 @@ final class DeductionController extends AbstractController
     #[Route('/{id}/edit', name: 'app_deduction_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Deduction $deduction, EntityManagerInterface $entityManager): Response
     {
-        $form = $this->createForm(Deduction1Form::class, $deduction);
+        $form = $this->createForm(DeductionForm::class, $deduction);
         $form->handleRequest($request);
+        $checkedRegistrations = $request->request->get('deduction')['registration'] ?? [];
+        // $deduction->clearRegistrations();
+        foreach ($checkedRegistrations as $registrationId) {
+            $registration = $entityManager->getRepository(Registration::class)->find($registrationId);
+            if ($registration) {
+                $deduction->addRegistration($registration);
+            }
+        }
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->persist($deduction);
             $entityManager->flush();
 
             return $this->redirectToRoute('app_deduction_index', [], Response::HTTP_SEE_OTHER);
@@ -65,6 +84,7 @@ final class DeductionController extends AbstractController
         return $this->render('deduction/edit.html.twig', [
             'deduction' => $deduction,
             'form' => $form,
+            'registrations' => $entityManager->getRepository(Registration::class)->findAll(),
         ]);
     }
 

@@ -9,7 +9,7 @@
             {% set has_access = true %}
         {% endif %}
     {% endfor %}
-    <div class="pagetitle">
+    <div class="pagetitle"> 
         <h1>{{ trans['users'] }}</h1>
         <nav>
             <ol class="breadcrumb">
@@ -43,6 +43,7 @@
      <table class="table table-bordered table-hover table-sm" id="table">
         <thead>
             <tr>
+                <th>#</th>
                 <th>{{ trans['name'] }} & {{ trans['last_name'] }}(s)</th>
                 <th>{{ trans['email'] }}</th>
                 {# <th>{{ trans['subject'] }}(s)</th> #}
@@ -54,6 +55,11 @@
         <tbody>
         {% for user in users %}
             <tr title="{{ user.language.label }}">
+                <td>
+                    <a href="{{ path('app_user_show', {'id': user.id}) }}">
+                        <img src="{{ asset('img/users/' ~ user.picture) }}" class=" rounded-circle " width="50" height="50">
+                    </a>
+                </td>
                 <td>{{ user.userName }} {{ user.userLastName }}</td>
                 <td>{{ user.email }}</td>
                 {# <td>{{ user.password }}</td> #}

@@ -26,6 +26,7 @@ class StudentForm extends AbstractType
             ->add('matricule')
             ->add('studentLastName')
             ->add('dateOfBirth')
+            ->add('placeOfBirth')
             ->add('sex', ChoiceType::class, [
                 'choices' => ['Male' => 'M', 'Female' => 'F'],
                 'expanded' => true,
@@ -58,7 +59,7 @@ class StudentForm extends AbstractType
                 'required' => false,
                 'constraints' => [
                     new File([
-                        'maxSize' => '2M',
+                        'maxSize' => '6M',
                         'mimeTypes' => [
                             'image/jpeg',
                             'image/png',

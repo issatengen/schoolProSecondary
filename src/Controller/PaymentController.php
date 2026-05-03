@@ -6,6 +6,8 @@ use App\Entity\Payment;
 use App\Form\PaymentForm;
 use App\Repository\PaymentRepository;
 use App\Entity\Registration;
+use App\Entity\Installment;
+use App\Entity\Classe;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -16,10 +18,11 @@ use Symfony\Component\Routing\Attribute\Route;
 final class PaymentController extends AbstractController
 {
     #[Route(name: 'app_payment_index', methods: ['GET'])]
-    public function index(PaymentRepository $paymentRepository): Response
+    public function index(EntityManagerInterface $entityManager, PaymentRepository $paymentRepository): Response
     {
         return $this->render('payment/index.html.twig', [
             'payments' => $paymentRepository->findAll(),
+            'classes' => $entityManager->getRepository(Classe::class)->findAll(),
         ]);
     }
 
@@ -75,6 +78,7 @@ final class PaymentController extends AbstractController
         return $this->render('payment/edit.html.twig', [
             'payment' => $payment,
             'form' => $form,
+            'registrations' => $entityManager->getRepository(Registration::class)->findAll(),
         ]);
     }
 
@@ -104,7 +108,14 @@ final class PaymentController extends AbstractController
         ')
             ->setParameter('registrationId', $registrationId->getId())
             ->getResult();
-            
+          
+        $deductions = $entityManager->createQuery('
+            SELECT d FROM App\Entity\Deduction d 
+            JOIN d.registration r 
+            WHERE r.id = :registrationId
+        ')
+            ->setParameter('registrationId', $registrationId->getId())
+            ->getResult();
         $queryTotalPaid = $entityManager->createQuery('
             SELECT SUM(p.amount) 
             FROM App\Entity\Payment p 
@@ -113,21 +124,36 @@ final class PaymentController extends AbstractController
         ')
             ->setParameter('registrationId', $registrationId->getId())
             ->getSingleScalarResult();
-            
-        $totalPaid = $queryTotalPaid ? (float)$queryTotalPaid : 0;
-
-        $schoolFees = $entityManager->createQuery('
-            SELECT SUM(sc.fees) 
-            FROM App\Entity\SpecialityClasse sc 
+        $installmentsForThisStudentClasse = $entityManager->createQuery('
+            SELECT i FROM App\Entity\Installment i
+            JOIN i.specialityClasse sc
             JOIN sc.classe c
             JOIN c.students s
             JOIN s.registrations r
             WHERE r.id = :registrationId
         ')
             ->setParameter('registrationId', $registrationId->getId())
-            ->getSingleScalarResult();
+            ->getResult();
 
-        $schoolFees = $schoolFees ? (int)$schoolFees : 0;
+        $totalPaid = $queryTotalPaid ? (float)$queryTotalPaid : 0;
+
+        // Si vous avez déjà la registration
+        $registration = $entityManager->getRepository(Registration::class)->find($registrationId);
+
+        if ($registration) {
+            $student = $registration->getStudent();
+            $classe = $student->getClasse();
+            $speciality = $student->getSpeciality();
+            
+            $schoolFees = $entityManager->createQuery('
+                SELECT sc.fees
+                FROM App\Entity\SpecialityClasse sc
+                WHERE sc.classe = :classe AND sc.speciality = :speciality
+            ')
+                ->setParameter('classe', $classe)
+                ->setParameter('speciality', $speciality)
+                ->getSingleScalarResult();
+        }
 
         return $this->render('payment/view.html.twig', [
             'payments' => $payments,
@@ -135,6 +161,8 @@ final class PaymentController extends AbstractController
             'registration' => $registrationId,
             'schoolFees' => $schoolFees,
             'balance' => $schoolFees - $totalPaid,
+            'installments' => $installmentsForThisStudentClasse,
+            'deductions' => $deductions,
         ]);
     }
     #[Route('/new/{id}', name: 'app_payment_newPayment', methods: ['GET', 'POST'])]
@@ -165,5 +193,52 @@ final class PaymentController extends AbstractController
             'registration' => $registration,
         ]);
 
+    }
+    #[Route('/viewbyclass/{classCode}', name: 'app_payment_by_class', methods: ['POST', 'GET'])]
+    public function viewByClass(Request $request, EntityManagerInterface $entityManager, $classCode): Response
+    {   
+        $classId = $entityManager->getRepository(Classe::class)->findOneBy(['classCode' => $classCode]);     
+        if (!$classId) {
+            throw $this->createNotFoundException('Class Code not provided');
+        }
+        
+        $payments = $entityManager->createQuery('
+            SELECT 
+                s.id as studentId,
+                CONCAT(s.studentName, \' \', s.studentLastName) as studentName,
+                s.status as status,
+                s.matricule as matricule,
+                sp.specialityCode as specialityCode,
+                COALESCE(SUM(p.amount), 0) as totalPaid,
+                sc.fees as totalFees
+            FROM App\Entity\Student s
+            JOIN s.classe c
+            LEFT JOIN s.speciality sp
+            LEFT JOIN s.registrations r
+            LEFT JOIN r.payments p
+            LEFT JOIN App\Entity\SpecialityClasse sc WITH sc.classe = c AND sc.speciality = sp
+            WHERE c.id = :classId
+            GROUP BY s.id, s.studentName, s.matricule, sp.specialityCode, sc.fees
+            ORDER BY sp.specialityCode ASC, s.studentName ASC
+        ')
+        ->setParameter('classId', $classId)
+        ->getResult();
+        
+        
+        // Calculer les totaux
+        $totalFees = 0;
+        $totalPaid = 0;
+        foreach ($payments as $payment) {
+            $totalFees += $payment['totalFees'];
+            $totalPaid += $payment['totalPaid'];
+        }
+        
+        return $this->render('payment/view_by_class.html.twig', [
+            'payments' => $payments,
+            'totalFees' => $totalFees,
+            'totalPaid' => $totalPaid,
+            'classe' => $classId,
+            'balance' => $totalFees - $totalPaid,
+        ]);
     }
 }

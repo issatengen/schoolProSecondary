@@ -107,6 +107,7 @@ class Installment
     {
         if (!$this->specialityClasse->contains($specialityClasse)) {
             $this->specialityClasse->add($specialityClasse);
+            $specialityClasse->addInstallment($this);
         }
 
         return $this;
@@ -114,7 +115,9 @@ class Installment
 
     public function removeSpecialityClasse(SpecialityClasse $specialityClasse): static
     {
-        $this->specialityClasse->removeElement($specialityClasse);
+        if ($this->specialityClasse->removeElement($specialityClasse)) {
+            $specialityClasse->removeInstallment($this);
+        }
 
         return $this;
     }

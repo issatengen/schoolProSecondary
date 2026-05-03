@@ -3,6 +3,7 @@
 {% block title %}LogixXYZ | {{ evaluated_competence.code }}{% endblock %}
 
 {% block body %}
+    {{ include('partials/pedagogynav.html.twig') }}
     <div class="pagetitle">
         <h1>{{ evaluated_competence.code }}</h1>
         <nav>

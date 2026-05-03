@@ -35,6 +35,21 @@ class SchoolForm extends AbstractType
                 'required' => false,
                 'mapped' => false,
             ])
+            ->add('stamp', FileType::class, [
+                'constraints' => [
+                    new \Symfony\Component\Validator\Constraints\File([
+                        'maxSize' => '4M',
+                        'mimeTypes' => [
+                            'image/jpeg',
+                            'image/png',
+                            'image/gif',
+                        ],
+                        'mimeTypesMessage' => 'Please upload a valid image file (JPEG, PNG, GIF)',
+                    ])
+                ],
+                'required' => false,
+                'mapped' => false,
+            ])
             ->add('users', EntityType::class, [
                 'class' => User::class,
                 'choice_label' => 'userName',

@@ -19,11 +19,12 @@ class InstallmentForm extends AbstractType
             ->add('startDate')
             ->add('endDate')
             ->add('amount')
-            // ->add('specialityClasse', EntityType::class, [
-            //     'class' => SpecialityClasse::class,
-            //     'choice_label' => 'id',
-            //     'multiple' => true,
-            // ])
+            ->add('specialityClasse', EntityType::class, [
+                'class' => SpecialityClasse::class,
+                'choice_label' => 'code',
+                'multiple' => true, 
+                'expanded' => true,
+            ])
         ;
     }
 

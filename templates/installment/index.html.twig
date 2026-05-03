@@ -1,17 +1,19 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LogixXYZ | Installments{% endblock %}
+{% block title %}LogixXYZ | {{ trans['instalment'] }}s{% endblock %}
 
 {% block body %}
     {% include 'partials/managementnav.html.twig' %}
     <div class="pagetitle">
-        <h1>Installments</h1>
+        <h1>{{ trans['instalment'] }}s {{ trans['of'] }} {{ trans['school_fees'] }}</h1>
         <nav>
             <ol class="breadcrumb">
                 <li class="breadcrumb-item">
                     <a href="{{ path('app_management') }}">{{ trans['home'] }}</a>
                 </li>
-                <li class="breadcrumb-item active" aria-current="page">Installments</li>
+                <li class="breadcrumb-item active" aria-current="page">
+                    {{ trans['instalment'] }}s {{ trans['of'] }} {{ trans['school_fees'] }}
+                </li>
             </ol>
         </nav>
     </div><!-- End Page Title -->
@@ -30,7 +32,7 @@
             </div>
         </div>
         <div class="col-md-2">
-            <a href="{{ path('app_installment_new') }}" class="btn btn-primary shadow-sm btn-sm hover" title="New payment">
+            <a href="{{ path('app_installment_new') }}" class="btn btn-primary shadow-sm btn-sm hover" title="{{ trans['add'] }} {{ trans['instalment'] }}">
                 <i class="bi bi-database-add"></i>
                 {{ trans['add'] }}
             </a>
@@ -43,10 +45,10 @@
             <thead>
                 <tr>
                     <th>Code</th>
-                    <th>Amount</th>
+                    <th>{{ trans['amount'] }}</th>
                     <th>{{ trans['label'] }}</th>
-                    <th>StartDate</th>
-                    <th>EndDate</th>
+                    <th>{{ trans['start'] }}</th>
+                    <th>{{ trans['end'] }}</th>
                     <th>actions</th>
                 </tr>
             </thead>
@@ -54,7 +56,7 @@
             {% for installment in installments %}
                 <tr>
                     <td>{{ installment.code }}</td>
-                    <td>{{ installment.amount|number_format(2, ',', ' ') }} FCFA</td>
+                    <td>{{ installment.amount|number_format(0, ',', ' ') }} FCFA</td>
                     <td>{{ installment.label }}</td>
                     <td>{{ installment.startDate ? installment.startDate|date('Y-m-d') : '' }}</td>
                     <td>{{ installment.endDate ? installment.endDate|date('Y-m-d') : '' }}</td>
@@ -69,12 +71,15 @@
                 </tr>
             {% else %}
                 <tr>
-                    <td colspan="6">no records found</td>
+                    <td colspan="6">{{ trans['no_data'] }}</td>
                 </tr>
             {% endfor %}
             </tbody>
         </table>
     </div>
 
-    <a href="{{ path('app_installment_new') }}">Create new</a>
+    <a href="{{ path('app_installment_new') }}" class="btn btn-primary shadow-sm btn-sm hover mt-3" title="title="{{ trans['add'] }} {{ trans['instalment'] }}"">
+        <i class="bi bi-database-add"></i>
+        {{ trans['add'] }}
+    </a>
 {% endblock %}

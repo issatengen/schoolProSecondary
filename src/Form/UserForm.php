@@ -14,6 +14,8 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
+use Symfony\Component\Validator\Constraints\File;
 
 class UserForm extends AbstractType
 {
@@ -21,7 +23,6 @@ class UserForm extends AbstractType
     {
         $builder
             ->add('email')
-            ->add('password')
             ->add('userName')
             ->add('userLastName')
             ->add('phone')
@@ -64,18 +65,42 @@ class UserForm extends AbstractType
                 'multiple' => false,
                 'label' => 'Status',
             ])
+            ->add('picture', FileType::class, [
+                'label' => 'User Picture',
+                'mapped' => false,
+                'required' => false,
+                'constraints' => [
+                    new File([
+                        'maxSize' => '3M',
+                        'mimeTypes' => [
+                            'image/jpeg',
+                            'image/png',
+                            'image/gif',
+                        ],
+                        'mimeTypesMessage' => 'Please upload a valid image file (JPEG, PNG, GIF)',
+                    ])
+                ],
+            ])
             ->add('school', EntityType::class, [
                 'class' => School::class,
                 'choice_label' => 'name',
                 'expanded' => true,
                 'multiple' => true,
             ]);
+        if (!$options['is_edit']) {
+            $builder
+                ->add('password', [
+                    'mapped' => false,
+                    'required' => true,
+                ]);
+        }
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => User::class,
+            'is_edit' => false
         ]);
     }
 }

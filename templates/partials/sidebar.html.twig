@@ -13,28 +13,23 @@
       <li class="nav-item">
         <a class="nav-link {% if app.request.attributes.get('_route') starts with 'app_dashboard' %} fw-bold bg-secondary text-white {% endif %} " href="{{ path('app_dashboard') }}">
           <i class="bi bi-speedometer text-white"></i>
-          <span>{{ trans['dashboard'] }}</span>
+          <span>{{ trans['pedagogy'] }}</span>
         </a>
       </li><!-- End Dashboard Nav -->
 
       <li class="nav-item">
-        <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_mark' %} fw-bold bg-secondary text-white {% endif %} " data-bs-target="#components-nav" data-bs-toggle="collapse" href="#">
-          <i class="bi bi-menu-button-wide {% if app.request.attributes.get('_route') starts with 'app_mark' %} text-white {% endif %}"></i>
-          <span>{{ trans['score'] }}</span>
-          <i class="bi bi-chevron-down ms-auto"></i>
+        <a class="nav-link {% if app.request.attributes.get('_route') starts with 'app_management' %} fw-bold bg-secondary text-white {% endif %} " href="{{ path('app_management') }}">
+          <i class="bi bi-bank text-white"></i>
+          <span>Management</span>
         </a>
-        <ul id="components-nav" class="nav-content collapse " data-bs-parent="#sidebar-nav">
-          <li>
-            <a href="{{ path('app_mark_index') }}">
-              <i class="bi bi-circle"></i><span>{{ trans['scores'] }}</span>
-            </a>
-          </li>
-        </ul>
-      </li><!-- End Components Nav -->
+      </li><!-- End Dashboard Nav -->
+
+
+      <li class="nav-item">
 
         {% if has_access %}
           <li class="nav-item">
-            <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_student' %} fw-bold bg-secondary text-white {% endif %}" data-bs-target="#forms-nav" data-bs-toggle="collapse" href="#">
+            {# <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_student' %} fw-bold bg-secondary text-white {% endif %}" data-bs-target="#forms-nav" data-bs-toggle="collapse" href="#">
               <i class="bi bi-people {% if app.request.attributes.get('_route') starts with 'app_student' %} text-white {% endif %}"></i>
               <span>{{ trans['student'] }}</span>
               <i class="bi bi-chevron-down ms-auto"></i>
@@ -46,7 +41,8 @@
                 </a>
               </li>
             </ul>
-          </li><!-- End Forms Nav -->
+          </li> #}
+          <!-- End Forms Nav -->
 
           <li class="nav-item">
             <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_user' %} fw-bold bg-secondary text-white {% endif %} " data-bs-target="#tables-nav" data-bs-toggle="collapse" href="#">
@@ -91,21 +87,6 @@
         </ul>
       </li><!-- End Charts Nav -->
 
-      {% if has_access %}
-        <li class="nav-item">
-          <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_subject' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_subject_index') }}">
-            <i class="bi bi-list-stars {% if app.request.attributes.get('_route') starts with 'app_subject' %} text-white {% endif %}"></i>
-            <span>{{ trans['subject'] }}</span>
-          </a>
-        </li>
-
-        <li class="nav-item">
-          <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_speciality' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_speciality_index') }}">
-            <i class="bi bi-list-stars {% if app.request.attributes.get('_route') starts with 'app_speciality' %} text-white {% endif %}"></i>
-            <span>{{ trans['speciality'] }}</span>
-          </a>
-        </li>
-      {% endif %}
 
       {# <li class="nav-item">
         <a class="nav-link collapsed" data-bs-target="#icons-nav" data-bs-toggle="collapse" href="#">
@@ -137,12 +118,6 @@
           <!-- End Profile Page Nav -->
 
         {% if has_access %}
-          <li class="nav-item">
-            <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_coefficient' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_coefficient_index') }}">
-              <i class="bi bi-question-circle {% if app.request.attributes.get('_route') starts with 'app_credit' %} text-white{% endif %}"></i>
-              <span>Coef</span>
-            </a>
-          </li><!-- End F.A.Q Page Nav -->
 
           <li class="nav-item">
             <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_sequence' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_sequence_index') }}">
@@ -165,12 +140,6 @@
             </a>
           </li><!-- End Error 404 Page Nav -->
 
-          <li class="nav-item">
-            <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_evaluated_competence' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_evaluated_competence_index') }}">
-              <i class="bi bi-file-earmark {% if app.request.attributes.get('_route') starts with 'app_evaluated_competence' %} text-white {% endif %}"></i>
-              <span>{{ trans['competence'] }}</span>
-            </a>
-          </li><!-- End Blank Page Nav -->
         {% endif %}
 
       <li class="nav-item">
@@ -208,13 +177,6 @@
             <span>Level</span>
           </a>
         </li><!-- End Level Page Nav -->
-
-        <li class="nav-item">
-          <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_subject_group' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_subject_group_index') }}">
-            <i class="bi bi-water {% if app.request.attributes.get('_route') starts with 'app_subject_group' %} text-white {% endif %}"></i>
-            <span>Subject Group</span>
-          </a>
-        </li><!-- End Subject Group Page Nav -->
       {% endif %}
 
     </ul>

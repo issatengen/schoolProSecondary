@@ -1,34 +1,35 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LogixXYZ | registrations{% endblock %}
+{% block title %}LogixXYZ | {{ trans['registration'] }}s{% endblock %}
 
 {% block body %}
 {% include 'partials/managementnav.html.twig' %}
     <div class="pagetitle">
-        <h1>Registrations</h1>
+        <h1>{{ trans['registration'] }}s</h1>
         <nav>
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
-                <li class="breadcrumb-item active">Registrations</li>
+                <li class="breadcrumb-item active">{{ trans['registration'] }}s</li>
             </ol>
         </nav>
     </div><!-- End Page Title -->
     <div class="row">
         <div class="col-md-6 shadow-sm" title="Search in table">
-            <input type="search" id="search" class="datatable-input form-control" placeholder="Search Student">
+            <input type="search" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}">
         </div>
         <div class="col-md-3"></div>
         <div class="col-md-3" title="Exporter">
             <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
-                <a href="#" class="btn btn-danger btn-group-sm" title="Print / Imprimer">
+                <a href="#" class="btn btn-danger btn-group-sm btn-sm" title="{{ trans['print'] }}">
                     <i class="bi bi-printer"></i>
                 </a>
-                <a href="#" class="btn btn-success btn-group-sm" title="Excel">
+                <a href="#" class="btn btn-success btn-group-sm btn-sm" title="Excel">
                     <i class="bi bi-file-excel"></i>
                 </a>
             </div>
-            <a href="{{ path('app_registration_new') }}" class="btn btn-primary">
-                <i class="bi bi-plus"></i>
+            <a href="{{ path('app_registration_new') }}" class="btn btn-primary btn-sm">
+                <i class="bi bi-database-add"></i>
+                {{ trans['add'] }}
             </a>
         </div>
     </div>
@@ -41,7 +42,7 @@
                     <th>Date</th>
                     <th>{{ trans['student']}}</th>
                     <th>{{ trans['class']}}</th>
-                    <th>school Year</th>
+                    <th>{{ trans['school_year'] }}</th>
                     <th>Action</th>
                 </tr>
             </thead>
@@ -66,12 +67,15 @@
                 </tr>
             {% else %}
                 <tr>
-                    <td colspan="5">No registrations found</td>
+                    <td colspan="5">{{ trans['no_data'] }}</td>
                 </tr>
             {% endfor %}
             </tbody>
         </table>
     </div>
 
-    <a href="{{ path('app_registration_new') }}">Create new</a>
+    <a href="{{ path('app_registration_new') }}" class="btn btn-primary btn-sm mt-1">
+        <i class="bi bi-database-add"></i>
+        {{ trans['add'] }}
+    </a>
 {% endblock %}

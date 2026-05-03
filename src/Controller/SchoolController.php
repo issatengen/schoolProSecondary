@@ -41,6 +41,13 @@ final class SchoolController extends AbstractController
             $school->setLogo($newFilename);
         }
 
+        $stamp = $form->get('stamp')->getData();
+        if ($stamp) {
+            $newFilename = uniqid() . '.' . $stamp->guessExtension();
+            $stamp->move($location, $newFilename);
+            $school->setStamp($newFilename);
+        }
+
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->persist($school);
@@ -76,9 +83,30 @@ final class SchoolController extends AbstractController
 
         $image = $form->get('logo')->getData();
         if($image){
-            $newImage = uniqid() . '.' . $image->guessExtension();
+            $oldLogo = $school->getLogo();
+            if($oldLogo){
+                $oldPath = $location .'/'. $oldLogo;
+                if(file_exists($oldPath)){
+                    unlink($oldPath);
+                }
+            }
+            $newImage = uniqid('logo_lgx_', true) . '.' . $image->guessExtension();
             $image->move($location, $newImage);
             $school->setLogo($newImage);
+        }
+
+        $stamp = $form->get('stamp')->getData();
+        if ($stamp) {
+            $oldStamp = $school->getStamp();
+            if($oldStamp){
+                $oldStampPath = $location . '/' . $oldStamp;
+                if(file_exists($oldStampPath)){
+                    unlink($oldStampPath);
+                }
+            }
+            $newFilename = uniqid() . '.' . $stamp->guessExtension();
+            $stamp->move($location, $newFilename);
+            $school->setStamp($newFilename);
         }
 
         if ($form->isSubmitted() && $form->isValid()) {

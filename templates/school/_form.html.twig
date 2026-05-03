@@ -25,6 +25,13 @@
                {% endif %}
                {{ form_widget(form.logo, {'attr': {'class': 'form-control', 'title': 'Logo'}}) }}
            </div>
+           <div class=" col-md-4 ">
+               <label for="stamp" class="form-label fw-bold">Principal stamp</label>
+               {% if school.stamp %}
+                    <img src="{{ asset('img/schools/'~ school.stamp) }}" alt="Logo" style="width: 50px">
+               {% endif %}
+               {{ form_widget(form.stamp, {'attr': {'class': 'form-control', 'title': 'Logo'}}) }}
+           </div>
            <div class=" col-md-8 ">
                <label for="users" class="form-label fw-bold">Users</label>
                {{ form_widget(form.users, {'attr': {'title': 'Users', 'multiple': true}}) }}
