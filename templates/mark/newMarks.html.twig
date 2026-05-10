@@ -31,6 +31,7 @@
                             {{ form_start(form) }}
 
                             <div class="row mb-4">
+                                {# only sequences that have active status should display #}
                                 <div class="col-md-3">
                                     {{ form_row(form.sequence, {
                                         'attr': {'class': 'form-select'}
@@ -40,7 +41,7 @@
                                     {{ form_row(form.subject, {
                                         'attr': {'class': 'form-select'}
                                     }) }}
-                                </div>
+                                </div> 
                             </div>
 
                             <!-- Zone d'information sur les notes existantes -->

@@ -1,570 +1,570 @@
-{#{% extends 'base.html.twig' %}#}
+{% if student.status == 'A' %}
+    <title>LogixXYZ | {{termLabel ~ ' ' ~ student.classe.classLabel  }} </title>
 
-{#{% block title %}LogixXYZ | Student {{ student.studentName ~ ' ' ~ student.studentLastName }} {% endblock %}#}
+    <!-- Favicons -->
+    <link href="{{ asset('img/CreateTech.png') }}" rel="icon">
+    <link href="{{ asset('img/CreateTech.png') }}" rel="apple-touch-icon">
+    <link href="https://fonts.gstatic.com" rel="preconnect">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Nunito:300,300i,400,400i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
 
-{#{% block body %}#}
-<!-- Google Fonts -->
-<title>LogixXYZ | {{termLabel ~ ' ' ~ student.classe.classLabel  }} </title>
+    <!-- Vendor CSS Files -->
+    <link href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/boxicons/css/boxicons.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/quill/quill.snow.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/quill/quill.bubble.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/remixicon/remixicon.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/simple-datatables/style.css') }}" rel="stylesheet">
 
-<!-- Favicons -->
-<link href="{{ asset('img/CreateTech.png') }}" rel="icon">
-<link href="{{ asset('img/CreateTech.png') }}" rel="apple-touch-icon">
-<link href="https://fonts.gstatic.com" rel="preconnect">
-<link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Nunito:300,300i,400,400i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
-
-<!-- Vendor CSS Files -->
-<link href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
-<link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
-<link href="{{ asset('vendor/boxicons/css/boxicons.min.css') }}" rel="stylesheet">
-<link href="{{ asset('vendor/quill/quill.snow.css') }}" rel="stylesheet">
-<link href="{{ asset('vendor/quill/quill.bubble.css') }}" rel="stylesheet">
-<link href="{{ asset('vendor/remixicon/remixicon.css') }}" rel="stylesheet">
-<link href="{{ asset('vendor/simple-datatables/style.css') }}" rel="stylesheet">
-
-{% set hasEnglishSubject = false %}
-{% if student.language.code == 'EN' %}
-    {% set hasEnglishSubject = true %}
-{% endif %}
-<!-- Template Main CSS File -->
-<link href="{{ asset('css/style.css') }}" rel="stylesheet">
-<style>
-    .table-footer {
-        background-color: #f8f9fa;
-        font-weight: 600;
-    }
-</style>
-<div class="container-fluid" style="background: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('{{ asset('img/schools/' ~ school.logo) }}'); background-size: cover; background-repeat: no-repeat; background-position: center; ">
-    <div id="target-content" style="padding: 12px;">
-        <div class="row" style="font-size: 1em;">
-            <div class="col-4 text-center">
-                {% if hasEnglishSubject %}
-                    REPUBLIC OF CAMEROON <br>
-                    <i>Peace – Work – Fatherland</i><br>
-                    ******************* <br>
-                    MINISTRY OF SECONDARY EDUCATION <br>
-                    ******************** <br>
-                    <b>REGIONAL DELEGATION OF LITTORAL</b> <br>
-                    ******************** <br>
-                    DIVISIONAL DELEGATION OF WOURI <br>
-                    ******************** <br>
-                    SUZANNA BILINGUAL HIGH SCHOOL <br>
-                    ********************
-                {% else %}
-                    RÉPUBLIQUE DU CAMEROUN <br>
-                    <i>Paix – Travail – Patrie</i><br>
-                    ******************* <br>
-                    MINISTERE DES ENSEIGNEMENTS SECONDAIRES <br>
-                    ******************** <br>
-                    <b>DELEGATION REGIONALE DU LITTORAL</b> <br>
-                    ******************** <br>
-                    DELEGATION DEPARTEMENTALE DU WOURI <br>
-                    ******************** <br>
-                    COLLEGE POLYVALENT SUZANNA <br>
-                    ********************
-                {% endif %}
-            </div>
-            <div class="col-4 text-center ">
-                <img src="{{ asset('img/schools/' ~ school.logo) }}" class="w-25">
-                <div class="fw-bold"> AUT. NO 429/21/MINESEC/SG/DESG/SDSGEPPESG du 17 Déc 2021</div>
-            </div>
-            <div class="col-4 text-center" >
-                {% if hasEnglishSubject %}
-                    RÉPUBLIQUE DU CAMEROUN <br>
-                    <i>Paix – Travail – Patrie</i><br>
-                    ******************* <br>
-                    MINISTERE DES ENSEIGNEMENTS SECONDAIRES <br>
-                    ******************** <br>
-                    <b>DELEGATION REGIONALE DU LITTORAL</b> <br>
-                    ******************** <br>
-                    DELEGATION DEPARTEMENTALE DU WOURI <br>
-                    ******************** <br>
-                    COLLEGE POLYVALENT SUZANNA <br>
-                    ********************
-                {% else %}
-                    REPUBLIC OF CAMEROON  <br>
-                    <i>Peace-Work-Fatherland</i> <br>
-                    ******************** <br>
-                    MINISTRY OF SECONDARY EDUCATION <br>
-                    ******************** <br>
-                    <b>REGIONAL DELEGATION OF LITTORAL</b> <br>
-                    ******************** <br>
-                    DIVISIONAL DELEGATION OF LITTORAL <br>
-                    ******************** <br>
-                    SUZANNA BILINGUAL HIGH SCHOOL <br>
-                    ********************
-                {% endif %}
-            </div>
-        </div>
-
-        {% set schoolYear = schoolYearText %}
-        {# Choix de la langue #}
-        {% if hasEnglishSubject %}
-            {% set bulletinTitle = termLabel ~ ' PROGRESS RECORD' %}
-            {% set schoolYearText = 'School year '  ~ schoolYear %}
-        {% else %}
-            {% set termLabelTranslation = ['Premier Trimestre', 'Deuxième Trimestre', 'Troisième Trimestre'] %}
-            {% set termCodes = ['FT', 'ST', 'TT'] %}
-            {% if termCode == termCodes[0] %}
-                {% set termLabel = termLabelTranslation[0]|upper %}
-            {% elseif termCode == termCodes[1] %}
-                {% set termLabel = termLabelTranslation[1]|upper %}
-            {% elseif termCode == termCodes[2] %}
-                {% set termLabel = termLabelTranslation[2]|upper %}
-            {% endif %}
-            {% set bulletinTitle = 'BULLETIN SCOLAIRE DU ' ~ termLabel %}
-            {% set schoolYearText = 'Année scolaire '  ~ schoolYear %}
-        {% endif %}
-        
-        <div class="row">
-            <div class="col-md-12 text-center" style="font-size: 0.8rem">
-                <h4 class="text-primary-emphasis fw-bold">{{ bulletinTitle }}</h4>
-                <h5>{{ schoolYearText }}</h5>
-            </div>
-        </div>
-        
-        <div class="row" style="font-size: 1em">
-            <div class="col-2 text-center mb-3 p-0">
-                <figure>
-                    <img src="{{ asset('img/students/' ~ student.stdentPicture) }}" class="w-50 m-0 h-100 border text-primary-emphasis border-black" style="">
-                    <figcaption style="font-size: 0.3rem">{{ student.studentName ~ ' ' ~ student.studentLastName }}</figcaption>
-                </figure>
-            </div>
-            <div class="col-10">
-                <table class="table table-bordered border-black" style="font-size: 1em">
-                    <tbody>
-                        <tr>
-                            <td colspan="3">{% if hasEnglishSubject %}Student's Full Name{% else %}Nom et Prénom de l'élève{% endif %}: <strong class=" text-primary-emphasis" style="font-size: 1.2rem">{{ student.studentName ~ ' ' ~ student.studentLastName }}</strong> </td>
-                            <td>{% if hasEnglishSubject %}Class{% else %}Classe{% endif %}:<span class="fw-bold"> {{ student.classe.classLabel ~ ' ' ~ student.speciality.specialityLabel }} </span></td>
-                        </tr>
-                        <tr>
-                            <td colspan="2">{% if hasEnglishSubject %}Date and Place of Birth{% else %}Date et lieu de naissance{% endif %}: <strong>{{ student.dateOfBirth ? student.dateOfBirth|date('Y-m-d') : '' ~ ' À ' ~ student.address ? student.address : '' }}</strong> </td>
-                            <td>{% if hasEnglishSubject %}Gender{% else %}Genre{% endif %}:<span class="fw-bold"> {{ student.sex == 'F' ? (hasEnglishSubject ? 'Female' : 'Feminin') : (hasEnglishSubject ? 'Male' : 'Masculin') }}</span></td>
-                            <td>{% if hasEnglishSubject %}Total Students{% else %}Effectif{% endif %}:<span class="fw-bold"> {{ totalStudents }}</span></td>
-                        </tr>
-                        <tr>
-                            <td colspan="2">{% if hasEnglishSubject %}Student ID{% else %}Identifiant unique{% endif %}: <strong>{{ student.matricule ? student.matricule : '' }}</strong> </td>
-                            <td>
-                                {% if hasEnglishSubject %}Repeating:{% else %}Redoublant:{% endif %}
-                                <label>
-                                    <span class="">{% if hasEnglishSubject %}No{% else %}Non{% endif %}</span>
-                                    <input type="checkbox" checked>
-                                </label>
-                                <label>
-                                    <span class="">{% if hasEnglishSubject %}Yes{% else %}Oui{% endif %}</span>
-                                    <input type="checkbox">
-                                </label>
-                            </td>
-                            <td rowspan="2">{% if hasEnglishSubject %}Class Master{% else %}Professeur principal{% endif %}</td>
-                        </tr>
-                        <tr>
-                            <td colspan="3">{% if hasEnglishSubject %}Parents/Guardians Names and Contacts{% else %}Noms et contacts des Parents / Tuteurs{% endif %}: <strong>{{ student.parentPhone }}</strong> </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        <hr>
-    </div>
-    {# Compétences évaluées #}
-    {% set evaluatedCompetences = mark.evaluatedCompetences is defined ? mark.evaluatedCompetences : [] %}
-    {% set competenceCount = evaluatedCompetences|length %}
-    {% if marksData is not empty %}
-
-    <table class="table table-bordered border-black" style="font-size: 0.9rem; ">
-        <thead>
-            <tr>
-                <th style="width: 10%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}SUBJECTS {% else %}MATIÈRES ET NOM DE L'ENSEIGNANT{% endif %}</th>
-
-                {% set hasAnyCompetences = false %}
-                {% for mark in marksData %}
-                    {% if mark.evaluatedCompetences is defined and mark.evaluatedCompetences|length > 0 %}
-                        {% set hasAnyCompetences = true %}
-                    {% endif %}
-                {% endfor %}
-
-                {% if hasAnyCompetences %}
-                    <th style="width: 40%" class="bg-secondary text-white" scope="col">
-                        {% if hasEnglishSubject %}EVALUATED COMPETENCIES{% else %}COMPÉTENCES ÉVALUÉES{% endif %}
-                    </th>
-                {% endif %}
-
-{#                {% if competenceCount > 0 %}#}
-{#                    <th style="width: 40%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}EVALUATED COMPETENCIES{% else %}COMPÉTENCES ÉVALUÉES{% endif %}</th>#}
-{#                {% endif %}#}
-
-                <th style="width: 6%;" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}M/20{% else %}N/20{% endif %}</th>
-                <th style="width: 6% " class="bg-secondary text-white" scope="col">M/20</th>
-                <th style="width: 5%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}Coef{% else %}Coef{% endif %}</th>
-                <th style="width: 6%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}M × coef{% else %}M × coef{% endif %}</th>
-                <th style="width: 6%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}SCORE{% else %}COTE{% endif %}</th>
-                <th style="width: 8%" class="bg-secondary text-white" scope="col">[Min – Max]</th>
-                <th style="width: 10%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}Teacher's Comments and Signature{% else %}Appréciations et Visa de l'enseignant{% endif %}</th>
-            </tr>
-        </thead>
-        <tbody>
-
-        {% set totalMxCoef = 0 %}
-        {% set totalAvg = 0 %}
-        {% set ttCoef = 0 %}
-
-        {# Boucle sur toutes les matières #}
-        {% for mark in marksData %}
-            {# Récupérer les notes pour les séquences de CE trimestre #}
-            {% set marksBySequence = mark.marksBySequence is defined ? mark.marksBySequence : [] %}
-            {% set sequenceCodes = mark.sequenceCodes is defined ? mark.sequenceCodes : [] %}
-            
-            {# Vérifier si cette matière a des notes pour ce trimestre #}
-            {% if marksBySequence is not empty and marksBySequence|length > 0 %}
-                
-                {# Prefer numeric coefficient provided in controller as mark.credit, otherwise fall back to subject coefficients or default #}
-                {% set coef = mark.credit is defined and mark.credit ? mark.credit : (
-                    (mark.subject.coefficients is defined and mark.subject.coefficients|length > 0) ? (mark.subject.coefficients|first.value) : (mark.subject.coefficient|default(0))
-                ) %}
-                
-                {# Accumuler le total des coefficients #}
-                {% set ttCoef = ttCoef + coef %}
-                
-                {# Calculer la moyenne pour les séquences de CE trimestre #}
-                {% set totalMarks = 0 %}
-                {% set marksCount = 0 %}
-                
-                {% for seqCode, seqMark in marksBySequence %}
-                    {% if seqMark %}
-                        {% set totalMarks = totalMarks + seqMark.value %}
-                        {% set marksCount = marksCount + 1 %}
-                    {% endif %}
-                {% endfor %}
-                
-                {% set avg = marksCount > 0 ? totalMarks / marksCount : 0 %}
-                {% set mXcoef = coef * avg %}
-
-                {# Accumuler le total des M × coef pour la moyenne générale #}
-                {% set totalAvg = totalAvg + mXcoef %}
-
-                {# Traductions des appréciations #}
-                {% set range = '-' %}
-                {% if avg >= 16 %}
-                    {% set appreciation = hasEnglishSubject ? 'CVWA' : 'CTBA' %}
-                {% elseif avg >= 14 %}
-                    {% set appreciation = hasEnglishSubject ? 'CWA' : 'CBA' %}
-                {% elseif avg >= 12 %}
-                    {% set appreciation = hasEnglishSubject ? 'CA' : 'CA' %}
-                {% elseif avg >= 10 %}
-                    {% set appreciation = hasEnglishSubject ? 'CAA' : 'CMA' %}
-                {% else %}
-                    {% set appreciation = hasEnglishSubject ? 'CNA' : 'CNA' %}
-                {% endif %}
-
-                {# Traductions des codes d'appréciation #}
-                {% if avg >= 18 and avg <= 20 %}
-                    {% set cote = 'A+' %}
-                {% elseif avg >= 16 and avg < 18 %}
-                    {% set cote = 'A' %}
-                {% elseif avg >= 15  and avg < 16 %}
-                    {% set cote = 'B+' %}
-                {% elseif avg >= 14 and avg < 15 %}
-                    {% set cote = 'B' %}
-                {% elseif avg >= 12 and avg < 14 %}
-                    {% set cote = 'C+' %}
-                {% elseif avg >= 10 and avg < 12 %}
-                    {% set cote = 'C' %}
-                {% else %}
-                    {% set cote = 'D' %}
-                {% endif %}
-
-                {# Nom de l'enseignant - prendre le premier enseignant trouvé #}
-                {% set teacherName = '' %}
-                {% for seqCode, seqMark in marksBySequence %}
-                    {% if seqMark and seqMark.user and teacherName == '' %}
-                        {% set teacherName = seqMark.user.userName ~ ' ' ~ seqMark.user.userLastName %}
-                    {% endif %}
-                {% endfor %}
-                
-                {# Si pas d'enseignant trouvé, mettre une valeur par défaut #}
-                {% if teacherName == '' %}
-                    {% set teacherName = hasEnglishSubject ? 'Teacher' : 'Enseignant' %}
-                {% endif %}
-
-                {% set competenceCount = mark.evaluatedCompetences|default([])|length %}
-                {# Si pas de compétences définies #}
-                {% if competenceCount == 0 %}
-                    <tr class="subject-row">
-                        <td>
-                            <strong>{{ mark.subject.subjectLabel }}</strong><br>
-                            <strong>
-                                  {% if hasEnglishSubject %}
-                                Mr/Mme{% else %}M/Mme{% endif %}: {{ teacherName }}
-                            </strong>
-                        </td>
-                        <td class="text-center">
-                            {% set displayed = false %}
-                            {% for seqCode in sequenceCodes %}
-                                {% if marksBySequence[seqCode] is defined and marksBySequence[seqCode] %}
-                                    <span class=" fw-bold {% if marksBySequence[seqCode].value <10 %} text-white {% endif %} ">
-                                        {{ marksBySequence[seqCode].value|number_format(1) }}
-                                    </span>
-                                    {% if not loop.last %}<hr style="border: 1px solid black">{% endif %}
-                                    {% set displayed = true %}
-                                {% endif %}
-                            {% endfor %}
-                            {% if not displayed %}-{% endif %}
-                        </td>
-
-                        <td class="text-center fw-bold {% if avg < 10 %} text-white {% endif %} ">{{ avg|number_format(2) }}</td>
-                        <td class="text-center">{{ coef }}</td>
-                        <td class="text-center">{{ mXcoef|number_format(2) }}</td>
-                        <td class="text-center">{{ appreciation }}</td>
-                        <td class="text-center">{{ range }}</td>
-                        <td>{{ cote }}</td>
-                    </tr>
-                {% else %}
-                    {# Avec compétences évaluées #}
-                    {% set rowspan = competenceCount %}
-                    <tr class="subject-row">
-                        <td rowspan="{{ rowspan }}">
-                            <strong>{{ mark.subject.subjectLabel }}</strong><br><br>
-                            <strong>{% if hasEnglishSubject %}Mr/Mme{% else %}M/Mme{% endif %}: {{ teacherName }}</strong>
-                        </td>
-                        <td class="competency-cell">
-                            {{ mark.evaluatedCompetences[0].description|default('') }}
-                        </td>
-
-                        {# Note pour la première compétence #}
-                        <td class="text-center" rowspan="{{ rowspan }}">
-                            {% set foundMark = false %}
-                            {% for seqCode in sequenceCodes %}
-                                {% if marksBySequence[seqCode] is defined and marksBySequence[seqCode] %}
-                                    {{ marksBySequence[seqCode].value|number_format(1) }}
-                                    {% if not loop.last %}<hr class="border border-black ms-0">{% endif %}
-                                    {% set foundMark = true %}
-                                {% endif %}
-                            {% endfor %}
-                            {% if not foundMark %}-{% endif %}
-                        </td>
-
-                        <td rowspan="{{ rowspan }}" class="text-center fw-bold {% if avg < 10 %} text-danger {% endif %}">{{ avg|number_format(2) }}</td>
-                        <td rowspan="{{ rowspan }}" class="text-center">{{ coef }}</td>
-                        <td rowspan="{{ rowspan }}" class="text-center">{{ mXcoef|number_format(2) }}</td>
-                        <td rowspan="{{ rowspan }}" class="text-center">{{ appreciation }}</td>
-                        <td rowspan="{{ rowspan }}" class="text-center">{{ range }}</td>
-                        <td rowspan="{{ rowspan }}">{{ cote }}</td>
-                    </tr>
-
-                    {# Lignes supplémentaires pour les autres compétences #}
-                    {% for i in 1..(competenceCount-1) %}
-                        <tr class="subject-row">
-                            <td class="competency-cell">
-                                {{ mark.evaluatedCompetences[i].description|default('') }}
-                            </td>
-                        </tr>
-                    {% endfor %}
-                {% endif %}
-
-                {# SubjectGroup footer: only show footer if subject has a group #}
-                {% set currGroup = getRelevantSubjectGroup(mark.subject, student.speciality) %}
-
-                {% if currGroup %}
-                    {% set currGroupId = currGroup.id %}
-                    {% set showFooter = false %}
-                    
-                    {# Determine if we should show footer for this group #}
-                    {% if loop.last %}
-                        {# Last item with a group - show footer #}
-                        {% set showFooter = true %}
+    {% set hasEnglishSubject = false %}
+    {% if student.language.code == 'EN' %}
+        {% set hasEnglishSubject = true %}
+    {% endif %}
+    <!-- Template Main CSS File -->
+    <link href="{{ asset('css/style.css') }}" rel="stylesheet">
+    <style>
+        .table-footer {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+    </style>
+    <div class="container-fluid" style="background: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.6)), url('{{ asset('img/schools/' ~ student.classe.school.logo) }}'); background-size: 80% auto; background-repeat: no-repeat; background-position: center; background-color: rgba(255, 255, 255, 0.6); ">
+        <div id="target-content" style="padding: 12px;">
+            <div class="row" style="font-size: 2rem; font-weight: bold">
+                <div class="col-4 text-center">
+                    {% if hasEnglishSubject %}
+                        REPUBLIC OF CAMEROON <br>
+                        <i>Peace – Work – Fatherland</i><br>
+                        ******************* <br>
+                        MINISTRY OF SECONDARY EDUCATION <br>
+                        ******************** <br>
+                        <b>REGIONAL DELEGATION OF LITTORAL</b> <br>
+                        ******************** <br>
+                        DIVISIONAL DELEGATION OF WOURI <br>
+                        ******************** <br>
+                        {{ student.classe.school.name }} <br>
                     {% else %}
-                        {# Check next item #}
-                        {% set nextMark = marksData[loop.index] %}
-                        {% set nextGroup = getRelevantSubjectGroup(nextMark.subject, student.speciality) %}
-                        
-                        {# Show footer if next item has different group or no group #}
-                        {% if not nextGroup or nextGroup.id != currGroupId %}
-                            {% set showFooter = true %}
-                        {% endif %}
+                        RÉPUBLIQUE DU CAMEROUN <br>
+                        <i>Paix – Travail – Patrie</i><br>
+                        ******************* <br>
+                        MINISTERE DES ENSEIGNEMENTS SECONDAIRES <br>
+                        ******************** <br>
+                        <b>DELEGATION REGIONALE DU LITTORAL</b> <br>
+                        ******************** <br>
+                        DELEGATION DEPARTEMENTALE DU WOURI <br>
+                        ******************** <br>
+                        {{ student.classe.school.name }}
                     {% endif %}
-                    
-                    {% if showFooter %}
-                        {% if student.classe.classCode not in xcludedClassesForFooter %}
-                            <tr class="table-footer">
-                                <th class="bg-secondary-subtle" colspan="10"><strong>{{ currGroup.label }}</strong></th>
+                </div>
+                <div class="col-4 text-center "> 
+                    <img src="{{ asset('img/schools/' ~ student.classe.school.logo) }}" class="w-25">
+                    <div class="fw-bold">{{ student.classe.school.autorizationNumber }}</div>
+                </div>
+                <div class="col-4 text-center" >
+                    {% if hasEnglishSubject %}
+                        RÉPUBLIQUE DU CAMEROUN <br>
+                        <i>Paix – Travail – Patrie</i><br>
+                        ******************* <br>
+                        MINISTERE DES ENSEIGNEMENTS SECONDAIRES <br>
+                        ******************** <br>
+                        <b>DELEGATION REGIONALE DU LITTORAL</b> <br>
+                        ******************** <br>
+                        DELEGATION DEPARTEMENTALE DU WOURI <br>
+                        ******************** <br>
+                        {{ student.classe.school.name }}
+                    {% else %}
+                        REPUBLIC OF CAMEROON  <br>
+                        <i>Peace-Work-Fatherland</i> <br>
+                        ******************** <br>
+                        MINISTRY OF SECONDARY EDUCATION <br>
+                        ******************** <br>
+                        <b>REGIONAL DELEGATION OF LITTORAL</b> <br>
+                        ******************** <br>
+                        DIVISIONAL DELEGATION OF LITTORAL <br>
+                        ******************** <br>
+                        {{ student.classe.school.name }}
+                    {% endif %}
+                </div>
+            </div>
+
+            {% set schoolYear = schoolYearText %}
+            {# Choix de la langue #}
+            {% if hasEnglishSubject %}
+                {% set bulletinTitle = termLabel ~ ' PROGRESS RECORD' %}
+                {% set schoolYearText = 'School year '  ~ schoolYear %}
+            {% else %}
+                {% set termLabelTranslation = ['Premier Trimestre', 'Deuxième Trimestre', 'Troisième Trimestre'] %}
+                {% set termCodes = ['FT', 'ST', 'TT'] %}
+                {% if termCode == termCodes[0] %}
+                    {% set termLabel = termLabelTranslation[0]|upper %}
+                {% elseif termCode == termCodes[1] %}
+                    {% set termLabel = termLabelTranslation[1]|upper %}
+                {% elseif termCode == termCodes[2] %}
+                    {% set termLabel = termLabelTranslation[2]|upper %}
+                {% endif %}
+                {% set bulletinTitle = 'BULLETIN SCOLAIRE DU ' ~ termLabel %}
+                {% set schoolYearText = 'Année scolaire '  ~ schoolYear %}
+            {% endif %}
+            
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <h3 class="text-primary-emphasis fw-bold">{{ bulletinTitle }}</h3>
+                    <h4>{{ schoolYearText }}</h5>
+                </div>
+            </div>
+            
+            <div class="row" style="font-size: 2rem">
+                <div class="col-2 text-center mb-3 p-0">
+                    <figure>
+                        <img src="{{ asset('img/students/' ~ student.stdentPicture) }}" class="w-50 m-0 h-100 border text-primary-emphasis border-black border shadow-lg border-3" style="">
+                        <figcaption style="font-size: 0.5rem">{{ student.studentName ~ ' ' ~ student.studentLastName }}</figcaption>
+                    </figure>
+                </div>
+                <div class="col-10">
+                    <table class="table table-bordered border-black" style="font-size: 1.3em">
+                        <tbody>
+                            <tr>
+                                <td colspan="3">{% if hasEnglishSubject %}Student's Full Name{% else %}Nom et Prénom de l'élève{% endif %}: <span class=" text-primary-emphasis fw-bold" style="font-size: 2rem">{{ student.studentName ~ ' ' ~ student.studentLastName }}</span> </td>
+                                <td>{% if hasEnglishSubject %}Class{% else %}Classe{% endif %}:<span class="fw-bold"> {{ student.classe.classLabel ~ ' ' ~ student.speciality.specialityLabel }} </span></td>
                             </tr>
+                            <tr>
+                                <td colspan="2">{% if hasEnglishSubject %}Born on:{% else %}Né(e) le:{% endif %}: <strong>{{ student.dateOfBirth ? student.dateOfBirth|date('d/m/Y') : '' ~ ' À ' ~ student.placeOfBirth ? student.placeOfBirth : '' }}</strong> </td>
+                                <td>{% if hasEnglishSubject %}Gender{% else %}Genre{% endif %}:<span class="fw-bold"> {{ student.sex == 'F' ? (hasEnglishSubject ? 'Female' : 'Feminin') : (hasEnglishSubject ? 'Male' : 'Masculin') }}</span></td>
+                                <td>{% if hasEnglishSubject %}Total Students{% else %}Effectif{% endif %}:<span class="fw-bold"> {{ totalStudents }}</span></td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">{% if hasEnglishSubject %}Student ID{% else %}Identifiant unique{% endif %}: <strong>{{ student.matricule ? student.matricule : '' }}</strong> </td>
+                                <td>
+                                    {% if hasEnglishSubject %}Repeating:{% else %}Redoublant:{% endif %}
+                                    <label>
+                                        <span class="">{% if hasEnglishSubject %}No{% else %}Non{% endif %}</span>
+                                        <input type="checkbox" checked>
+                                    </label>
+                                    <label>
+                                        <span class="">{% if hasEnglishSubject %}Yes{% else %}Oui{% endif %}</span>
+                                        <input type="checkbox">
+                                    </label>
+                                </td>
+                                <td rowspan="2">{% if hasEnglishSubject %}Class Master{% else %}Professeur principal{% endif %}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="3">{% if hasEnglishSubject %}Parents/Guardians Names and Contacts{% else %}Noms et contacts des Parents / Tuteurs{% endif %}: <strong>{{ student.parentPhone }}</strong> </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <hr>
+        </div>
+        {# Compétences évaluées #}
+        {% set evaluatedCompetences = mark.evaluatedCompetences is defined ? mark.evaluatedCompetences : [] %}
+        {% set competenceCount = evaluatedCompetences|length %}
+        {% if marksData is not empty %}
+
+        <table class="table table-bordered border-black" style="font-size: 1.2rem; ">
+            <thead>
+                <tr>
+                    <th style="width: 10%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}SUBJECTS {% else %}MATIÈRES ET NOM DE L'ENSEIGNANT{% endif %}</th>
+
+                    {% set hasAnyCompetences = false %}
+                    {% for mark in marksData %}
+                        {% if mark.evaluatedCompetences is defined and mark.evaluatedCompetences|length > 0 %}
+                            {% set hasAnyCompetences = true %}
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if hasAnyCompetences %}
+                        <th style="width: 40%" class="bg-secondary text-white" scope="col">
+                            {% if hasEnglishSubject %}EVALUATED COMPETENCIES{% else %}COMPÉTENCES ÉVALUÉES{% endif %}
+                        </th>
+                    {% endif %}
+
+                    <th style="width: 6%;" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}M/20{% else %}N/20{% endif %}</th>
+                    <th style="width: 6% " class="bg-secondary text-white" scope="col">M/20</th>
+                    <th style="width: 5%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}Coef{% else %}Coef{% endif %}</th>
+                    <th style="width: 6%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}M × coef{% else %}M × coef{% endif %}</th>
+                    <th style="width: 6%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}SCORE{% else %}COTE{% endif %}</th>
+                    <th style="width: 8%" class="bg-secondary text-white" scope="col">[Min – Max]</th>
+                    <th style="width: 10%" class="bg-secondary text-white" scope="col">{% if hasEnglishSubject %}Teacher's Comments and Signature{% else %}Appréciations et Visa de l'enseignant{% endif %}</th>
+                </tr>
+            </thead>
+            <tbody>
+
+            {% set totalMxCoef = 0 %}
+            {% set totalAvg = 0 %}
+            {% set ttCoef = 0 %}
+
+            {# Boucle sur toutes les matières #}
+            {% for mark in marksData %}
+                {# Récupérer les notes pour les séquences de CE trimestre #}
+                {% set marksBySequence = mark.marksBySequence is defined ? mark.marksBySequence : [] %}
+                {% set sequenceCodes = mark.sequenceCodes is defined ? mark.sequenceCodes : [] %}
+                
+                {# Vérifier si cette matière a des notes pour ce trimestre #}
+                {% if marksBySequence is not empty and marksBySequence|length > 0 %}
+                    
+                    {# Prefer numeric coefficient provided in controller as mark.credit, otherwise fall back to subject coefficients or default #}
+                    {% set coef = mark.credit is defined and mark.credit ? mark.credit : (
+                        (mark.subject.coefficients is defined and mark.subject.coefficients|length > 0) ? (mark.subject.coefficients|first.value) : (mark.subject.coefficient|default(0))
+                    ) %}
+                    
+                    {# Accumuler le total des coefficients #}
+                    {% set ttCoef = ttCoef + coef %}
+                    
+                    {# Calculer la moyenne pour les séquences de CE trimestre #}
+                    {% set totalMarks = 0 %}
+                    {% set marksCount = 0 %}
+                    
+                    {% for seqCode, seqMark in marksBySequence %}
+                        {% if seqMark %}
+                            {% set totalMarks = totalMarks + seqMark.value %}
+                            {% set marksCount = marksCount + 1 %}
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% set avg = marksCount > 0 ? totalMarks / marksCount : 0 %}
+                    {% set mXcoef = coef * avg %}
+
+                    {# Accumuler le total des M × coef pour la moyenne générale #}
+                    {% set totalAvg = totalAvg + mXcoef %}
+
+                    {# Traductions des appréciations #}
+                    {% set range = '-' %}
+                    {% if avg >= 16 %}
+                        {% set appreciation = hasEnglishSubject ? 'CVWA' : 'CTBA' %}
+                    {% elseif avg >= 14 %}
+                        {% set appreciation = hasEnglishSubject ? 'CWA' : 'CBA' %}
+                    {% elseif avg >= 12 %}
+                        {% set appreciation = hasEnglishSubject ? 'CA' : 'CA' %}
+                    {% elseif avg >= 10 %}
+                        {% set appreciation = hasEnglishSubject ? 'CAA' : 'CMA' %}
+                    {% else %}
+                        {% set appreciation = hasEnglishSubject ? 'CNA' : 'CNA' %}
+                    {% endif %}
+
+                    {# Traductions des codes d'appréciation #}
+                    {% if avg >= 18 and avg <= 20 %}
+                        {% set cote = 'A+' %}
+                    {% elseif avg >= 16 and avg < 18 %}
+                        {% set cote = 'A' %}
+                    {% elseif avg >= 15  and avg < 16 %}
+                        {% set cote = 'B+' %}
+                    {% elseif avg >= 14 and avg < 15 %}
+                        {% set cote = 'B' %}
+                    {% elseif avg >= 12 and avg < 14 %}
+                        {% set cote = 'C+' %}
+                    {% elseif avg >= 10 and avg < 12 %}
+                        {% set cote = 'C' %}
+                    {% else %}
+                        {% set cote = 'D' %}
+                    {% endif %}
+
+                    {# Nom de l'enseignant - prendre le premier enseignant trouvé #}
+                    {% set teacherName = '' %}
+                    {% for seqCode, seqMark in marksBySequence %}
+                        {% if seqMark and seqMark.user and teacherName == '' %}
+                            {#{% set teacherName = seqMark.user.userName ~ ' ' ~ seqMark.user.userLastName %}#}
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {# Si pas d'enseignant trouvé, mettre une valeur par défaut #}
+                    {% if teacherName == '' %}
+                        {% set teacherName = hasEnglishSubject ? 'Teacher' : 'Enseignant' %}
+                    {% endif %}
+
+                    {% set competenceCount = mark.evaluatedCompetences|default([])|length %}
+                    {# Si pas de compétences définies #}
+                    {% if competenceCount == 0 %}
+                        <tr class="subject-row">
+                            <td>
+                                <span class="fs-1">{{ mark.subject.subjectLabel }}</span><br>
+                                <span class="fs-3">
+                                    {% if hasEnglishSubject %}
+                                    Mr/Mme{% else %}M/Mme{% endif %}: {{ teacherName }}
+                                </span>
+                            </td>
+    {#                        <td class="competency-cell">-</td>#}
+
+                            {# Afficher les notes pour les 2 séquences de CE trimestre #}
+                            <td class="text-center fs-3">
+                                {% set displayed = false %}
+                                {% for seqCode in sequenceCodes %}
+                                    {% if marksBySequence[seqCode] is defined and marksBySequence[seqCode] %}
+                                        <span class="{% if marksBySequence[seqCode].value <10 %} text-danger {% endif %} ">
+                                            {{ marksBySequence[seqCode].value|number_format(1) }}
+                                        </span>
+                                        {% if not loop.last %}<hr style="border: 1px solid black">{% endif %}
+                                        {% set displayed = true %}
+                                    {% endif %}
+                                {% endfor %}
+                                {% if not displayed %}-{% endif %}
+                            </td>
+
+                            <td class="text-center fw-bold fs-3 {% if avg < 10 %} text-danger {% endif %} ">{{ avg|number_format(2) }}</td>
+                            <td class="text-center fs-3">{{ coef }}</td>
+                            <td class="text-center fs-3">{{ mXcoef|number_format(2) }}</td>
+                            <td class="text-center fs-3">{{ appreciation }}</td>
+                            <td class="text-center">{{ range }}</td>
+                            <td class="text-center fs-3">{{ cote }}</td>
+                        </tr>
+                    {% else %}
+                        {# Avec compétences évaluées #}
+                        {% set rowspan = competenceCount %}
+                        <tr class="subject-row">
+                            <td rowspan="{{ rowspan }}">
+                                <span class="fs-1">{{ mark.subject.subjectLabel }}</span><br><br>
+                                <span class="fs-3">{% if hasEnglishSubject %}Mr/Mme{% else %}M/Mme{% endif %}: {{ teacherName }}</span>
+                            </td>
+                            <td class="competency-cell">
+                                {{ mark.evaluatedCompetences[0].description|default('') }}
+                            </td>
+
+                            {# Note pour la première compétence #}
+                            <td class="text-center fs-3" rowspan="{{ rowspan }}">
+                                {% set foundMark = false %}
+                                {% for seqCode in sequenceCodes %}
+                                    {% if marksBySequence[seqCode] is defined and marksBySequence[seqCode] %}
+                                        {{ marksBySequence[seqCode].value|number_format(1) }}
+                                        {% if not loop.last %}<hr class="border border-black ms-0">{% endif %}
+                                        {% set foundMark = true %}
+                                    {% endif %}
+                                {% endfor %}
+                                {% if not foundMark %}-{% endif %}
+                            </td>
+
+                            <td rowspan="{{ rowspan }}" class="text-center fw-bold fs-3 {% if avg < 10 %} text-danger {% endif %}">{{ avg|number_format(2) }}</td>
+                            <td rowspan="{{ rowspan }}" class="text-center fs-3">{{ coef }}</td>
+                            <td rowspan="{{ rowspan }}" class="text-center fs-3">{{ mXcoef|number_format(2) }}</td>
+                            <td rowspan="{{ rowspan }}" class="text-center fs-3">{{ appreciation }}</td>
+                            <td rowspan="{{ rowspan }}" class="text-center fs-3">{{ range }}</td>
+                            <td rowspan="{{ rowspan }}" class="text-center fs-3">{{ cote }}</td>
+                        </tr>
+
+                        {# Lignes supplémentaires pour les autres compétences #}
+                        {% for i in 1..(competenceCount-1) %}
+                            <tr class="subject-row">
+                                <td class="competency-cell">
+                                    {{ mark.evaluatedCompetences[i].description|default('') }}
+                                </td>
+    {#                            <td class="text-center">#}
+    {#                                {% set foundMark = false %}#}
+    {#                                {% for seqCode in sequenceCodes %}#}
+    {#                                    {% if marksBySequence[seqCode] is defined and marksBySequence[seqCode] and not foundMark %}#}
+    {#                                        {{ marksBySequence[seqCode].value|number_format(1)|last() }}#}
+    {#                                        {% set foundMark = true %}#}
+    {#                                    {% endif %}#}
+    {#                                {% endfor %}#}
+    {#                                {% if not foundMark %}-{% endif %}#}
+    {#                            </td>#}
+                            </tr>
+                        {% endfor %}
+                    {% endif %}
+
+                    {# SubjectGroup footer: only show footer if subject has a group #}
+                    {% set currGroup = getRelevantSubjectGroup(mark.subject, student.speciality) %}
+
+                    {% if currGroup %}
+                        {% set currGroupId = currGroup.id %}
+                        {% set showFooter = false %}
+                        
+                        {# Determine if we should show footer for this group #}
+                        {% if loop.last %}
+                            {# Last item with a group - show footer #}
+                            {% set showFooter = true %}
+                        {% else %}
+                            {# Check next item #}
+                            {% set nextMark = marksData[loop.index] %}
+                            {% set nextGroup = getRelevantSubjectGroup(nextMark.subject, student.speciality) %}
+                            
+                            {# Show footer if next item has different group or no group #}
+                            {% if not nextGroup or nextGroup.id != currGroupId %}
+                                {% set showFooter = true %}
+                            {% endif %}
+                        {% endif %}
+                        
+                        {% if showFooter %}
+                            {% if student.classe.classCode not in xcludedClassesForFooter %}
+                                <tr class="table-footer">
+                                    <th class="bg-secondary-subtle" colspan="10"><span class="fs-2 fw-bold">{{ currGroup.label }}</span></th>
+                                </tr>
+                            {% endif %}
                         {% endif %}
                     {% endif %}
                 {% endif %}
-            {% endif %}
-        {% endfor %}
-        
-        {# Calcul de la moyenne générale #}
-        {% set moyenne = ttCoef > 0 ? totalAvg / ttCoef : 0 %}
+            {% endfor %}
+            
+            {# Calcul de la moyenne générale #}
+            {% set moyenne = ttCoef > 0 ? totalAvg / ttCoef : 0 %}
 
-        <!-- TOTAL ROW -->
-        <tr >
-            {% if competenceCount > 0 %}
-                <td colspan="4" class="text-end fw-bold">{% if hasEnglishSubject %}TOTAL{% else %}TOTAL{% endif %}</td>
-                {% else %}
-                <td colspan="3" class="text-end fw-bold">{% if hasEnglishSubject %}TOTAL{% else %}TOTAL{% endif %}</td>
-            {% endif %}
-            <td class="bg-secondary fw-bold  ">{{ ttCoef }}</td>
-            <td class="text-center fw-bold  ">{{ totalAvg|number_format(2) }}</td>
-            <td colspan="3" style="font-size: 0.9rem" class="fw-bold   ">
-                {% if hasEnglishSubject %}AVERAGE{% else %}MOYENNE{% endif %}: {{ moyenne|number_format(2) }} /20
-            </td>
-        </tr>
-        </tbody>
-    </table>
-    <table class="table table-bordered border-black text-center" style="font-size: 0.9rem">
-        <thead class="bg-secondary table-secondary">
-            <tr class="">
-                <th class="bg-secondary text-white" colspan="4">{% if hasEnglishSubject %}Discipline{% else %}Discipline{% endif %}</th>
-                <th class="bg-secondary text-white" colspan="4">{% if hasEnglishSubject %}Student's Work{% else %}Travail de l'élève{% endif %} </th>
-                <th class="bg-secondary text-white" colspan="2">{% if hasEnglishSubject %}Class Profile{% else %}Profil de la classe{% endif %}</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>{% if hasEnglishSubject %}Unexcused Abs. (h){% else %}Abs. non. J. (h){% endif %} </td>
-                <td></td>
-                <td>{% if hasEnglishSubject %}Conduct Warning{% else %}Avertissement de conduite{% endif %} </td>
-                <td>{% if hasEnglishSubject %}No{% else %}Non{% endif %}</td>
-                <td class="fw-bold">{% if hasEnglishSubject %}TOTAL GENERAL{% else %}TOTAL GENERAL{% endif %}</td>
-                <td class="bg-secondary   fw-bold h5 {% if totalAvg < 10 %} text-danger {% endif %}">{{ totalAvg }}</td>
-                <td colspan="2"><b>{% if hasEnglishSubject %}COMMENTS{% else %}APPRECIATIONS{% endif %} </b></td>
-                <td>{% if hasEnglishSubject %}General Average{% else %}Moyenne. Générale.{% endif %} </td>
-                <td class="fw-bold"></td>
-            </tr>
-            <tr>
-                <td rowspan="2">{% if hasEnglishSubject %}Excused Abs. (h){% else %}Abs just. (h){% endif %} </td>
-                <td rowspan="2"></td>
-                <td rowspan="2">{% if hasEnglishSubject %}Conduct Reprimand{% else %}Blâme de conduite{% endif %} </td>
-                <td rowspan="2">0</td>
-                <td rowspan="2" class="fw-bold">{% if hasEnglishSubject %}TOTAL COEF{% else %}TOTAL COEF{% endif %}</td>
-                <td rowspan="2" class="bg-secondary   fw-bold h5">{{ ttCoef }}</td>
-                <td>{% if hasEnglishSubject %}CVWA{% else %}CTBA{% endif %}</td>
-                <td class="{% if moyenne >= 16 and moyenne <= 20 %} bg-secondary   h5{% endif %}">
-                    {% if moyenne >= 16 and moyenne <= 20 %} ✔ {% endif %}
-                </td>
-                <td rowspan="2"><b>[Min – Max] </b></td>
-                <td rowspan="2" class="fw-bold">-</td>
-            </tr>
-            <tr>
-                <td>{% if hasEnglishSubject %}CWA{% else %}CBA{% endif %}</td>
-                <td class="{% if moyenne >= 14 and moyenne < 16 %} bg-secondary   h5 {% endif %}">
-                    {% if moyenne >= 14 and moyenne < 16 %} ✔ {% endif %}
-                </td>
-            </tr>
-            <tr>
-                <td rowspan="2">{% if hasEnglishSubject %}Delays (times){% else %}Retards (nombre de fois){% endif %}  </td>
-                <td rowspan="2"></td>
-                <td rowspan="2">{% if hasEnglishSubject %}Exclusions (days){% else %}Exclusions (jours){% endif %} </td>
-                <td rowspan="2"></td>
-                <td rowspan="2" class="fw-bold">{% if hasEnglishSubject %}TERM AVERAGE{% else %}MOYENNE TRIM{% endif %} </td>
-                <td rowspan="2" class="bg-secondary   fw-bold h5">{{ moyenne|number_format(2) }} / 20</td>
-                <td>{% if hasEnglishSubject %}CA{% else %}CA{% endif %}</td>
-                <td class="{% if moyenne >= 12 and moyenne < 14 %} bg-secondary   h5 {% endif %}">
-                    {% if moyenne >= 12 and moyenne < 14 %} ✔ {% endif %}
-                </td>
-                <td rowspan="2"><b>{% if hasEnglishSubject %}Number of averages{% else %}Nombre de moyennes{% endif %}  </b></td>
-                <td rowspan="2" class="fw-bold"></td>
-            </tr>
-            <tr>
-                <td>{% if hasEnglishSubject %}CAA{% else %}CMA{% endif %}</td>
-                <td class="{% if moyenne >= 10 and moyenne < 12 %} bg-secondary   h5 {% endif %}">
-                    {% if moyenne >= 10 and moyenne < 12 %} ✔ {% endif %}
-                </td>
-            </tr>
-            <tr>
-                <td>{% if hasEnglishSubject %}Detention (hours){% else %}Consignes (heures){% endif %}  </td>
-                <td></td>
-                <td>{% if hasEnglishSubject %}Definitive Exclusion{% else %}Exclusion définitive{% endif %} </td>
-                <td>{% if hasEnglishSubject %}No{% else %}Non{% endif %}</td>
-                <td class="fw-bold">{% if hasEnglishSubject %}RANK{% else %}RANG{% endif %}</td>
-                <td class="bg-secondary fw-bold h5">
-                    {{ classRank }} <sup>o</sup>/ {{ totalStudents }}
-                    {% endif %}
-                </td>
-                <td >{% if hasEnglishSubject %}CNA{% else %}CNA{% endif %}</td>
-                <td class="{% if moyenne < 10 %} bg-secondary fw-bold h5 {% endif %}">
-                    {% if moyenne < 10 %} ✔ {% endif %}
-                </td>
-                <td>{% if hasEnglishSubject %}Success Rate{% else %}Taux de réussite{% endif %}  </td>
-                <td class="fw-bold">{{ successRate|number_format(2) ~ '%' }}</td>
-            </tr>
+            <!-- TOTAL ROW -->
             <tr >
-                <td colspan="4" class="pb-5" rowspan="2">
-                    {% if hasEnglishSubject %}Appreciation of student's work (strengths and areas for improvement){% else %}Appréciation du travail de l'élève (points forts et points à améliorer){% endif %}
-                    <br><br><br><br>
+                {% if competenceCount > 0 %}
+                    <td colspan="4" class="text-end h3 fw-bold">{% if hasEnglishSubject %}TOTAL{% else %}TOTAL{% endif %}</td>
+                    {% else %}
+                    <td colspan="3" class="text-end h3 fw-bold">{% if hasEnglishSubject %}TOTAL{% else %}TOTAL{% endif %}</td>
+                {% endif %}
+                <td class="bg-secondary fw-bold h3 ">{{ ttCoef }}</td>
+                <td class="text-center fw-bold h3 ">{{ totalAvg|number_format(2) }}</td>
+                <td colspan="3" class="fw-bold  h3 ">
+                    {% if hasEnglishSubject %}AVERAGE{% else %}MOYENNE{% endif %}: {{ moyenne|number_format(2) }} /20
                 </td>
-                <td colspan="2" rowspan="4">{% if hasEnglishSubject %}Parent/Guardian Signature{% else %}Visa du parent / Tuteur{% endif %}</td>
-                <td colspan="2" rowspan="4">
-                    {% if hasEnglishSubject %}Name and signature of class master{% else %}Nom et visa du professeur principal{% endif %}
-                    <br><br><br><br><br><br><br><br>
-                </td>
-                <td colspan="2" rowspan="4">{% if hasEnglishSubject %}Principal{% else %}Le Chef d'établissement{% endif %}</td>
             </tr>
-        </tbody>
-    </table>
- 
-    <br><br><br>
-    <br>
-    <br><br><br><br><br><br>
- 
+            </tbody>
+        </table>
+        <table class="table table-bordered border-black text-center" style="font-size: 1.2rem">
+            <thead class="bg-secondary table-secondary">
+                <tr class="">
+                    <th class="bg-secondary text-white h3" colspan="4">{% if hasEnglishSubject %}Discipline{% else %}Discipline{% endif %}</th>
+                    <th class="bg-secondary text-white h3" colspan="4">{% if hasEnglishSubject %}Student's Work{% else %}Travail de l'élève{% endif %} </th>
+                    <th class="bg-secondary text-white h3" colspan="2">{% if hasEnglishSubject %}Class Profile{% else %}Profil de la classe{% endif %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr Class="fs-3">
+                    <td>{% if hasEnglishSubject %}Unexcused Abs. (h){% else %}Abs. non. J. (h){% endif %} </td>
+                    <td></td>
+                    <td>{% if hasEnglishSubject %}Conduct Warning{% else %}Avertissement de conduite{% endif %} </td>
+                    <td>{% if hasEnglishSubject %}No{% else %}Non{% endif %}</td>
+                    <td class="fw-bold h3">{% if hasEnglishSubject %}TOTAL GENERAL{% else %}TOTAL GENERAL{% endif %}</td>
+                    <td class="bg-secondary   fw-bold h3 {% if totalAvg < 10 %} text-danger {% endif %}">{{ totalAvg }}</td>
+                    <td colspan="2"><b>{% if hasEnglishSubject %}COMMENTS{% else %}APPRECIATIONS{% endif %} </b></td>
+                    <td>{% if hasEnglishSubject %}General Average{% else %}Moyenne. Générale.{% endif %} </td>
+                    <td class="fw-bold"></td>
+                </tr>
+                <tr class="fs-2">
+                    <td rowspan="2">{% if hasEnglishSubject %}Excused Abs. (h){% else %}Abs just. (h){% endif %} </td>
+                    <td rowspan="2"></td>
+                    <td rowspan="2">{% if hasEnglishSubject %}Conduct Reprimand{% else %}Blâme de conduite{% endif %} </td>
+                    <td rowspan="2">0</td>
+                    <td rowspan="2" class="fw-bold h3">{% if hasEnglishSubject %}TOTAL COEF{% else %}TOTAL COEF{% endif %}</td>
+                    <td rowspan="2" class="bg-secondary   fw-bold fs-2">{{ ttCoef }}</td>
+                    <td>{% if hasEnglishSubject %}CVWA{% else %}CTBA{% endif %}</td>
+                    <td class="{% if moyenne >= 16 and moyenne <= 20 %} bg-secondary   fs-2{% endif %}">
+                        {% if moyenne >= 16 and moyenne <= 20 %} ✔ {% endif %}
+                    </td>
+                    <td rowspan="2"><b>[Min – Max] </b></td>
+                    <td rowspan="2" class="fw-bold">-</td>
+                </tr>
+                <tr class="fs-2">
+                    <td>{% if hasEnglishSubject %}CWA{% else %}CBA{% endif %}</td>
+                    <td class="{% if moyenne >= 14 and moyenne < 16 %} bg-secondary   fs-2 {% endif %}">
+                        {% if moyenne >= 14 and moyenne < 16 %} ✔ {% endif %}
+                    </td>
+                </tr>
+                <tr class="fs-2">
+                    <td rowspan="2">{% if hasEnglishSubject %}Delays (times){% else %}Retards (nombre de fois){% endif %}  </td>
+                    <td rowspan="2"></td>
+                    <td rowspan="2">{% if hasEnglishSubject %}Exclusions (days){% else %}Exclusions (jours){% endif %} </td>
+                    <td rowspan="2"></td>
+                    <td rowspan="2" class="fw-bold h3 fs-3">{% if hasEnglishSubject %}TERM AVERAGE{% else %}MOYENNE TRIM{% endif %} </td>
+                    <td rowspan="2" class="bg-secondary   fw-bold h3 fs-2 {% if moyenne < 10 %} text-danger {% endif %}">{{ moyenne|number_format(2) }} / 20</td>
+                    <td>{% if hasEnglishSubject %}CA{% else %}CA{% endif %}</td>
+                    <td class="{% if moyenne >= 12 and moyenne < 14 %} bg-secondary   fs-2 {% endif %}">
+                        {% if moyenne >= 12 and moyenne < 14 %} ✔ {% endif %}
+                    </td>
+                    <td rowspan="2"><b>{% if hasEnglishSubject %}Number of averages{% else %}Nombre de moyennes{% endif %}  </b></td>
+                    <td rowspan="2" class="fw-bold"></td>
+                </tr>
+                <tr class="fs-2">
+                    <td>{% if hasEnglishSubject %}CAA{% else %}CMA{% endif %}</td>
+                    <td class="{% if moyenne >= 10 and moyenne < 12 %} bg-secondary   fs-2 {% endif %}">
+                        {% if moyenne >= 10 and moyenne < 12 %} ✔ {% endif %}
+                    </td>
+                </tr>
+                <tr class="fs-2">
+                    <td>{% if hasEnglishSubject %}Detention (hours){% else %}Consignes (heures){% endif %}  </td>
+                    <td></td>
+                    <td>{% if hasEnglishSubject %}Definitive Exclusion{% else %}Exclusion définitive{% endif %} </td>
+                    <td>{% if hasEnglishSubject %}No{% else %}Non{% endif %}</td>
+                    <td class="fw-bold h3">{% if hasEnglishSubject %}RANK{% else %}RANG{% endif %}</td>
+                    <td class="bg-secondary fw-bold fs-2">
+                        {{ classRank }} <sup>o</sup>/ {{ totalStudents }}
+                        {% endif %}
+                    </td>
+                    <td >{% if hasEnglishSubject %}CNA{% else %}CNA{% endif %}</td>
+                    <td class="{% if moyenne < 10 %} bg-secondary fw-bold fs-2 {% endif %}">
+                        {% if moyenne < 10 %} ✔ {% endif %}
+                    </td>
+                    <td>{% if hasEnglishSubject %}Success Rate{% else %}Taux de réussite{% endif %}  </td>
+                    <td class="fw-bold fs-2">
+                        {#{{ successRate|number_format(2) ~ '%' }}#}
+                    </td>
+                </tr>
+                <tr >
+                    <td colspan="4" class="pb-5" rowspan="2" class="fs-2">{% if hasEnglishSubject %}Appreciation of student's work (strengths and areas for improvement){% else %}Appréciation du travail de l'élève (points forts et points à améliorer){% endif %}</td>
+                    <td colspan="2" rowspan="4" class="fs-2">{% if hasEnglishSubject %}Parent/Guardian Signature{% else %}Visa du parent / Tuteur{% endif %}</td>
+                    <td colspan="2" rowspan="4" class="fs-2">
+                        {% if hasEnglishSubject %}Name and signature of class master{% else %}Nom et visa du professeur principal{% endif %}
+                        <br><br><br><br><br><br><br><br>
+                    </td>
+                    <td colspan="2" rowspan="4" class="fs-2">
+                        {% if hasEnglishSubject %}Principal{% else %}Le Chef d'établissement{% endif %}
+                        <br>
+                        <img src="{{ asset('img/schools/' ~ student.classe.school.stamp) }}" class="w-75">
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <br><br><br>
 
-    <div style="font-size: 0.8rem; width: 150%" class="mt-5 w-100 bg-gradient rounded-5 rounded-bottom-0">
-        {% if hasEnglishSubject %}
-            <span class="ps-2 fw-bold text-decoration-underline">N.B:</span>
-            <span class="fw-bold">CNA</span>(Competences not Acquired),
-            <span class="fw-bold">CAA</span>(CompEtences averagebly acquired),
-            <span class="fw-bold">CA</span>(Competences acquired),
-            <span class="fw-bold">CWA</span>(Competences well acquired),
-            <span class="fw-bold">CVWA</span>(Competences very well acquired)
-            <p class="fw-bold fst-italic">General education, Commercial education, Industrial education (1<sup>st</sup> & 2<sup>nd</sup> cycle</p>
-        {% else %}
-            <span class="p-2 fw-bold text-decoration-underline">N.B:</span>
-            <span class="fw-bold">CNA</span>(Compétences non Acquise),
-            <span class="fw-bold">CMA</span>(Compétences moyennement acquise),
-            <span class="fw-bold">CA</span>(Compétences acquise),
-            <span class="fw-bold">CBA</span>(Compétences bien acquise),
-            <span class="fw-bold">CTBA</span>(Compétences très bien acquise)
-            <p class="fw-bold fst-italic">Enseignement général, Technique commercial, Industriel et Paramédical (1<sup>er</sup> & 2<sup>nd</sup> cycle)</p>
-        {% endif %}
-    </div>
-    <div style="font-size: 0.6rem; margin-top: -1%; width: 125%; margin-left: -2%" class="bg-primary-subtle text-center rounded-5 rounded-top-0">
-        <div class="row ps-1">
-            <div class="col-6">
-                <span id="copyright">Copyright LogixXYZ 2025</span>
-            </div>
-{#            <div class="col-5 text-end">#}
-{#                Generated on <span id="generated_day"></span> at <span id="time"></span>#}
-{#            </div>#}
+        <div style="font-size: 1.2rem; width: 150%" class="mt-5 w-100 bg-gradient rounded-5 fs-2 rounded-bottom-0">
+            {% if hasEnglishSubject %}
+                <span class="ps-2 fw-bold text-decoration-underline">N.B:</span>
+                <span class="fw-bold">CNA</span>(Competences not Acquired),
+                <span class="fw-bold">CAA</span>(CompEtences averagebly acquired),
+                <span class="fw-bold">CA</span>(Competences acquired),
+                <span class="fw-bold">CWA</span>(Competences well acquired),
+                <span class="fw-bold">CVWA</span>(Competences very well acquired)
+                <p class="fw-bold fst-italic">General education, Commercial education, Industrial education (1<sup>st</sup> & 2<sup>nd</sup> cycle</p>
+            {% else %}
+                <span class="p-2 fw-bold text-decoration-underline">N.B:</span>
+                <span class="fw-bold">CNA</span>(Compétences non Acquise),
+                <span class="fw-bold">CMA</span>(Compétences moyennement acquise),
+                <span class="fw-bold">CA</span>(Compétences acquise),
+                <span class="fw-bold">CBA</span>(Compétences bien acquise),
+                <span class="fw-bold">CTBA</span>(Compétences très bien acquise)
+                <p class="fw-bold fst-italic">Enseignement général, Technique commercial, Industriel et Paramédical (1<sup>er</sup> & 2<sup>nd</sup> cycle)</p>
+            {% endif %}
         </div>
+        <div style="font-size: 0.8rem; margin-top: -1%; width: 125%; margin-left: -2%" class="bg-primary-subtle text-center rounded-5 rounded-top-0">
+            <div class="row ps-1">
+                <div class="col-6">
+                    <span id="copyright">Copyright LogixXYZ 2025</span>
+                </div>
+    {#            <div class="col-5 text-end">#}
+    {#                Generated on <span id="generated_day"></span> at <span id="time"></span>#}
+    {#            </div>#}
+            </div>
+        </div>
+
     </div>
 
-</div>
 
+    <!-- Vendor JS Files -->
+    <script src="{{ asset('vendor/apexcharts/apexcharts.min.js') }}"></script>
+    <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('vendor/chart.js/chart.umd.js') }}"></script>
+    <script src="{{ asset('vendor/echarts/echarts.min.js') }}"></script>
+    <script src="{{ asset('vendor/quill/quill.min.js') }}"></script>
+    <script src="{{ asset('vendor/simple-datatables/simple-datatables.js') }}"></script>
+    <script src="{{ asset('vendor/tinymce/tinymce.min.js') }}"></script>
+    <script src="{{ asset('vendor/php-email-form/validate.js') }}"></script>
+    <script>
+        let generated_date = document.getElementById('generated_day');
+        let year = '';
+        let month = '';
+        let day = '';
+        year = new Date().getFullYear();
+        month = new Date().getUTCMonth() + 1;
+        day = new Date().getUTCDate();
+        h = new Date().getHours();
+        i = new Date().getMinutes();
 
-<!-- Vendor JS Files -->
-<script src="{{ asset('vendor/apexcharts/apexcharts.min.js') }}"></script>
-<script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
-<script src="{{ asset('vendor/chart.js/chart.umd.js') }}"></script>
-<script src="{{ asset('vendor/echarts/echarts.min.js') }}"></script>
-<script src="{{ asset('vendor/quill/quill.min.js') }}"></script>
-<script src="{{ asset('vendor/simple-datatables/simple-datatables.js') }}"></script>
-<script src="{{ asset('vendor/tinymce/tinymce.min.js') }}"></script>
-<script src="{{ asset('vendor/php-email-form/validate.js') }}"></script>
-<script>
-    let generated_date = document.getElementById('generated_day');
-    let year = '';
-    let month = '';
-    let day = '';
-    year = new Date().getFullYear();
-    month = new Date().getUTCMonth() + 1;
-    day = new Date().getUTCDate();
-    h = new Date().getHours();
-    i = new Date().getMinutes();
-
-    generated_date.innerHTML = day + '/' + month + '/' + year;
-    let time = document.getElementById('time').innerHTML= h + ':' + i;
-    let copyright = document.getElementById('copyright');
-    let copyrightText = `Copyright <b><i>LogixXYZ</i></b> 2025 - ${year}`;
-    copyright.innerHTML = copyrightText;
-</script>
-{#{% endblock %}#}
+        generated_date.innerHTML = day + '/' + month + '/' + year;
+        let time = document.getElementById('time').innerHTML= h + ':' + i;
+        let copyright = document.getElementById('copyright');
+        let copyrightText = `Copyright <b><i>LogixXYZ</i></b> 2025 - ${year}`;
+        copyright.innerHTML = copyrightText;
+    </script>
+{% endif %}

@@ -15,6 +15,8 @@ class TermForm extends AbstractType
     {
         $builder
             ->add('TermLabel')
+            ->add('status')
+            ->add('termCode')
             ->add('schoolYear', EntityType::class, [
                 'class' => SchoolYear::class,
                 'choice_label' => 'schoolYearLabel',

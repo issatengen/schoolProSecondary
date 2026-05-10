@@ -29,7 +29,7 @@ final class TermController extends AbstractController
     #[Route('/new', name: 'app_term_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
-        if ($this->getUser() == null) {
+        if ($this->getUser() == null) { 
             return $this->redirectToRoute('app_login');
         }
         $term = new Term();

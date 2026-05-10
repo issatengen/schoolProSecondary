@@ -113,6 +113,11 @@
                                 <p class="text-muted">{{ student.parentPhone ?: 'Not provided' }}</p>
                             </div>
                         </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <a href="{{ path('app_student_id', {'studentId': student.id}) }}" class="btn btn-success">Print ID</a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

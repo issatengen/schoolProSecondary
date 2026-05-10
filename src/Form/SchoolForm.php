@@ -19,6 +19,7 @@ class SchoolForm extends AbstractType
             ->add('name')
             ->add('code')
             ->add('address')
+            ->add('autorizationNumber')
             ->add('city')
             ->add('logo', FileType::class, [
                 'constraints' => [

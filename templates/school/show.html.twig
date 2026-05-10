@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}School{% endblock %}
+{% block title %}LogixXYZ | {{ school.name }}{% endblock %}
 
 {% block body %}
     <div class="pagetitle">
@@ -8,7 +8,7 @@
         <nav>
             <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="#">{{ trans['home'] }}</a></li>
-            <li class="breadcrumb-item"><a href="{{ path('app_school_index') }}">Schools</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_school_index') }}">{{ trans['school'] }}s</a></li>
             <li class="breadcrumb-item active">{{ school.name }}</li>
             </ol>
         </nav>
@@ -20,21 +20,31 @@
             <table class="table table-striped shadow-sm rounded">
                 <tbody>
                     <tr>
-                        <th>Code</th>
+                        <th>{{ trans['code'] }}</th>
                         <td>{{ school.code }}</td>
                     </tr>
                     <tr>
-                        <th>Address</th>
+                        <th>{{ trans['address'] }}</th>
                         <td>{{ school.address }}</td>
                     </tr>
                     <tr>
-                        <th>City</th>
+                        <th>{{ trans['city'] }}</th>
                         <td>{{ school.city }}</td>
+                    </tr>
+                    <tr>
+                        <th>{{ trans['authorization_number'] }}</th>
+                        <td>{{ school.autorizationNumber }}</td>
                     </tr>
                     <tr>
                         <th>Logo</th>
                         <td>
                             <img src="{{ asset('img/schools/'~ school.logo) }}" alt="Logo" style="width: 70px">
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>{{ trans['stamp'] }}</th>
+                        <td>
+                            <img src="{{ asset('img/schools/'~ school.stamp) }}" alt="Logo" style="width: 70px">
                         </td>
                     </tr>
                 </tbody>

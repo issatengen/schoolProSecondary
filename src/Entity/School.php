@@ -48,6 +48,9 @@ class School
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $stamp = null;
 
+    #[ORM\Column(length: 120, nullable: true)]
+    private ?string $autorizationNumber = null;
+
     public function __construct()
     {
         $this->schoolYear = new ArrayCollection();
@@ -196,6 +199,18 @@ class School
     public function setStamp(?string $stamp): static
     {
         $this->stamp = $stamp;
+
+        return $this;
+    }
+
+    public function getAutorizationNumber(): ?string
+    {
+        return $this->autorizationNumber;
+    }
+
+    public function setAutorizationNumber(?string $autorizationNumber): static
+    {
+        $this->autorizationNumber = $autorizationNumber;
 
         return $this;
     }

@@ -1,15 +1,15 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LogixXYZ | School{% endblock %}
+{% block title %}LogixXYZ | {{ trans['school'] }}s{% endblock %}
 
 {% block body %}
 
     <div class="pagetitle">
-        <h1>Schools</h1>
+        <h1>{{ trans['school'] }}s</h1>
         <nav>
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
-                <li class="breadcrumb-item active">Schools</li>
+                <li class="breadcrumb-item active">{{ trans['school'] }}s</li>
             </ol>
         </nav>
     </div><!-- End Page Title -->
@@ -37,12 +37,12 @@
                 <thead>
                     <tr>
                         <th>Logo</th>
-                        <th>Name</th>
-                        <th>Code</th>
-                        <th>Address</th>
-                        <th>City</th>
-                        <th>Status</th>
-                        <th>actions</th>
+                        <th>{{ trans['name'] }}</th>
+                        <th>{{ trans['code'] }}</th>
+                        <th>{{ trans['address'] }}</th>
+                        <th>{{ trans['city'] }}</th>
+                        <th>{{ trans['status'] }}</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -62,9 +62,9 @@
                         <td>{{ school.city }}</td>
                         <td>
                             {% if school.status == 'A' %}
-                                <span class="badge bg-success">Active</span>
+                                <span class="badge bg-success">{{ trans['active'] }}</span>
                             {% else %}
-                                <span class="badge bg-danger">Inactive</span>
+                                <span class="badge bg-danger">{{ trans['inactive'] }}</span>
                             {% endif %}
                         </td>
                         <td>
@@ -74,7 +74,7 @@
                     </tr>
                 {% else %}
                     <tr>
-                        <td colspan="7">no records found</td>
+                        <td colspan="7">{{ trans['no_data'] }}</td>
                     </tr>
                 {% endfor %}
                 </tbody>
@@ -82,5 +82,9 @@
         </div>
     </div>
 
-    <a href="{{ path('app_school_new') }}">Create new</a>
+    <a href="{{ path('app_school_new') }}">
+        <button class="btn btn-primary">
+            <i class="bi bi-database-add"></i>
+        </button>
+    </a>
 {% endblock %}

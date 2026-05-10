@@ -49,7 +49,7 @@
             <tbody>
             {% for registration in registrations %}
                 <tr>
-                    <td>{{ registration.date|date('Y-m-d') }}</td>
+                    <td>{{ registration.date|date('d/m/Y') }}</td>
                     <td>{{ registration.student.studentName }} {{ registration.student.studentLastName }}</td>
                     <td>{{ registration.student.classe.classLabel }} {{ registration.student.speciality.specialityCode }}</td>
                     <td>{{ registration.schoolYear.schoolYearLabel }}</td>

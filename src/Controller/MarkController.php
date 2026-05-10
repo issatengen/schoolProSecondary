@@ -264,6 +264,7 @@ final class MarkController extends AbstractController
             'form' => $form->createView(),
             'studentsData' => $preparedStudents,
             'classe' => $classe,
+            'sequences' => $entityManager->getRepository(Sequence::class)->findAll(),
         ]);
     }
 

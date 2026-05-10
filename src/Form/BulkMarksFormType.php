@@ -11,6 +11,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use App\Repository\SubjectRepository;
+use App\Repository\SequenceRepository;
 
 class BulkMarksFormType extends AbstractType
 {
@@ -23,6 +24,12 @@ class BulkMarksFormType extends AbstractType
                 'class' => Sequence::class,
                 'choice_label' => 'sequenceLabel',
                 'required' => true,
+                'query_builder' => function (SequenceRepository $er) {
+                    return $er->createQueryBuilder('seq')
+                        ->where('seq.status = :status')
+                        ->setParameter('status', '1')
+                        ->orderBy('seq.sequenceLabel', 'ASC');
+                }
             ])
             ->add('subject', EntityType::class, [
                 'class' => Subject::class,

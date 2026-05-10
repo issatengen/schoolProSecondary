@@ -14,9 +14,13 @@
                 <label for="address" class="form-label fw-bold">{{ trans['address'] }}</label>
                 {{ form_widget(form.address, {'attr': {'class': 'form-control'}}) }}
             </div>
-            <div class=" col-md-4 ">
-                <label for="city" class="form-label fw-bold">City</label>
+            <div class=" col-md-6 ">
+                <label for="city" class="form-label fw-bold">{{ trans['city'] }}</label>
                 {{ form_widget(form.city, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-6 ">
+                <label for="autorizationNumber" class="form-label fw-bold">{{ trans['authorization_number'] }}</label>
+                {{ form_widget(form.autorizationNumber, {'attr': {'class': 'form-control'}}) }}
             </div>
            <div class=" col-md-4 ">
                <label for="logo" class="form-label fw-bold">Logo</label>
@@ -26,7 +30,7 @@
                {{ form_widget(form.logo, {'attr': {'class': 'form-control', 'title': 'Logo'}}) }}
            </div>
            <div class=" col-md-4 ">
-               <label for="stamp" class="form-label fw-bold">Principal stamp</label>
+               <label for="stamp" class="form-label fw-bold">{{ trans['stamp'] }}</label>
                {% if school.stamp %}
                     <img src="{{ asset('img/schools/'~ school.stamp) }}" alt="Logo" style="width: 50px">
                {% endif %}

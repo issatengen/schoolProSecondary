@@ -100,12 +100,11 @@
         justify-content: space-between;
     }
 
-    .student-name {
-        font-size: 11px;
+    {# .student-name {
+        font-size: 8px;
         font-weight: bold;
         color: #000;
-        margin-bottom: 1px;
-    }
+    } #}
 
     .info-item {
         margin-bottom: 2px;
@@ -280,7 +279,7 @@
                             <img src="{{ asset('img/students/' ~ student.stdentPicture) }}" alt="Student Photo" class="student-photo">
                         </div>
                         <div class="info-section">
-                            <div class="student-name">{{ student.studentName }} {{ student.studentLastName|slice(0,16) }}</div>
+                            <div class="fw-bold text-dark">{{ student.studentName }} {{ student.studentLastName }}</div>
                             <div class="info-item">
                                 {# class and speciality #}
                                 <span class="label"> {{ trans['class'] }} :</span> <span class="value fw-bold text-uppercase">{{ student.classe.classLabel }} - {{ student.speciality.specialityLabel }}</span>

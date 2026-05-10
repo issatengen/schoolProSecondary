@@ -23,4 +23,16 @@ final class SchoolIdController extends AbstractController
             'classe' => $classe,
         ]);
     }
+    // Single student ID
+    #[Route('/schoolid{studentId}', name: 'app_student_id')]
+    public function studentId($studentId, EntityManagerInterface $entityManager): Response
+    {
+        $studentsInfos = $entityManager->getRepository(Student::class)->find($studentId);
+        if (!$studentsInfos) {
+            throw $this->createNotFoundException('Student not found');
+        }
+        return $this->render('school_id/student_id.html.twig', [
+            'student' => $studentsInfos,
+        ]);
+    }
 }
