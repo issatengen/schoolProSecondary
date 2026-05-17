@@ -219,4 +219,28 @@ final class UserController extends AbstractController
 
         return $this->redirectToRoute('app_user_show', ['id' => $user->getId()]);
     }
+    #[Route('/{id}/reset-password', name: 'app_user_reset_password', methods: ['POST'])]
+    public function resetPassword(Request $request, User $user, EntityManagerInterface $entityManager): Response
+    {        
+        $thisUser = $this->getUser();
+        $thisUserPassword = $thisUser->getPassword();
+        $admin_pass = $request->request->get('admin_pass');
+        if (!password_verify($admin_pass ,$thisUserPassword)) {
+            $this->addFlash('error', 'Incorrect password');
+            return $this->redirectToRoute('app_user_show', ['id' => $user->getId()]);
+        }
+        $newPassword = $user->getUserName() . '0000';
+        $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+        $user->setPassword($hashedPassword);
+
+        
+        try {
+            $entityManager->flush();
+            $this->addFlash('success', 'Password reset successfully.');
+        } catch (\Exception $e) {
+            $this->addFlash('error', 'An error occurred while resetting the password.');
+        }
+
+        return $this->redirectToRoute('app_user_show', ['id' => $user->getId()]);
+    }
 }

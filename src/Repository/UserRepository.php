@@ -69,4 +69,22 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             ->getQuery()
             ->getResult();
     }
+    // Find the user that has the role "Principal" and belongs to the same school as the given user
+    public function findPrincipalBySchool(School $school)
+    {
+        $conn = $this->getEntityManager()->getConnection();
+        $sql = '
+            SELECT * FROM user
+            JOIN user_role ON user.id = user_role.user_id
+            JOIN role ON user_role.role_id = role.id
+            WHERE role.role_label = "PRINCIPAL"
+            AND user.school_id = :schoolId
+        ';
+        $stmt = $conn->prepare($sql);
+        $stmt->execute([
+            ':schoolId' => $school->getId()
+        ]);
+        $result = $stmt->fetchAll();
+        return $result;
+    }
 }

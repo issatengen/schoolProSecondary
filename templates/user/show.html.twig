@@ -308,6 +308,17 @@
                           <button type="submit" class="btn btn-primary">Change Password</button>
                       </div>
                   </form>
+                  {% for s in user.school %}
+                      {% set schoolId = s.id %}
+                  {% endfor %}
+                  <hr>
+                  <form method="post" action="{{ path('app_user_reset_password', {'id': user.id}) }}" onsubmit="return confirm('Do you realy want to reset the password?');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('update' ~ user.id) }}">
+                    <input class="form-control" type="text" name="admin_pass" placeholder="Insert the principal password" required>
+                    <button class="btn btn-lg " title="{{ trans['cancel'] }}">
+                      <i class="bi bi-x-circle h2"></i>
+                    </button>
+                  </form>
               </div>
 
               </div><!-- End Bordered Tabs -->
