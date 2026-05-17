@@ -89,7 +89,7 @@ class UserForm extends AbstractType
             ]);
         if (!$options['is_edit']) {
             $builder
-                ->add('password', [
+                ->add('password', [ 
                     'mapped' => false,
                     'required' => true,
                 ]);

@@ -11,16 +11,16 @@
     <ul class="sidebar-nav" id="sidebar-nav">
 
       <li class="nav-item">
-        <a class="nav-link {% if app.request.attributes.get('_route') starts with 'app_dashboard' %} fw-bold bg-secondary text-white {% endif %} " href="{{ path('app_dashboard') }}">
-          <i class="bi bi-speedometer text-white"></i>
+        <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_dashboard' %} fw-bold bg-light text-primary border border-1 {% endif %} " href="{{ path('app_dashboard') }}">
+          <i class="bi bi-speedometer"></i>
           <span>{{ trans['pedagogy'] }}</span>
         </a>
       </li><!-- End Dashboard Nav -->
 
       <li class="nav-item">
-        <a class="nav-link {% if app.request.attributes.get('_route') starts with 'app_management' %} fw-bold bg-secondary text-white {% endif %} " href="{{ path('app_management') }}">
-          <i class="bi bi-bank text-white"></i>
-          <span>Management</span>
+        <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_management' %} fw-bold bg-light text-primary border border-1 {% endif %} " href="{{ path('app_management') }}">
+          <i class="bi bi-bank"></i>
+          <span>{{ trans['management'] }}</span>
         </a>
       </li><!-- End Dashboard Nav -->
 
@@ -45,8 +45,8 @@
           <!-- End Forms Nav -->
 
           <li class="nav-item">
-            <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_user' %} fw-bold bg-secondary text-white {% endif %} " data-bs-target="#tables-nav" data-bs-toggle="collapse" href="#">
-              <i class="bi bi-people-fill {% if app.request.attributes.get('_route') starts with 'app_user' %} text-white {% endif %}"></i></i>
+            <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_user' %} fw-bold bg-light text-primary border border-1 {% endif %} " data-bs-target="#tables-nav" data-bs-toggle="collapse" href="#">
+              <i class="bi bi-people-fill "></i></i>
               <span>{{ trans['user'] }}</span>
               <i class="bi bi-chevron-down ms-auto"></i>
             </a>
@@ -66,8 +66,8 @@
         {% endif %}
 
       <li class="nav-item">
-        <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_classe' %} fw-bold bg-secondary text-white {% endif %}" data-bs-target="#charts-nav" data-bs-toggle="collapse" href="#">
-          <i class="bi bi-house {% if app.request.attributes.get('_route') starts with 'app_classe' %} text-white {% endif %}"></i>
+        <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_classe' %} fw-bold bg-light text-primary border border-1 {% endif %}" data-bs-target="#charts-nav" data-bs-toggle="collapse" href="#">
+          <i class="bi bi-house"></i>
           <span>{{ trans['class'] }}</span>
           <i class="bi bi-chevron-down ms-auto"></i>
         </a>
@@ -120,23 +120,23 @@
         {% if has_access %}
 
           <li class="nav-item">
-            <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_sequence' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_sequence_index') }}">
-              <i class="bi bi-card-list {% if app.request.attributes.get('_route') starts with 'app_sequence' %} text-white {% endif %}"></i>
-              <span>Sequence</span>
+            <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_sequence' %} fw-bold bg-light text-primary border border-1 {% endif %}" href="{{ path('app_sequence_index') }}">
+              <i class="bi bi-card-list"></i>
+              <span>{{ trans['sequence'] }}s</span>
             </a>
           </li><!-- End Register Page Nav -->
 
           <li class="nav-item">
             <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_term' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_term_index') }}">
               <i class="bi bi-box-arrow-in-right {% if app.request.attributes.get('_route') starts with 'app_term' %} text-white {% endif %}"></i>
-              <span>Term</span>
+              <span>{{ trans['term'] }}</span>
             </a>
           </li><!-- End Login Page Nav -->
 
           <li class="nav-item">
             <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_school_year' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_school_year_index') }}">
               <i class="bi bi-dash-circle {% if app.request.attributes.get('_route') starts with 'app_school_year' %} text-white {% endif %}"></i>
-              <span>School Year</span>
+              <span>{{ trans['school_year'] }}</span>
             </a>
           </li><!-- End Error 404 Page Nav -->
 
@@ -166,7 +166,7 @@
         <li class="nav-item">
           <a class="nav-link collapsed {% if app.request.attributes.get('_route') starts with 'app_school' %} fw-bold bg-secondary text-white {% endif %}" href="{{ path('app_school_index') }}">
             <i class="bi bi-houses {% if app.request.attributes.get('_route') starts with 'app_school' %} text-white {% endif %}"></i>
-            <span>School</span>
+            <span>{{ trans['school'] }}s</span>
           </a>
         </li><!-- End School Page Nav -->
       {% endif %}

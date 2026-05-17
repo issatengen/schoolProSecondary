@@ -1,10 +1,7 @@
 
 {# Print area #}
 <script>
-    // À placer dans un fichier séparé ou à la fin du body, une seule fois
-
     document.addEventListener('DOMContentLoaded', function() {
-        // Print tables with the print button
         let printButton = document.getElementById('printButton');
         let printArea = document.getElementById('printArea');
 
@@ -41,10 +38,11 @@
                         }
                         return;
                     }
-                    
+                    let date = new Date();
+                    let year = date.getFullYear();
                     printWindow.document.write('<!DOCTYPE html>');
-                    printWindow.document.write('<html><head><title>Liste des déductions</title>');
                     printWindow.document.write('<meta charset="UTF-8">');
+                    printWindow.document.write('<title> Report '+ year +'</title>')
                     printWindow.document.write('<style>');
                     printWindow.document.write(`
                         @page {
@@ -70,19 +68,17 @@
                             margin-top: 20px;
                         }
                         th {
-                            background-color: #4CAF50;
-                            color: white;
+                            border:1px solid #ddd;
+                            background-color: rgba(0,0,0,0.06);
                             padding: 10px;
                             text-align: left;
                         }
                         td {
                             border: 1px solid #ddd;
-                            padding: 8px;
+                            padding: 10px;
                             text-align: left;
                         }
-                        tr:nth-child(even) {
-                            background-color: #f9f9f9;
-                        }
+                        
                         .footer {
                             text-align: center;
                             margin-top: 30px;
@@ -90,6 +86,19 @@
                             border-top: 1px solid #ccc;
                             font-size: 9pt;
                             color: #666;
+                        }
+                        .afterFooter{
+                            /* Display the copy right at the bottom of the page stick at the bottom of the page */
+                            position: fixed;
+                            bottom: 0;
+                            left: 0;
+                            right: 0;
+                            font-size: 9pt;
+                            margin-left:10px;
+                            margin-right:10px;
+                            margin-bottom:10px;
+                            text-align: center;
+
                         }
                         @media print {
                             body {
@@ -101,7 +110,7 @@
                     printWindow.document.write('</style>');
                     printWindow.document.write('</head><body>');
                     printWindow.document.write(printContent);
-                    printWindow.document.write('<div class="footer">Document généré le ' + new Date().toLocaleDateString('fr-FR') + '</div>');
+                    printWindow.document.write('<div class="afterFooter">By @ LogixSP '+new Date().getFullYear()+'</div>');
                     printWindow.document.write('</body></html>');
                     
                     printWindow.document.close();
@@ -121,7 +130,6 @@
                             console.error('Error restoring print area:', e);
                         }
                     };
-                    
                     printWindow.print();
                 }, 100);
             });

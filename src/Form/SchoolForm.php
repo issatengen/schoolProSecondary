@@ -21,6 +21,9 @@ class SchoolForm extends AbstractType
             ->add('address')
             ->add('autorizationNumber')
             ->add('city')
+            ->add('website')
+            ->add('email')
+            ->add('phone')
             ->add('logo', FileType::class, [
                 'constraints' => [
                     new \Symfony\Component\Validator\Constraints\File([

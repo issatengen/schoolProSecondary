@@ -2,13 +2,16 @@
 
 namespace App\Controller;
 
+use App\Entity\SchoolYear;
 use App\Repository\DeductionRepository;
 use App\Repository\InstallmentRepository;
 use App\Repository\PaymentRepository;
 use App\Repository\StudentRepository;
 use App\Repository\SpecialityClasseRepository;
+use App\Repository\RegistrationRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -21,9 +24,48 @@ final class ManagementController extends AbstractController
         DeductionRepository $deductionRepository,
         InstallmentRepository $installmentRepository,
         StudentRepository $studentRepository,
-        EntityManagerInterface $entityManager
+        RegistrationRepository $registrationRepository,
+        EntityManagerInterface $entityManager,
+        Request $request = null
     ): Response
     {
+        if ($this->getUser() == null) {
+            return $this->redirectToRoute('app_login');
+        }
+
+        // ✅ Récupération sécurisée de l'année scolaire
+        $currentSchoolYearLabel = 'N/A';
+        $totalStudents = 0;
+        
+        if ($request) {
+            $session = $request->getSession();
+            $schoolYearId = $session->get('school_year_id');
+            
+            if ($schoolYearId) {
+                $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+                
+                if ($currentSchoolYear) {
+                    $currentSchoolYearLabel = $currentSchoolYear->getSchoolYearLabel();
+                    $totalStudents = $studentRepository->countStudent($currentSchoolYear->getId());
+                    $totalRegistrations = $registrationRepository->countRegistrations($currentSchoolYear->getId());
+                }
+            }
+        }
+        
+        // ✅ Si aucune année scolaire en session, prendre la plus récente
+        if ($totalStudents === 0) {
+            $lastSchoolYear = $entityManager->getRepository(SchoolYear::class)
+                ->findOneBy([], ['id' => 'DESC']);
+            
+            if ($lastSchoolYear) {
+                $currentSchoolYearLabel = $lastSchoolYear->getSchoolYearLabel();
+                $totalStudents = $studentRepository->countStudent($lastSchoolYear->getId());
+            } else {
+                // ✅ Dernier recours : compter tous les étudiants
+                $totalStudents = $studentRepository->count([]);
+            }
+        }
+        
         $schoolFees = $specialityClasseRepository->findAll();
         $payments = $paymentRepository->findAll();
         $deductions = $deductionRepository->findAll();
@@ -48,6 +90,9 @@ final class ManagementController extends AbstractController
             'totalGeneralFees' => $totalGeneralFees,
             'recentPayments' => $recentPayments,
             'recentDeductions' => $recentDeductions,
+            'totalStudents' => $totalStudents,
+            'currentSchoolYearLabel' => $currentSchoolYearLabel,
+            'totalRegistrations' => $totalRegistrations,
         ]);
     }
 }

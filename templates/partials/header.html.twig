@@ -3,11 +3,11 @@
 
     <div class="d-flex align-items-center justify-content-between">
       <a href="{{ path('app_dashboard') }}" class="logo d-flex align-items-center">
-        <img src="{{ asset('img/CreateTech.png') }}" alt="LogixXYX">
-        <span class="d-none d-lg-block">LogixXYZ</span>
+        <img src="{{ asset('img/software/LogixLogo.png') }}" alt="LogixXYX">
+        <span class="d-none d-lg-block">LogixSP</span>
         <span class="d-none d-lg-block" style="font-size: 0.8em; color: #888;">
-          School Management
-          <span style="display: block; font-size: 0.8em; color: #aaa;" id="time" ></span>
+          School Pro
+          <span class="d-none d-lg-block text-primary-emphasis" style="font-size: 0.9rem" id="time" ></span>
         </span>
       </a>
       <i class="bi bi-list toggle-sidebar-btn"></i>
@@ -217,7 +217,7 @@
             <li>
               <a class="dropdown-item d-flex align-items-center" href="{{ path('app_management') }}">
                 <i class="bi bi-bank"></i>
-                <span>Management</span>
+                <span>{{ trans['management'] }}</span>
               </a>
             </li>
             <li>

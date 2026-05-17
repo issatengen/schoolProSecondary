@@ -40,4 +40,18 @@ class RegistrationRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+    public function countRegistrations($schoolYearId): int
+    {
+        $conn = $this->getEntityManager()->getConnection();
+        $sql = '
+            SELECT COUNT(*) as total
+            FROM registration r
+            JOIN school_year sy ON r.school_year_id = sy.id
+            WHERE r.school_year_id = :schoolYearId
+        ';
+        $stmt = $conn->prepare($sql);
+        $stmt->bindValue('schoolYearId', $schoolYearId);
+        $result = $stmt->execute();
+        return $result ? (int) $result->fetchOne() : 0 ;
+    }
 }

@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LogixXYZ | {{ school.name }}{% endblock %}
+{% block title %} LogixSP | {{ school.name }}{% endblock %}
 
 {% block body %}
     <div class="pagetitle">
@@ -34,6 +34,24 @@
                     <tr>
                         <th>{{ trans['authorization_number'] }}</th>
                         <td>{{ school.autorizationNumber }}</td>
+                    </tr>
+                    <tr>
+                        <th>{{ trans['email'] }}</th>
+                        <td>
+                            <a href="mailto:{{ school.email }}">{{ school.email }}</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>{{ trans['phone'] }}</th>
+                        <td>
+                            <a href="tel:{{ school.phone }}">{{ school.phone }}</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>{{ trans['website'] }}</th>
+                        <td>
+                            <a href="http://{{ school.website }}">{{ school.website }}</a>
+                        </td>
                     </tr>
                     <tr>
                         <th>Logo</th>

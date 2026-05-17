@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}LogixXYZ | {{ trans['pedagogy'] }} {% endblock %}
+{% block title %} LogixSP | {{ trans['pedagogy'] }} {% endblock %}
 
 {% block body %}
     {{ include('partials/pedagogynav.html.twig') }}
@@ -8,17 +8,17 @@
         <!-- Header Section -->
         <div class="row mb-4">
             <div class="col-md-6">
-                <h1 class="h3 mb-0" style="font-weight: 700;">Tableau de Bord</h1>
+                <h1 class="h3 mb-0" style="font-weight: 700;">{{ trans['pedagogy'] }}</h1>
                 <p class="text-muted small mt-1">
-                    Bienvenue {{ app.user.userName }} {{ currentSchoolYearLabel }}•
+                    {{ currentSchoolYearLabel }}•
                     {% if selectedTerm %}
-                        Trimestre: <strong>{{ selectedTerm.termLabel ?: selectedTerm.termCode }}</strong>
+                        {{ trans['term'] }}: <strong>{{ selectedTerm.termLabel ?: selectedTerm.termCode }}</strong>
                         {% if termSequencesCount == 0 %}
-                            <span class="badge bg-warning text-dark ms-2">⚠️ Aucune séquence</span>
+                            <span class="badge bg-warning text-dark ms-2">⚠️ {{ trans['no_data'] }}</span>
                         {% endif %}
                         •
                     {% else %}
-                        Aucun trimestre sélectionné •
+                        {{ trans['no_data'] }} •
                     {% endif %}
                 </p>
             </div>
@@ -26,7 +26,7 @@
                 <div class="d-flex justify-content-end align-items-center gap-3">
                     <!-- Term Selection Dropdown -->
                     <div class="d-flex align-items-center">
-                        <label for="termSelect" class="form-label mb-0 me-2" style="font-weight: 500; font-size: 0.9rem;">Trimestre:</label>
+                        <label for="termSelect" class="form-label mb-0 me-2" style="font-weight: 500; font-size: 0.9rem;">{{ trans['term'] }}:</label>
                         <select id="termSelect" class="form-select form-select-sm" style="width: auto; min-width: 200px;">
                             {% for term in allTerms %}
                                 <option value="{{ term.id }}" {% if selectedTerm and selectedTerm.id == term.id %}selected{% endif %}>
@@ -53,7 +53,7 @@
                             <i class="bi bi-people-fill text-success" style="font-size: 1.5rem; opacity: 0.5;"></i>
                         </div>
                         <small class="text-muted">
-                            <a href="{{ path('app_student_index') }}" class="btn btn-primary btn-sm">Voir tous</a>
+                            <a href="{{ path('app_student_index') }}" class="btn btn-primary btn-sm">{{ trans['show'] }}</a>
                         </small>
                     </div>
                 </div>
@@ -63,13 +63,13 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <p class="text-muted small mb-1">Classes</p>
+                                <p class="text-muted small mb-1">{{ trans['classes'] }}</p>
                                 <h3 class="mb-0" style="font-weight: 700;">{{ totalClasses }}</h3>
                             </div>
                             <i class="bi bi-building text-info" style="font-size: 1.5rem; opacity: 0.5;"></i>
                         </div>
                         <small class="text-muted">
-                            <a href="{{ path('app_classe_index') }}" class="btn btn-success btn-sm">Voir toutes</a>
+                            <a href="{{ path('app_classe_index') }}" class="btn btn-success btn-sm">{{ trans['show'] }}</a>
                         </small>
                     </div>
                 </div>
@@ -79,13 +79,13 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <p class="text-muted small mb-1">Matières</p>
+                                <p class="text-muted small mb-1">{{ trans['subjects'] }}</p>
                                 <h3 class="mb-0" style="font-weight: 700;">{{ totalSubjects }}</h3>
                             </div>
                             <i class="bi bi-book-fill text-warning" style="font-size: 1.5rem; opacity: 0.5;"></i>
                         </div>
                         <small class="text-muted">
-                            <a href="{{ path('app_subject_index') }}" class="btn btn-warning btn-sm">Voir toutes</a>
+                            <a href="{{ path('app_subject_index') }}" class="btn btn-warning btn-sm">{{ trans['show'] }}</a>
                         </small>
                     </div>
                 </div>
@@ -96,13 +96,13 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <p class="text-muted small mb-1">Personnel</p>
+                                <p class="text-muted small mb-1">{{ trans['users'] }}</p>
                                 <h3 class="mb-0" style="font-weight: 700;">{{ totalUsers }}</h3>
                             </div>
                             <i class="bi bi-people text-purple" style="font-size: 1.5rem; opacity: 0.5;"></i>
                         </div>
                         <small class="text-muted">
-                            <a href="{{ path('app_user_index') }}" class="btn btn-primary btn-sm">Voir tous </a>
+                            <a href="{{ path('app_user_index') }}" class="btn btn-primary btn-sm">{{ trans['show'] }}</a>
                         </small>
                     </div>
                 </div>

@@ -383,11 +383,11 @@ final class ReportCartController extends AbstractController
                 <div style="text-align: center; margin-top: 40px; padding-top: 20px; font-size: 0.9rem; color: #6c757d; border-top: 1px solid #dee2e6;">
                     <div style="display: inline-block; text-align: left; max-width: 700px;">
                         <div style="margin-bottom: 5px;">
-                            <strong>Logiciel de Gestion Scolaire LogixXYZ</strong> 
+                            <strong>Logiciel de Gestion Scolaire  LogixSP</strong> 
                             <span style="float: right;">Douala</span>
                         </div>
                         <div style="margin-bottom: 5px;">
-                            © 2025 -' . date('Y') . ' LogixXYZ 
+                            © 2025 -' . date('Y') . '  LogixSP 
                             <span style="float: right;">Généré le ' . date('d/m/Y H:i:s') . '</span>
                         </div>
                         <div style="font-size: 0.65rem; color: #868e96; text-align: center; margin-top: 10px;">
@@ -683,7 +683,7 @@ final class ReportCartController extends AbstractController
 
         // Get students of the class
         $allStudents = $entityManager->getRepository(Student::class)->findBy([
-            'classe' => $classe
+            'classe' => $classe,
         ], ['speciality' => 'ASC', 'studentLastName' => 'ASC', 'studentName' => 'ASC']);
 
         // Filter only students with an active registration
@@ -814,7 +814,7 @@ final class ReportCartController extends AbstractController
             // Prepare context and render per-student annual template
             $hasEnglishSubject = $student->getLanguage() && $student->getLanguage()->getCode() == 'EN';
             $spec = $student->getSpeciality();
-            $specId = $spec ? $spec->getId() : 'none';
+            $specId = $spec ? $spec->getId() : 'none'; 
 
             $context = [
                 'student' => $student,

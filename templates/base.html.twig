@@ -14,6 +14,7 @@
                 'all': 'Tous',
                 'appreciation': 'Appréciation',
                 'authorization_number': 'Numéro d\'autorisation',
+                'at': 'à',
                 'attendance': 'Présence',
                 'average': 'Moyenne',
                 'amount': 'Montant',
@@ -43,6 +44,7 @@
                 'export': 'Exporter',
                 'employee':'Employé',
                 'employees':'Employés',
+                'fees': 'Frais',
                 'friday': 'Vendredi',
                 'firstTerm':'1er Trimestre',
                 'filter':'Filtrer',
@@ -57,6 +59,7 @@
                 'label':'Libellé',
                 'level':'Niveau',
                 'levels':'Niveaux',
+                'management': 'Gestion',
                 'monday': 'Lundi',
                 'my_profile': 'Mon Profil',
                 'name': 'Nom',
@@ -85,7 +88,9 @@
                 'records':'enregistrements',
                 'reduction': 'Réduction',
                 'registration': 'Inscription',
+                'registered':'Inscrit',
                 'remaining': 'Restant',
+                'report':'Rapport',
                 'report_cart':'Buletin',
                 'return': 'Retourner',
                 'role': 'Rôle',
@@ -119,6 +124,7 @@
                 'sunday': 'Dimanche',
                 'sureToDelete':'êtes-vous sûr de vouloir supprimer cet élément?',
                 'teacher': 'Enseignant',
+                'term': 'Trimestre',
                 'time': 'Heure',
                 'thursday': 'Jeudi',
                 'thirthTerm':'3ème Trimestre',
@@ -164,6 +170,7 @@
                 'address': 'Address',
                 'all': 'All',
                 'appreciation': 'Appreciation',
+                'at': 'at',
                 'attendance': 'Attendance',
                 'authorization_number': 'Authorization Number',
                 'average': 'Average',
@@ -194,6 +201,7 @@
                 'export': 'Export',
                 'employee':'Employee',
                 'employees':'Employees',
+                'fees': 'Fees',
                 'friday': 'Friday',
                 'firstTerm':'FirstTerm',
                 'filter':'Filter',
@@ -208,6 +216,7 @@
                 'label':'Label',
                 'level':'Level',
                 'levels':'Levels',
+                'management': 'Management',
                 'monday': 'Monday',
                 'my_profile': 'My Profile',
                 'name': 'Name',
@@ -236,7 +245,9 @@
                 'records':'records',
                 'reduction': 'Reduction',
                 'registration': 'Registration',
+                'registered':'Registered',
                 'remaining': 'Remaining',
+                'report':'Report',
                 'report_cart':'Report cart',
                 'return': 'Return',
                 'role': 'Role',
@@ -270,6 +281,7 @@
                 'sunday': 'Sunday',
                 'sureToDelete':'Do you really want to delete this item?',
                 'teacher': 'Teacher',
+                'term':'Term',
                 'time': 'Time',
                 'thursday': 'Thursday',
                 'thirthTerm':'Thirth Term',
@@ -308,11 +320,11 @@
         {% endif %}
         {% set public_user=['ADMIN', 'SUPERADMIN'] %}
         <meta charset="UTF-8">
-        <title>{% block title %}LogixXYZ{{ trans['welcome'] }}!{% endblock %}</title>
+        <title>{% block title %} LogixSP{{ trans['welcome'] }}!{% endblock %}</title>
         <meta content="width=device-width, initial-scale=1.0" name="viewport">
         <!-- Favicons -->
-        <link href="{{ asset('img/CreateTech.png') }}" rel="icon">
-        <link href="{{ asset('img/CreateTech.png') }}" rel="apple-touch-icon">
+        <link href="{{ asset('img/software/LogixLogo.png') }}" rel="icon">
+        <link href="{{ asset('img/software/LogixLogo.png') }}" rel="apple-touch-icon">
         <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
 
         <!-- Google Fonts -->

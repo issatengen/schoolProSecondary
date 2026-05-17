@@ -51,6 +51,15 @@ class School
     #[ORM\Column(length: 120, nullable: true)]
     private ?string $autorizationNumber = null;
 
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $website = null;
+
+    #[ORM\Column(length: 150, nullable: true)]
+    private ?string $email = null;
+
+    #[ORM\Column(length: 30, nullable: true)]
+    private ?string $phone = null;
+
     public function __construct()
     {
         $this->schoolYear = new ArrayCollection();
@@ -211,6 +220,42 @@ class School
     public function setAutorizationNumber(?string $autorizationNumber): static
     {
         $this->autorizationNumber = $autorizationNumber;
+
+        return $this;
+    }
+
+    public function getWebsite(): ?string
+    {
+        return $this->website;
+    }
+
+    public function setWebsite(?string $website): static
+    {
+        $this->website = $website;
+
+        return $this;
+    }
+
+    public function getEmail(): ?string
+    {
+        return $this->email;
+    }
+
+    public function setEmail(?string $email): static
+    {
+        $this->email = $email;
+
+        return $this;
+    }
+
+    public function getPhone(): ?string
+    {
+        return $this->phone;
+    }
+
+    public function setPhone(?string $phone): static
+    {
+        $this->phone = $phone;
 
         return $this;
     }

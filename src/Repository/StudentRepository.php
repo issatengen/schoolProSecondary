@@ -40,4 +40,23 @@ class StudentRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+    // Dans StudentRepository.php
+    public function countStudent($schoolYearId): int
+    {
+        $conn = $this->getEntityManager()->getConnection();
+        
+        $sql = '
+            SELECT COUNT(*) as total
+            FROM student s
+            INNER JOIN classe c ON s.classe_id = c.id
+            INNER JOIN school_year sy ON c.shool_year_id = sy.id
+            WHERE sy.id = :schoolYearId
+        ';
+        
+        $stmt = $conn->prepare($sql);
+        $stmt->bindValue('schoolYearId', $schoolYearId);
+        $result = $stmt->executeQuery();
+        
+        return $result ? (int) $result->fetchOne() : 0;
+    }
 }

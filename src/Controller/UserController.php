@@ -74,7 +74,7 @@ final class UserController extends AbstractController
         ): Response
     {
         $user = new User();
-        $form = $this->createForm(UserForm::class, $user);
+        $form = $this->createForm(UserForm::class, $user, ['is_edit' => true]);
         $form->handleRequest($request);
 
         $picture = $form->get('picture')->getData();
@@ -85,7 +85,7 @@ final class UserController extends AbstractController
         }
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $password = $user->getPassword();
+            $password = $user->getUserName(). '0000';
             $user->setPassword(password_hash($password, PASSWORD_DEFAULT));
             $entityManager->persist($user);
             if ($entityManager->flush() === null) {

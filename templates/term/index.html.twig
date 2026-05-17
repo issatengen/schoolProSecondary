@@ -1,14 +1,14 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Terms{% endblock %}
+{% block title %} LogixSP | {{ trans['term'] }}s{% endblock %}
 
 {% block body %}
     <div class="pagetitle">
-        <h1>Terms</h1>
+        <h1>{{ trans['term'] }}s</h1>
         <nav>
             <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item active">Terms</li>
+            <li class="breadcrumb-item"><a href="#">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item active">{{ trans['term'] }}s</li>
             </ol>
         </nav>
     </div><!-- End Page Title -->
@@ -66,6 +66,6 @@
     </div>
 
     <a href="{{ path('app_term_new') }}" class="btn btn-primary btn-sm float-start mt-3" title="Add new term">
-        <i class="bi bi-plus-circle h4"></i> Add
+        <i class="bi bi-plus-circle h4"></i> {{ trans['add'] }}
     </a>
 {% endblock %}
