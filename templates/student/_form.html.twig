@@ -65,19 +65,22 @@
                 <label for="language" id="language" class="form-label fw-bold">{{ trans['language'] }}</label>
                 {{ form_widget(form.language, {'attr': {'class': 'form-control'}}) }}
             </div>
-            <div class=" col-md-4 ">
+            <div class=" col-md-6 ">
                 <label for="studentPicture" id="studentPicture" class="form-label fw-bold">Photo</label>
                 {% if student.stdentPicture %}
                     <div class="row">
-                        <div class="col-4">
-                            <img src="{{ asset('img/students/'~ student.stdentPicture) }}" alt="Logo" style="width: 100px" class="rounded-bottom shadow">
-                        </div>
                         <div class="col-8">
-                            {{ form_widget(form.stdentPicture, {'attr': {'class': 'form-control'}}) }}
+                            <img src="{{ asset('img/students/'~ student.stdentPicture) }}" alt="Logo" style="width: 100px" class="rounded-bottom shadow">
+                            <i class="bi bi-arrow-left-right text-danger d-none" id="removeImage"></i>
+                            <img src="" id="file" style="width: 100px" class="rounded-top shadow bg-secondary d-none">
+                        </div>
+                        <div class="col-4">
+                            {{ form_widget(form.stdentPicture, {'attr': {'class': 'form-control', 'id': 'student_form_stdentPicture'}}) }}
                         </div>
                     </div>
                 {% else %}
-                    {{ form_widget(form.stdentPicture, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_widget(form.stdentPicture, {'attr': {'class': 'form-control', 'id': 'student_form_stdentPicture'}}) }}
+                    <img src="" id="file" width="80" style="width: 100px" class="rounded-bottom shadow bg-secondary d-none">
                 {% endif %}
             </div>
             <div>
@@ -99,4 +102,21 @@
             </div>
         </div>
     {{ form_end(form) }}
+
+    <script>
+        let image = document.getElementById('file');
+        let input = document.getElementById('student_form_stdentPicture');
+        let removeImageIcon = document.getElementById('removeImage');
+
+        if(input){
+            input.addEventListener('change', ()=>{
+                image.src = URL.createObjectURL(input.files[0]);
+                image.classList.remove('d-none');
+                input.classList.add('d-none');
+                if(removeImageIcon){
+                    removeImageIcon.classList.remove('d-none');
+                }
+            });
+        }
+    </script>
 </div>

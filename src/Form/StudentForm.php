@@ -57,6 +57,7 @@ class StudentForm extends AbstractType
                 'label' => 'Student Picture',
                 'mapped' => false,
                 'required' => false,
+                'attr' => ['id' => 'input'],
                 'constraints' => [
                     new File([
                         'maxSize' => '6M',

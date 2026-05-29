@@ -21,6 +21,8 @@
             <div class="col-md-4 mb-3 me-1">
                 <label for="password" class="form-label fw-bold">{{ trans['password'] }}</label>
                 {{ form_widget(form.password, {'attr': {'class': 'form-control'}}) }}
+                <span class="form-text text-muted text-danger d-none" id="passwordError">{{ trans['password'] }} must be at least 6 characters long and contain a special character.</span>
+                <span class="form-text text-muted text-success d-none" id="passwordSuccess">{{ trans['password'] }} is valid.</span>
             </div>
         {% endif %}
         <div class="col-md-4 mb-3 me-1">
@@ -63,10 +65,45 @@
     {{ form_end(form) }}
 </div>
 <script>
-    let last_name=document.getElementById('last_name').value;
-    let name=document.getElementById('name').value;
-    let email=document.getElementById('email').addEventListener('mouseenter',function (e) {
-        e.preventDefault();
-        document.getElementById('email').innerHTML=last_name.toLowerCase() + name.toLowerCase() + '@gmail.com';
-    });
+    let nameInput = document.getElementById('user_form_userName');
+    let lastNameInput = document.getElementById('user_form_userLastName');
+    let emailInput = document.getElementById('user_form_email');
+    let phoneInput = document.getElementById('user_form_phone');
+    let passwordInput = document.getElementById('user_form_password');
+
+    if(nameInput && lastNameInput ){
+        nameInput.addEventListener('input', ()=>{
+            nameInput.value = nameInput.value.toUpperCase();
+        });
+        lastNameInput.addEventListener('input', ()=>{
+            lastNameInput.value = lastNameInput.value.toUpperCase();
+        });
+        lastNameInput.addEventListener('change', ()=>{
+            nameInput.value = nameInput.value.trim();
+            lastNameInput.value = lastNameInput.value.trim();
+            emailInput.value = nameInput.value.toLowerCase() + '' + lastNameInput.value.toLowerCase() + '@logix';
+        });
+    }
+    if(passwordInput){
+        passwordInput.addEventListener('input', ()=>{
+            // special character regex
+            let specialCharRegex = /[!@#$%^&*(),.?":{}|<>]/g;
+            if (passwordInput.value.includes(specialCharRegex)) {
+                document.getElementById('passwordError').classList.add('d-none');
+                document.getElementById('passwordSuccess').classList.remove('d-none');
+            }else{
+                document.getElementById('passwordError').classList.remove('d-none');
+                document.getElementById('passwordSuccess').classList.add('d-none');
+            }
+
+            if(passwordInput.value.length < 6){
+                document.getElementById('passwordError').classList.remove('d-none');
+                document.getElementById('passwordSuccess').classList.add('d-none');
+            }else{
+                document.getElementById('passwordError').classList.add('d-none');
+                document.getElementById('passwordSuccess').classList.add('d-none');
+            }
+        });
+    }
+
 </script>

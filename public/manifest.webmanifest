@@ -6,7 +6,7 @@
     "display": "minimal-ui",
     "background_color": "#7393B3",
     "theme_color": "black",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "categories": ["education", "productivity; éducation; grstion d'école"],
     "lang": "fr-FR",
     "icons": [
@@ -47,6 +47,12 @@
       "sizes": "1280x720",
       "type": "image/png",
       "description": "Dashboard view showing statistics about registrations, school fees payment, instalments, deuction(Everything that have to do with finance)"
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "web",
+      "url": "https://127.0.0.1:8000/"
     }
   ]
 }
