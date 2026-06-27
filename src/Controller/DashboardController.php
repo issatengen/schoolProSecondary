@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Classe;
+use App\Entity\School;
 use App\Entity\Student;
 use App\Entity\Subject;
 use App\Entity\Mark;
@@ -11,6 +12,11 @@ use App\Entity\Term;
 use App\Entity\User;
 use App\Entity\Speciality;
 use App\Entity\SchoolYear;
+use App\Entity\Registration;
+use App\Entity\Payment;
+use App\Entity\SpecialityClasse;
+use App\Repository\UserRepository;
+use App\Repository\TermRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,34 +25,58 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class DashboardController extends AbstractController
 {
-    #[Route('/', name: 'app_dashboard')]
+    #[Route('/pedagogy', name: 'app_dashboard')]
     #[Route('/dashboard/term/{termId}', name: 'app_dashboard_with_term', requirements: ['termId' => '\d+'])]
-    public function index(EntityManagerInterface $entityManager, Request $request, ?int $termId = null): Response
+    public function index(
+        EntityManagerInterface $entityManager, 
+        Request $request, 
+        ?int $termId,
+        UserRepository $userRepository,
+        TermRepository $termRepository,
+    ): Response
     {
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
+        
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+        $currentSchoolYear = null;
+        if ($schoolYearId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        }
 
         // Récupérer l'utilisateur connecté
         $user = $this->getUser();
+        $userId = $this->getUser()->getId();
 
-        // Vérifier les rôles de l'utilisateur
-        $hasPublicAccess = false;
-        foreach ($user->getRoll() as $role) {
-            if (in_array($role->getRoleCode(), ['ADMIN', 'DIRECTOR', 'HEAD_TEACHER', 'SUPERADMIN'])) {
-                $hasPublicAccess = true;
-                break;
-            }
+        $roles = $userRepository->getRolesForSchool($userId, $schoolId);
+
+        if (empty($roles)) {
+            $this->addFlash('error', 'Vous n\'avez aucun rôle dans cette école.');
+            return $this->redirectToRoute('app_select_school');
         }
 
-        if ($hasPublicAccess) {
+        // ✅ Vérifier d'abord si c'est un étudiant
+        $studentAllowed = ['STUDENT', 'ROLE_STUDENT','ETUDIANT'];
+        $studentAccess = (bool) array_intersect($roles, $studentAllowed);
+
+        // Vérifier si c'est un admin (sauf si c'est déjà un étudiant)
+        $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN', 'PROMO', 'ROLE_PROMO', 'CORDO'];
+        $hasAccess = (bool) array_intersect($roles, $allowed);
+
+        // ✅ Priorité aux étudiants
+        if ($studentAccess) {
+            return $this->studentDashboard($entityManager, $request, $termRepository);
+        } elseif ($hasAccess) {
             // Vue administrateur/directeur
-            // Priorité : paramètre de route, puis paramètre GET
             $selectedTermId = $termId ?: ($request->query->get('term') ? (int)$request->query->get('term') : null);
             return $this->adminDashboard($entityManager, $selectedTermId, $request);
         } else {
             // Vue enseignant
-            return $this->teacherDashboard($entityManager);
+            return $this->teacherDashboard($request, $entityManager);
         }
     }
 
@@ -57,8 +87,11 @@ class DashboardController extends AbstractController
         $currentSchoolYear = null;
         if ($request) {
             $session = $request->getSession();
+            $schoolId = $session->get('current_school_id');
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
             $currentSchoolYearLabel = $session->get('school_year_label', 'N/A');
             $schoolYearId = $session->get('school_year_id');
+            
             if ($schoolYearId) {
                 $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
             }
@@ -69,21 +102,38 @@ class DashboardController extends AbstractController
             $qb = $entityManager->createQueryBuilder();
             $totalStudents = $qb->select('COUNT(DISTINCT s.id)')
                 ->from(Student::class, 's')
+                ->join('s.classe', 'c')
+                ->join('c.school', 'sc')
                 ->join('s.registrations', 'r')
+                ->join('r.schoolYear', 'sy')
                 ->where('r.schoolYear = :schoolYear')
+                ->andWhere('sc.id = :schoolId')
                 ->setParameter('schoolYear', $currentSchoolYear)
+                ->setParameter('schoolId', $schoolId)
                 ->getQuery()->getSingleScalarResult();
 
-            // Count classes in current school year
-            $totalClasses = $entityManager->getRepository(Classe::class)->count(['shoolYear' => $currentSchoolYear]);
+            $qb2 = $entityManager->createQueryBuilder();
+            $totalClasses = $qb2->select('COUNT(DISTINCT c.id)')
+                ->from(Classe::class, 'c')
+                ->join('c.school', 'sc')
+                ->join('c.shoolYear', 'sy')
+                ->where('sy.id = :schoolYear')
+                ->andWhere('sc.id = :schoolId')
+                ->setParameter('schoolYear', $currentSchoolYear)
+                ->setParameter('schoolId', $schoolId)
+                ->getQuery()->getSingleScalarResult();
 
             // Count distinct subjects associated with classes in current school year
-            $qb = $entityManager->createQueryBuilder();
-            $totalSubjects = $qb->select('COUNT(DISTINCT sub.id)')
-                ->from(Subject::class, 'sub')
-                ->join('sub.classe', 'c')
+            $qb3 = $entityManager->createQueryBuilder();
+            $totalSpecialities = $qb3->select('COUNT(DISTINCT sp.id)')
+                ->from(Speciality::class, 'sp')
+                ->join('sp.class', 'c')
+                ->join('c.school', 'sc')
+                ->join('c.shoolYear', 'sy')
                 ->where('c.shoolYear = :schoolYear')
+                ->andWhere('sc.id = :schoolId')
                 ->setParameter('schoolYear', $currentSchoolYear)
+                ->setParameter('schoolId', $schoolId)
                 ->getQuery()->getSingleScalarResult();
 
             // Users are global, no filter
@@ -95,24 +145,24 @@ class DashboardController extends AbstractController
             $totalUsers = $entityManager->getRepository(User::class)->count([]);
         }
 
-        // Récupérer le trimestre sélectionné ou le premier par défaut
+        // Récupérer le Semestre sélectionné ou le premier par défaut
         $selectedTerm = null;
         if ($termId) {
             $selectedTerm = $entityManager->getRepository(Term::class)->find($termId);
         }
 
-        // Récupérer tous les trimestres pour le menu déroulant
+        // Récupérer tous les Semestres pour le menu déroulant
         $allTerms = $entityManager->getRepository(Term::class)->findBy([], ['id' => 'ASC']);
         if ($currentSchoolYear) {
             $allTerms = $entityManager->getRepository(Term::class)->findBy(['schoolYear' => $currentSchoolYear], ['id' => 'ASC']);
         }
 
-        // Si aucun trimestre n'est sélectionné, prendre le premier
+        // Si aucun Semestre n'est sélectionné, prendre le premier
         if (!$selectedTerm && !empty($allTerms)) {
             $selectedTerm = $allTerms[0];
         }
 
-        // Récupérer les séquences du trimestre sélectionné
+        // Récupérer les CC/SNs du Semestre sélectionné
         $termSequences = [];
         if ($selectedTerm) {
             $termSequences = $entityManager->getRepository(Sequence::class)->findBy([
@@ -170,7 +220,7 @@ class DashboardController extends AbstractController
                         ->where('m.registration = :registration')
                         ->setParameter('registration', $registration);
 
-                    // Filtrer par séquences du trimestre si un trimestre est sélectionné ET qu'il a des séquences
+                    // Filtrer par CC/SNs du Semestre si un Semestre est sélectionné ET qu'il a des CC/SNs
                     if (!empty($termSequences)) {
                         $marksQuery->andWhere('m.sequence IN (:sequences)')
                             ->setParameter('sequences', $termSequences);
@@ -252,7 +302,7 @@ class DashboardController extends AbstractController
                     ->where('m.registration IN (:registrations)')
                     ->setParameter('registrations', $registrations);
 
-                // Filtrer par séquences du trimestre si un trimestre est sélectionné
+                // Filtrer par CC/SNs du Semestre si un Semestre est sélectionné
                 if (!empty($termSequences)) {
                     $marksQuery->andWhere('m.sequence IN (:sequences)')
                         ->setParameter('sequences', $termSequences);
@@ -316,7 +366,7 @@ class DashboardController extends AbstractController
                 ->orderBy('m.value', 'DESC')
                 ->setMaxResults(3);
 
-            // Filtrer par séquences du trimestre si un trimestre est sélectionné
+            // Filtrer par CC/SNs du Semestre si un Semestre est sélectionné
             if (!empty($termSequences)) {
                 $marksQuery->andWhere('m.sequence IN (:sequences)')
                     ->setParameter('sequences', $termSequences);
@@ -349,7 +399,7 @@ class DashboardController extends AbstractController
         return $this->render('dashboard/index.html.twig', [
             'totalStudents' => $totalStudents,
             'totalClasses' => $totalClasses,
-            'totalSubjects' => $totalSubjects,
+            'totalSpecialities' => $totalSpecialities,
             'totalUsers' => $totalUsers,
             'classMetrics' => $classMetrics,
             'overallAverage' => $overallAverage,
@@ -367,13 +417,22 @@ class DashboardController extends AbstractController
             'termSequencesCount' => count($termSequences),
             'has_public_access' => true,
             'currentSchoolYearLabel' => $currentSchoolYearLabel ?? 'N/A',
+            'current_school' => $currentSchool,
         ]);
     }
 
-    private function teacherDashboard(EntityManagerInterface $entityManager): Response
+    private function teacherDashboard(Request $request, EntityManagerInterface $entityManager): Response
     {
         $user = $this->getUser();
 
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+        $currentSchoolYear = null;
+        if ($schoolYearId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        }
         // Récupérer les matières assignées à l'enseignant
         $assignedSubjects = $user->getSubjct();
 
@@ -420,9 +479,91 @@ class DashboardController extends AbstractController
         ]);
     }
 
-    #[Route('//class/{id}', name: 'app_dashboard_class')]
-    public function classDashboard(int $id, EntityManagerInterface $entityManager): Response
+    public function studentDashboard(
+        EntityManagerInterface $entityManager, 
+        Request $request,
+        TermRepository $termRepository,
+        ): Response
     {
+        // Vérifier que l'utilisateur est connecté
+        $user = $this->getUser();
+        if (!$user) {
+            return $this->redirectToRoute('app_login');
+        }
+
+        // Récupérer l'étudiant lié à l'utilisateur
+        $student = $user->getStudent();
+        if (!$student) {
+            $this->addFlash('error', 'Aucun étudiant associé à ce compte.');
+            return $this->redirectToRoute('app_dashboard');
+        }
+
+        $session = $request->getSession();
+        $currentSchoolYearId = $session->get('school_year_id');
+        $currentSchoolId = $session->get('current_school_id');
+        $currentSchoolYear = null;
+        $currentSchool = null;
+        
+        if ($currentSchoolYearId && $currentSchoolId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($currentSchoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($currentSchoolId);
+        }
+
+//        $qb = $entityManager->createQueryBuilder();
+//        $terms = $qb->select('DISTINCT t')
+//            ->from(Term::class, 't')
+//            ->join('t.schoolYear', 'sy')
+//            ->where('sy.id = :schoolYear')
+//            ->setParameter('schoolYear', $currentSchoolYearId)
+//            ->getQuery()->getResult();
+        $terms = $termRepository->getTermsForSchoolAndYear($currentSchoolId, $currentSchoolYearId);
+
+
+
+        // Récupérer les inscriptions de l'étudiant pour l'année scolaire en cours
+        $registrations = $entityManager->getRepository(Registration::class)->findBy([
+            'student' => $student,
+            'schoolYear' => $currentSchoolYear
+        ]);
+
+
+        $registrationForThisYear = $entityManager->getRepository(Registration::class)->findOneBy([
+            'student' => $student,
+            'schoolYear' => $currentSchoolYear
+        ]);
+
+        if (!$registrationForThisYear) {
+            $this->addFlash('error', 'Pas d\'inscription pour cette année');
+            return $this->redirectToRoute('app_logout');
+        }
+
+
+        return $this->render('dashboard/student.html.twig', [
+            'student' => $student,
+//            'marksData' => $marksData,
+            'terms' => $terms,
+//            'termAverages' => $termAverages,
+            'registration' => $registrationForThisYear,
+            'payments' => [],
+            'totalPaid' => 0,
+            'remainingFees' => 0,
+            'schoolFees' => 0,
+            'currentSchoolYear' => $currentSchoolYear,
+            'current_school' => $currentSchool
+        ]);
+    }
+
+    #[Route('//class/{id}', name: 'app_dashboard_class')]
+    public function classDashboard(Request $request, int $id, EntityManagerInterface $entityManager): Response
+    {
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+        $currentSchoolYear = null;
+        if ($schoolYearId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        }
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
@@ -509,6 +650,8 @@ class DashboardController extends AbstractController
             'classPassCount' => $classPassCount,
             'classMarkCount' => $classMarkCount,
             'subjects' => $subjects,
+            'current_school_year' => $currentSchoolYear,
+            'current_school' => $currentSchool,
         ]);
     }
 
@@ -523,4 +666,5 @@ class DashboardController extends AbstractController
     {
         return $this->render('dashboard/help.html.twig', []);
     }
+    
 }

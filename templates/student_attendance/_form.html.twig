@@ -1,6 +1,10 @@
 <div class="border p-1 bg-white rounded shadow-sm">
     {{ form_start(form) }}
         <div class="row">
+            <div class="col-8 mb-2">
+                <label class="form-label fw-bold">{{ trans['subject'] }}</label> <br>
+                {{ form_widget(form.subject, {'attr': {'class': 'form-control'}}) }}
+            </div>
             <div class="col-md-12">
                 <label class="form-label fw-bold">{{ trans['student'] }}</label>
                 
@@ -23,7 +27,7 @@
                                 {% set specId = spec ? spec.id : 'none' %}
                                 {% if specId != prevSpecialityId %}
                                     <tr class="table-primary">
-                                        <td colspan="3"><strong>{{ trans['speciality'] }}: {{ spec ? classe.classLabel ~ ' - ' ~ spec.specialityLabel : 'N/A' }}</strong></td>
+                                        <td colspan="3"><strong>{{ trans['speciality'] }}: {{ spec ? spec.specialityLabel ~ ' - ' ~ spec.level.label : 'N/A' }}</strong></td>
                                     </tr>
                                     {% set prevSpecialityId = specId %}
                                 {% endif %}
@@ -50,7 +54,7 @@
                         </tbody>
                     </table>
                 {% else %}
-                    <p class="text-muted">{{ trans['no_data'] }} {{ classe.classLabel }}</p>
+                    <p class="text-muted">{{ trans['no_data'] }} {{ speciality.specialityLabel }}</p>
                 {% endif %}
                 
             </div>

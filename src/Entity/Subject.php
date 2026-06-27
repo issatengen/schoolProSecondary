@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\SubjectRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: SubjectRepository::class)]
@@ -23,12 +24,6 @@ class Subject
 
     #[ORM\Column(length: 70, nullable: true)]
     private ?string $subjectDescription = null;
-
-    /**
-     * @var Collection<int, User>
-     */
-    #[ORM\OneToMany(targetEntity: User::class, mappedBy: 'subject')]
-    private Collection $users;
 
     #[ORM\Column]
     private ?int $coefficient = null;
@@ -75,9 +70,29 @@ class Subject
     #[ORM\ManyToMany(targetEntity: SubjectGroup::class, mappedBy: 'subject')]
     private Collection $subjectGroups;
 
+    #[ORM\Column(nullable: true)]
+    private ?int $hours = null;
+
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    private ?\DateTime $startDate = null;
+
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    private ?\DateTime $endDate = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $hoursPerWeek = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $hourlyRate = null;
+
+    /**
+     * @var Collection<int, StudentAttendance>
+     */
+    #[ORM\OneToMany(targetEntity: StudentAttendance::class, mappedBy: 'subject')]
+    private Collection $studentAttendances;
+
     public function __construct()
     {
-        $this->users = new ArrayCollection();
         $this->marks = new ArrayCollection();
         $this->user = new ArrayCollection();
         $this->classe = new ArrayCollection();
@@ -85,6 +100,7 @@ class Subject
         $this->evaluatedCompetences = new ArrayCollection();
         $this->coefficients = new ArrayCollection();
         $this->subjectGroups = new ArrayCollection();
+        $this->studentAttendances = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -124,36 +140,6 @@ class Subject
     public function setSubjectDescription(?string $subjectDescription): static
     {
         $this->subjectDescription = $subjectDescription;
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, User>
-     */
-    public function getUsers(): Collection
-    {
-        return $this->users;
-    }
-
-    public function addUser(User $user): static
-    {
-        if (!$this->users->contains($user)) {
-            $this->users->add($user);
-            $user->setSubject($this);
-        }
-
-        return $this;
-    }
-
-    public function removeUser(User $user): static
-    {
-        if ($this->users->removeElement($user)) {
-            // set the owning side to null (unless already changed)
-            if ($user->getSubject() === $this) {
-                $user->setSubject(null);
-            }
-        }
 
         return $this;
     }
@@ -341,6 +327,96 @@ class Subject
     {
         if ($this->subjectGroups->removeElement($subjectGroup)) {
             $subjectGroup->removeSubject($this);
+        }
+
+        return $this;
+    }
+
+    public function getHours(): ?int
+    {
+        return $this->hours;
+    }
+
+    public function setHours(?int $hours): static
+    {
+        $this->hours = $hours;
+
+        return $this;
+    }
+
+    public function getStartDate(): ?\DateTime
+    {
+        return $this->startDate;
+    }
+
+    public function setStartDate(?\DateTime $startDate): static
+    {
+        $this->startDate = $startDate;
+
+        return $this;
+    }
+
+    public function getEndDate(): ?\DateTime
+    {
+        return $this->endDate;
+    }
+
+    public function setEndDate(?\DateTime $endDate): static
+    {
+        $this->endDate = $endDate;
+
+        return $this;
+    }
+
+    public function getHoursPerWeek(): ?int
+    {
+        return $this->hoursPerWeek;
+    }
+
+    public function setHoursPerWeek(?int $hoursPerWeek): static
+    {
+        $this->hoursPerWeek = $hoursPerWeek;
+
+        return $this;
+    }
+
+    public function getHourlyRate(): ?int
+    {
+        return $this->hourlyRate;
+    }
+
+    public function setHourlyRate(?int $hourlyRate): static
+    {
+        $this->hourlyRate = $hourlyRate;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, StudentAttendance>
+     */
+    public function getStudentAttendances(): Collection
+    {
+        return $this->studentAttendances;
+    }
+
+    public function addStudentAttendance(StudentAttendance $studentAttendance): static
+    {
+        if (!$this->studentAttendances->contains($studentAttendance)) {
+            $this->studentAttendances->add($studentAttendance);
+            $studentAttendance->setSubject($this);
+        }
+
+        return $this;
+    }
+
+    public function removeStudentAttendance(StudentAttendance $studentAttendance): static
+    {
+        if ($this->studentAttendances->removeElement($studentAttendance)) {
+            // set the owning side to null (unless already changed)
+            if ($studentAttendance->getSubject() === $this) {
+                $studentAttendance->setSubject(null);
+            }
         }
 
         return $this;

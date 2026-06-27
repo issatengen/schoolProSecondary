@@ -59,6 +59,9 @@ class Classe
     #[ORM\OneToMany(targetEntity: SpecialityClasse::class, mappedBy: 'classe')]
     private Collection $specialityClasses;
 
+    #[ORM\ManyToOne(inversedBy: 'classes')]
+    private ?SchoolLevel $schoolLevel = null;
+
     public function __construct()
     {
         $this->students = new ArrayCollection();
@@ -269,6 +272,18 @@ class Classe
                 $specialityClass->setClasse(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getSchoolLevel(): ?SchoolLevel
+    {
+        return $this->schoolLevel;
+    }
+
+    public function setSchoolLevel(?SchoolLevel $schoolLevel): static
+    {
+        $this->schoolLevel = $schoolLevel;
 
         return $this;
     }

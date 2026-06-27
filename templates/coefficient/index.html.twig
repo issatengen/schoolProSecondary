@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %} LogixSP | Coefficient{% endblock %}
+{% block title %} LogixSP | Crédits{% endblock %}
 
 {% block body %}
     {% set has_public_access = false %}
@@ -11,11 +11,11 @@
     {% endfor %}
     {{ include('partials/pedagogynav.html.twig') }}
     <div class="pagetitle">
-        <h1>Coefficient</h1>
+        <h1>Crédits</h1>
         <nav>
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
-                <li class="breadcrumb-item active">Coefficient</li>
+                <li class="breadcrumb-item active">Crédits</li>
             </ol>
         </nav>
     </div><!-- End Page Title -->

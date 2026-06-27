@@ -2,8 +2,11 @@
 
 namespace App\Controller;
 
+use App\Service\CurrentUserService; 
 use App\Entity\User;
 use App\Form\UserForm;
+use App\Entity\SchoolYear;
+use App\Entity\School;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -17,35 +20,39 @@ final class UserController extends AbstractController
 {
 
     #[Route(name: 'app_user_index', methods: ['GET'])]
-    public function index(UserRepository $userRepository): Response
+    public function index(
+        Request $request, 
+        EntityManagerInterface $entityManager, 
+        UserRepository $userRepository,
+        CurrentUserService $currentUserService,
+        ): Response
     {
-        if ($this->getUser() == null) {
-            return $this->redirectToRoute('app_login');
-        }
-        // Determine current user's roles in a safe way. The User entity exposes getRoles()
-        $currentUser = $this->getUser();
-        $roles = [];
-        if (method_exists($currentUser, 'getRoles')) {
-            $roles = $currentUser->getRoles();
-        }
 
-        // Accept both raw codes (e.g. 'ADMIN') or Symfony-style (e.g. 'ROLE_ADMIN')
-        $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN'];
-        $hasAccess = (bool)array_intersect($roles, $allowed);
-        if (!$hasAccess) {
-            $this->addFlash('error', 'You do not have permission to access this page.');
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
             return $this->redirectToRoute('app_dashboard');
         }
-        $userSchool = $this->getUser()->getSchool()->first();
-        if (!$userSchool) {
-            return $this->render('user/index.html.twig', [
-                'users' => [], // No school? No users to show.
-            ]);
-        }
 
-        // 3. Use the custom repository method
+        // 2. Récupérer le contexte
+        $context = $currentUserService->getContext();
+        $currentSchool = $context['school'];
+        $currentSchoolYear = $context['schoolYear'];
+        $currentUserId = $currentUserService->getCurrentUserId();
+
+        // 3. Récupérer les rôles (si besoin)
+        $roles = $currentUserService->getCurrentUserRoles();
+
+        // 4. Vérifier des conditions spécifiques
+        if ($currentUserService->hasRole('PROMO')) {
+            // Action spécifique pour les promoteurs
+        }
+        
+
+        // Utiliser le repository pour trouver les utilisateurs de cette école
         return $this->render('user/index.html.twig', [
-            'users' => $userRepository->findBySchool($userSchool)
+            'users' => $userRepository->findBySchool($currentSchool),
+            'currentSchoolYear' => $currentSchoolYear,
+            'current_school' => $currentSchool,
         ]);
     }
 
@@ -69,10 +76,41 @@ final class UserController extends AbstractController
         Request $request, 
         EntityManagerInterface $entityManager,
         #[Autowire('img/users')] string $location,
-        // include password during create
-
+        UserRepository $userRepository,
+        CurrentUserService $currentUserService,
         ): Response
     {
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+
+        if ($schoolYearId && $schoolId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        }
+        
+        $userId = $this->getUser()->getId();
+
+        $roles = $userRepository->getRolesForSchool($userId, $schoolId);
+
+        if (empty($roles)) {
+            $this->addFlash('error', 'Vous n\'avez aucun rôle dans cette école.');
+            return $this->redirectToRoute('app_select_school');
+        }
+        
+        // Accept both raw codes (e.g. 'ADMIN') or Symfony-style (e.g. 'ROLE_ADMIN')
+        $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN','PROMO'];
+        $hasAccess = (bool) array_intersect($roles, $allowed);
+        
+        if (!$hasAccess) {
+            $this->addFlash('error', 'You do not have permission to access this page.');
+            return $this->redirectToRoute('app_dashboard');
+        }
+
         $user = new User();
         $form = $this->createForm(UserForm::class, $user, ['is_edit' => true]);
         $form->handleRequest($request);
@@ -88,7 +126,7 @@ final class UserController extends AbstractController
             $password = $user->getUserName(). '0000';
             $user->setPassword(password_hash($password, PASSWORD_DEFAULT));
             $entityManager->persist($user);
-            if ($entityManager->flush() === null) {
+            if ($entityManager->flush() === null) { 
                 $this->addFlash('success', 'The user has been created successfully.');
 
                 return $this->redirectToRoute('app_user_index', [], Response::HTTP_SEE_OTHER);
@@ -120,8 +158,13 @@ final class UserController extends AbstractController
         User $user, 
         EntityManagerInterface $entityManager,
         #[Autowire('img/users')] string $location,
+        CurrentUserService $currentUserService,
         ): Response
     {
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
         $form = $this->createForm(UserForm::class, $user, ['is_edit' => true]);
         $form->handleRequest($request);
 
@@ -158,8 +201,17 @@ final class UserController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_user_delete', methods: ['POST'])]
-    public function delete(Request $request, User $user, EntityManagerInterface $entityManager): Response
+    public function delete(
+        Request $request, 
+        User $user, 
+        EntityManagerInterface $entityManager,
+        CurrentUserService $currentUserService,
+        ): Response
     {
+        if (!$currentUserService->hasAdminAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
         if ($this->isCsrfTokenValid('delete' . $user->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($user);
             $entityManager->flush();
@@ -168,9 +220,17 @@ final class UserController extends AbstractController
         return $this->redirectToRoute('app_user_index', [], Response::HTTP_SEE_OTHER);
     }
     #[Route('/{id}/change-password', name: 'app_user_change_password', methods: ['GET', 'POST'])]
-    public function updatePassword(Request $request, User $user, EntityManagerInterface $entityManager): Response
+    public function updatePassword(
+        Request $request, 
+        User $user, 
+        EntityManagerInterface $entityManager,
+        CurrentUserService $currentUserService,
+        ): Response
     {
-        // Récupération correcte des données POST
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
         $oldPassword = $request->request->get('oldPassword');
         $newPassword = $request->request->get('newPassword');
         $confirmPassword = $request->request->get('confirmPassword');
@@ -220,8 +280,18 @@ final class UserController extends AbstractController
         return $this->redirectToRoute('app_user_show', ['id' => $user->getId()]);
     }
     #[Route('/{id}/reset-password', name: 'app_user_reset_password', methods: ['POST'])]
-    public function resetPassword(Request $request, User $user, EntityManagerInterface $entityManager): Response
-    {        
+    public function resetPassword(
+        Request $request, 
+        User $user, 
+        EntityManagerInterface $entityManager,
+        CurrentUserService $currentUserService,
+        ): Response
+    {      
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
+          
         $thisUser = $this->getUser();
         $thisUserPassword = $thisUser->getPassword();
         $admin_pass = $request->request->get('admin_pass');

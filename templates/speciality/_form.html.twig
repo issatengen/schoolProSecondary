@@ -2,20 +2,28 @@
     {{ form_start(form) }}
         <div class="row">
             <div class="col-md-6">
-                <label for="code" class="form-label fw-bold">Speciality code</label>
+                <label for="code" class="form-label fw-bold">{{ trans['code'] }}</label>
                 {{ form_widget(form.specialityCode, {'attr': {'class': 'form-control'}}) }}
             </div>
             <div class="col-md-6 ">
-                <label for="label" class="form-label fw-bold">Speciality label</label>
+                <label for="label" class="form-label fw-bold">{{ trans['label'] }}</label>
                 {{ form_widget(form.specialityLabel, {'attr': {'class': 'form-control'}}) }}
             </div>
-            <div class=" col-md-8">
-                <label for="Classes" class="form-label fw-bold">Classes</label>
+            <div class=" col-md-6">
+                <label for="Classes" class="form-label fw-bold">{{ trans['class'] }}s</label>
                 {{ form_widget(form.class, {'attr': {'class': 'form-control'}}) }}
             </div>
-            <div class=" col-md-4">
-                <label for="Level" class="form-label fw-bold">Level</label>
-                {{ form_widget(form.level, {'attr': {'class': 'form-select'}}) }}
+            <div class=" col-md-6">
+                <label for="Level" class="form-label fw-bold">{{ trans['level'] }}</label>
+                {{ form_widget(form.level, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-8">
+                <label for="Level" class="form-label fw-bold">{{ trans['link'] }}</label>
+                {{ form_widget(form.courseLink, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class=" col-md-12">
+                <label for="Level" class="form-label fw-bold">Agenda</label>
+                {{ form_widget(form.agenda, {'attr': {'class': 'form-control'}}) }}
             </div>
         </div>
         <hr>
@@ -31,7 +39,5 @@
                 </a>
             </div>
         </div>
-
-        
     {{ form_end(form) }}
 </div>

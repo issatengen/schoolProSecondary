@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %} LogixSP | School ID Cards {{ classe.classLabel }}{% endblock %}
+{% block title %} LogixSP | School ID Cards {{ classe.specialityLabel }}{% endblock %}
 
 {% block stylesheets %}
 {{ parent() }}
@@ -63,7 +63,7 @@
     }
 
     .school-name {
-        font-size: 14px;
+        font-size: 12px;
         font-weight: bold;
         color: #270992;
     }
@@ -177,7 +177,7 @@
         }
 
         .school-name {
-            font-size: 11px;
+            font-size: 12px;
         }
 
         .page-break {
@@ -233,12 +233,12 @@
 
 {% block body %}
 <div class="pagetitle">
-    <h1>School ID {{ classe.classCode }}</h1>
+    <h1>School ID {{ classe.specialityLabel }}</h1>
     <nav>
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="#">{{ trans['home'] }}</a></li>
-            <li class="breadcrumb-item"><a href="{{ path('app_classe_show', {'id': classe.id}) }} "></a> {{ classe.classLabel }}</li>
-            <li class="breadcrumb-item active"> School ID {{ classe.classCode }}</li>
+            <li class="breadcrumb-item"><a href="{{ path('app_classe_show', {'id': classe.id}) }} "></a> {{ classe.specialityLabel }}</li>
+            <li class="breadcrumb-item active"> School ID {{ classe.specialityLabel }}</li>
         </ol>
         <div class="d-flex justify-content-end">
             <button class="print-button" onclick="window.print()">Print ID Cards</button>
@@ -268,10 +268,10 @@
                             <span style="font-size: 7px;">PEACE - WORK - FATHERLAND</span>
                         </div>
                     </div>
-                    <div class="school-name" style="text-align: center; font-size: 14px;">
+                    <div class="school-name fs-bold" style="text-align: center;">
                         {{ student.classe.school.name }}
                     </div>
-                    <h4 style="text-align: center; font-size: 12px; background-color: orange; color: white; padding: 2px; border-radius: 0px; margin: 0 0 8px; font-weight: bold;">
+                    <h4 style="text-align: center; font-size: 12px; background-color: red; color: white; padding: 2px; border-radius: 0px; margin: 0 0 8px; font-weight: bold;">
                         CARTE D'IDENTITÉ SCOLAIRE / SCHOOL ID CARD
                     </h4>
                     <div class="id-card-body">

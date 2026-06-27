@@ -5,12 +5,12 @@
 {% block body %}
     {{ include('partials/pedagogynav.html.twig') }}
     <div class="pagetitle">
-        <h1>{{ trans['subject'] }}</h1>
+        <h1>{{ subject.subjectLabel }}</h1>
         <nav>
             <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{path('app_dashboard')}}">{{ trans['home'] }}</a></li>
-            <li class="breadcrumb-item"><a href="{{ path('app_subject_index') }}">{{ trans['subjects'] }}</a></li>
-            <li class="breadcrumb-item active">Edit subject</li>
+                <li class="breadcrumb-item"><a href="{{path('app_dashboard')}}">{{ trans['home'] }}</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('app_subject_index') }}">{{ trans['subjects'] }}</a></li>
+                <li class="breadcrumb-item active">{{ subject.subjectLabel }}</li>
             </ol>
         </nav>
     </div><!-- End Page Title --> 
@@ -35,7 +35,7 @@
                 <td>{{ subject.subjectDescription }}</td>
             </tr>
             <tr>
-                <th>Coefficient</th>
+                <th>{{ trans['coefficient'] }}</th>
                 <td>{{ subject.coefficient }}</td>
             </tr>
         </tbody>

@@ -51,12 +51,29 @@ class SchoolYear
     #[ORM\OneToMany(targetEntity: Registration::class, mappedBy: 'schoolYear')]
     private Collection $registrations;
 
+    /**
+     * @var Collection<int, SchoolLevel>
+     */
+    #[ORM\OneToMany(targetEntity: SchoolLevel::class, mappedBy: 'schoolYear')]
+    private Collection $schoolLevels;
+
+    #[ORM\Column(length: 10, nullable: true)]
+    private ?string $status = null;
+
+    /**
+     * @var Collection<int, Expense>
+     */
+    #[ORM\OneToMany(targetEntity: Expense::class, mappedBy: 'schoolYear')]
+    private Collection $expenses;
+
     public function __construct()
     {
         $this->sequences = new ArrayCollection();
         $this->classes = new ArrayCollection();
         $this->terms = new ArrayCollection();
         $this->registrations = new ArrayCollection();
+        $this->schoolLevels = new ArrayCollection();
+        $this->expenses = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -202,6 +219,78 @@ class SchoolYear
             // set the owning side to null (unless already changed)
             if ($registration->getSchoolYear() === $this) {
                 $registration->setSchoolYear(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, SchoolLevel>
+     */
+    public function getSchoolLevels(): Collection
+    {
+        return $this->schoolLevels;
+    }
+
+    public function addSchoolLevel(SchoolLevel $schoolLevel): static
+    {
+        if (!$this->schoolLevels->contains($schoolLevel)) {
+            $this->schoolLevels->add($schoolLevel);
+            $schoolLevel->setSchoolYear($this);
+        }
+
+        return $this;
+    }
+
+    public function removeSchoolLevel(SchoolLevel $schoolLevel): static
+    {
+        if ($this->schoolLevels->removeElement($schoolLevel)) {
+            // set the owning side to null (unless already changed)
+            if ($schoolLevel->getSchoolYear() === $this) {
+                $schoolLevel->setSchoolYear(null);
+            }
+        }
+
+        return $this;
+    }
+
+    public function getStatus(): ?string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(?string $status): static
+    {
+        $this->status = $status;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Expense>
+     */
+    public function getExpenses(): Collection
+    {
+        return $this->expenses;
+    }
+
+    public function addExpense(Expense $expense): static
+    {
+        if (!$this->expenses->contains($expense)) {
+            $this->expenses->add($expense);
+            $expense->setSchoolYear($this);
+        }
+
+        return $this;
+    }
+
+    public function removeExpense(Expense $expense): static
+    {
+        if ($this->expenses->removeElement($expense)) {
+            // set the owning side to null (unless already changed)
+            if ($expense->getSchoolYear() === $this) {
+                $expense->setSchoolYear(null);
             }
         }
 

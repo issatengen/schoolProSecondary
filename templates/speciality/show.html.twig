@@ -1,31 +1,258 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}Speciality{% endblock %}
+{% block javascripts %}
+    {{ parent() }}
+    <meta name="turbo-visit-control" content="reload">
+{% endblock %}
 
 {% block body %}
     {{ include('partials/pedagogynav.html.twig') }}
-    <h1>Speciality</h1>
+    {% set has_public_access = false %}
+    {% for role in app.user.roll %}
+        {% if role.roleCode in public_user %}
+            {% set has_public_access = true %}
+        {% endif %}
+    {% endfor %}
+    <div class="pagetitle">
+        <h1>{{ speciality.specialityLabel }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+                {% if class|length > 0 %}
+                    <li class="breadcrumb-item"><a href="">{{ class|first.classLabel }}</a></li>
+                    {% set classId = class|first.id %}
+                {% endif %}
+                <li class="breadcrumb-item active">{{ speciality.specialityLabel }}</li>
+                <li class="breadcrumb-item active">
+                    {% if speciality.level is not empty  %}
+                        {{ speciality.level.label }}
+                    {% endif %}
+                </li>
+                {% set levelId = speciality.level.id %}
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+    <div class="row">
+        <div class="col-md-3" title="Exporter">
+            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                <a href="#" class="btn btn-danger btn-group-sm" title="{{ trans['print'] }}" id="printButton">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="#" class="btn btn-success btn-group-sm" title="Excel">
+                    <i class="bi bi-file-excel"></i>
+                </a>
+            </div>
+            <a href="{{ path('app_student_new', {'specialityId' : speciality.id, 'levelId': levelId, 'classeId': classId }) }}" class="btn btn-primary">
+                <i class="bi bi-plus"></i>
+            </a>
+        </div>
+    </div>
+    <hr>
+    <div class="row">
+        <div class="col-md-8">
+            <input list="students" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}">
+            <datalist id="students">
+                {% if students is not empty %}
+                    {% for student in students %}
+                        <option>{{ student.studentName ~ ' ' ~ student.studentLastName ~ ' - ' ~ student.speciality.specialityCode }}</option>
+                    {% endfor %}
+                {% endif %}
+            </datalist>
+        </div>
+        <div class="col-md-4" title="Exporter">
+            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                {% if '37' in accesses or '10' in accesses %}
+                    <a href="{{ path('app_student_new', {'specialityId' : speciality.id, 'levelId': levelId, 'classeId': classId }) }}" class="btn border border-bottom-1 shadow-sm btn-group-lg" title="Add Student / Ajouter un élève">
+                        <i class="bi bi-person-plus-fill h3"></i>
+                    </a>
+                    <a href="{{ path('app_school_id', {'id': speciality.id}) }}" class="btn border border-bottom-1 shadow-sm btn-group-lg" title="School ID card / Carte d'identité scolaire">
+                        <i class="bi bi-person-vcard h3"></i>
+                    </a>
+                {% endif %}
+                {% if '36' in accesses or '10' in accesses %}
+                    <a href="{{ path('app_student_attendance_new', {'specialityId': speciality.id}) }}" class="btn shadow-sm border border-bottom-1 btn-group-lg" title="{{ trans['attendance'] }}">
+                        <i class="bi bi-calendar2-check h3"></i>
+                    </a>
+                {% endif %}
+                {% if '1' in accesses or '10' in accesses %}
+                    <a href="{{ path('app_mark_classe_new', {'specialityId': speciality.id}) }}" class="btn border border-bottom-1 shadow-sm btn-group-lg" title="Add Marks for whole class / Ajouter des notes à toutes la classe">
+                        <i class="bi bi-bookmark-plus h3"></i>
+                    </a>
+                {% endif %}
+                {% if '38' in accesses or '10' in accesses %}
 
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ speciality.id }}</td>
-            </tr>
-            <tr>
-                <th>SpecialityCode</th>
-                <td>{{ speciality.specialityCode }}</td>
-            </tr>
-            <tr>
-                <th>SpecialityLabel</th>
-                <td>{{ speciality.specialityLabel }}</td>
-            </tr>
-        </tbody>
-    </table>
+                    {# <a href="" onclick="printPage('{{ path('app_annual_report_class', {'classeId': classId}) }}'); return false;" class="btn border border-bottom-1 shadow-sm btn-group-lg" target="_blank" title="Annual Report of the whole classe / Bulletin Annuel de toute la classe">
+                        <i class="bi bi-file-earmark-text h3"></i>
+                    </a> #}
 
-    <a href="{{ path('app_speciality_index') }}">back to list</a>
+                    <div class="d-flex">
+                      <div class="dropdown f-flex">
+                        <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Class Report">
+                            <i class="bi bi-printer-fill h3"></i>
+                        </button>
+                        <ul class="dropdown-menu">
+                            {% for term in terms %}
+                                <li>
+                                    <a class="dropdown-item" href="#"
+                                       title="{{ trans['print'] ~ ' ' ~ term['term_label'] }}"
+                                       onclick="printPage('{{ path('app_report_class', {'classeId': classId, 'termId': term.id, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;"
+                                    >
+                                        {{ term['term_label'] }}
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                      </div>
+                      <div class="dropdown f-flex">
+                        <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Results Sheet">
+                            <i class="bi bi-share h3"></i>
+                        </button>
+                        <ul class="dropdown-menu">
+                            {% for term in terms %}
+                                <li>
+                                    <a class="dropdown-item" href="#"
+                                       title="{{ trans['print'] ~ ' ' ~ term['term_label'] }}"
+                                       onclick="printPage('{{ path('app_results_sheet', {'classeId': classId, 'termId': term.id, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;"
+                                    >
+                                        {{ term['term_label'] }}
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                      </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <hr>
 
-    <a href="{{ path('app_speciality_edit', {'id': speciality.id}) }}">edit</a>
+    <div class="bg-white p-4 rounded shadow-sm">
+        <table class="table table-bordered table-hover table-sm" id="table">
+            <thead>
+            <tr>
+                <th style="width: 13%" scope="col">#</th>
+                <th style="width: 35%" scope="col">{{ trans['name'] }} & {{ trans['last_name'] }}</th>
+                {# <th class="d-none d-lg-block" style="width: 15%" scope="col">{{ trans['dateOfBirth'] }}</th> #}
+                <th style="width: 12%" scope="col">{{ trans['speciality'] }}</th>
+                <th style="width: 10%" scope="col">{{ trans['sex'] }}</th>
+                {# <th class="d-none d-lg-block" style="width: 15%" scope="col">{{ trans['address'] }}</th> #}
+                <th style="width: 15%" scope="col">actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% if students is not empty %}
+                {% for student in students %}
+                    <tr title="{{ student.studentName ~ ' ' ~ student.studentLastName }}">
+                        <td title="{{ student.studentName ~ ' ' ~ student.studentLastName }}">
+                            {# {{ student.matricule }} #}
+                            {# Determine if student has an active registration (use registrations collection) #}
+                            {% set hasActiveRegistration = false %}
+                            {% if student.registrations is defined %}
+                                {% for reg in student.registrations %}
+                                    {% if reg.status is defined and reg.status == 'A' %}
+                                        {% set hasActiveRegistration = true %}
+                                    {% endif %}
+                                {% endfor %}
+                            {% endif %}
+
+                            {% if hasActiveRegistration %}
+                                <span class="badge bg-success h1" title="Active Student">•</span>
+                            {% else %}
+                                <span class="badge bg-danger h1" title="Inactive Student">•</span>
+                            {% endif %}
+                        </td>
+                        <td class="">{{ student.studentName ~ ' ' ~ student.studentLastName }} </td>
+                        {# <td class="d-none d-lg-block">{{ student.dateOfBirth ? student.dateOfBirth|date('Y-m-d') : '' }} </td> #}
+                        <td>{{ student.speciality.specialityCode }}</td>
+                        <td>{{ student.sex }}</td>
+                        {# <td class="d-none d-lg-block">{{ student.address }}</td> #}
+                        <td>
+                            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
+                                <a href="{{ path('app_mark_new', {'student': student.id}) }}" class="btn btn-sm border border-bottom-1 shadow-sm btn-group-sm" title="Add grade(Marks)">
+                                    <i class="bi bi-bookmark-plus h5" title="{{ trans['new_score'] }}"></i>
+                                </a>
+                                {# {% if has_public_access %} #}
+                                    <a href="{{ path('app_student_show', {'id': student.id }) }}" class="btn btn-sm border border-bottom-1 shadow-sm btn-group-sm" title="View / Afficher">
+                                        <i class="bi bi-eye h5"></i>
+                                    </a>
+                                    <a href="{{ path('app_student_edit', {'id': student.id, 'class': speciality.id }) }}" class="btn border border-bottom-1 shadow-sm btn-group-sm btn-sm" title="Edit / Modifier">
+                                        <i class="bi bi-pencil h5"></i>
+                                    </a>
+                                    {# <a href="#" onclick="printPage('{{ path('app_annual_report', {'studentId': student.id}) }}'); return false;" class="btn border border-bottom-1 shadow-sm btn-group-sm btn-sm" target="_blank" title="Annual Report / Bulletin Annuel">
+                                        <i class="bi bi-file-earmark-text h5"></i>
+                                    </a> #}
+                                    <div class="dropdown btn-group-sm">
+                                        <button class="btn btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <i class="bi bi-printer-fill h5"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            {% if terms is not empty %}
+                                                {% for term in terms %}
+                                                    <li class="dropdown-item"> 
+                                                        <a class="btn btn-sm btn-success" href="{{ path('app_student_result', {'studentId': student.id, 'termId': term.id}) }}">
+                                                            {{ term['term_code'] }} 
+                                                            <i class="bi bi-printer-fill"></i>
+                                                        </a>
+                                                    </li>
+                                                {% endfor %}
+                                            {% else %}
+                                                <li>
+                                                    <span class="dropdown-item disabled">{{ trans['no_data'] }}</span>
+                                                </li>
+                                            {% endif %}
+                                        </ul>
+                                    </div>
+                                {# {% endif %} #}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            {% else %}
+                <span> {{ trans['no_data'] }} </span>
+            {% endif %}
+            </tbody>
+        </table>
+    </div>
+    <div id="printArea" class="d-none">
+        {% include 'partials/printHeader.html.twig' %}
+        <h3>Fiche d'évaluation {{ speciality.specialityLabel }} {{ speciality.level.code }} </h3>
+        <table>
+            <thead>
+                <tr>
+                    <td colspan="2"></td>
+                    <th colspan="2" >{{ trans['term'] }} 1</th> 
+                    <th colspan="2">{{ trans['term'] }} 2</th>
+                </tr>
+                <tr>
+                    <th>#</th>
+                    <th>{{ trans['name'] }} & {{ trans['last_name'] }}</th>
+                    <th> CC </th>
+                    <th> SN </th>
+                    <th> CC </th>
+                    <th> SN </th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for student in students %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ student.studentName ~ ' ' ~ student.studentLastName }}</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'partials/printScript.html.twig' %}
+
+    <a href="{{ path('app_speciality_index') }}">{{ trans['return'] }}</a>
+
+    <a href="{{ path('app_speciality_edit', {'id': speciality.id}) }}">{{ trans['edit'] }}</a>
 
     {{ include('speciality/_delete_form.html.twig') }}
 {% endblock %}

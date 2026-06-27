@@ -1,16 +1,16 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}New Sequence{% endblock %}
+{% block title %}Logix | {{ trans['add'] }} {{ trans['sequence'] }}{% endblock %}
 
 {% block body %}
     {{ include('partials/pedagogynav.html.twig') }}
     <div class="pagetitle">
-        <h1>Add a sequence</h1>
+        <h1>{{ trans['add'] }} {{ trans['sequence'] }}</h1>
         <nav>
             <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item"> <a href="{{ path('app_sequence_index') }}"></a> Sequences</li>
-            <li class="breadcrumb-item active">Add sequence</li>
+            <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"> <a href="{{ path('app_sequence_index') }}">{{ trans['sequence'] }}</a> </li>
+            <li class="breadcrumb-item active">{{ trans['add'] }} {{ trans['sequence'] }}</li>
             </ol>
         </nav>
     </div><!-- End Page Title -->

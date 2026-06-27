@@ -18,6 +18,11 @@ class SubjectForm extends AbstractType
         $builder
             ->add('subjectCode')
             ->add('subjectLabel')
+            ->add('hours')
+            ->add('startDate')
+            ->add('endDate')
+            ->add('hourlyRate')
+            ->add('hoursPerWeek')
             ->add('subjectDescription', TextareaType::class)
             ->add('coefficient')
             ->add('classe', EntityType::class, [

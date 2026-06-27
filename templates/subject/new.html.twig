@@ -1,16 +1,16 @@
 {% extends 'base.html.twig' %}
 
-{% block title %} LogixSP | New Subject{% endblock %}
+{% block title %} LogixSP | {{ trans['add'] }} {{ trans['subject'] }}{% endblock %}
 
 {% block body %}
     {{ include('partials/pedagogynav.html.twig') }}
     <div class="pagetitle">
-        <h1>Subjects</h1>
+        <h1>{{ trans['add'] }} {{ trans['subject'] }}</h1>
         <nav>
             <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">Home</a></li>
-            <li class="breadcrumb-item"><a href="{{ path('app_subject_index') }}">Subjects</a></li>
-            <li class="breadcrumb-item active">Create new subject</li>
+            <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_subject_index') }}">{{ trans['subjects'] }}</a></li>
+            <li class="breadcrumb-item active">{{ trans['add'] }} {{ trans['subject'] }}</li>
             </ol>
         </nav>
     </div><!-- End Page Title --> 

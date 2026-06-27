@@ -40,4 +40,22 @@ class DeductionRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+
+    public function thisSchoolThisYear($schoolId, $schoolYearId): array
+    {
+        $qb = $this->createQueryBuilder('d')
+            ->addSelect('r')  // Inclut les registrations
+            ->join('d.registration', 'r')
+            ->join('r.student', 's')
+            ->join('s.classe', 'c')
+            ->join('c.school', 'sc')
+            ->join('r.schoolYear', 'sy')
+            ->where('sc.id = :schoolId')
+            ->andWhere('sy.id = :schoolYearId')
+            ->orderBy('d.date', 'DESC')
+            ->setParameter('schoolId', $schoolId)
+            ->setParameter('schoolYearId', $schoolYearId);
+
+        return $qb->getQuery()->getResult();  // ← Retourne des objets Deduction
+    }
 }

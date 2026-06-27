@@ -20,6 +20,15 @@
 <link href="{{ asset('css/style.css') }}" rel="stylesheet">
 <title> LogixSP | Log in</title>
 {% block body %}
+    {# flashes #}
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
     <main>
         <div class="container">
 
@@ -33,7 +42,7 @@
                             {# Logo Section #}
                             <div class="d-flex justify-content-center py-4">
                                 <a href="#" class="logo d-flex align-items-center w-auto">
-                                    <img src="{{ asset('img/CreateTech.png') }}" alt="Logo">
+                                    <img src="{{ asset('img/sotfware/LogixLogo.png') }}" alt="Logo">
                                     <span class="d-none d-lg-block"> LogixSP</span>
                                 </a>
                             </div>{# Card Wrapper for the Form #}
@@ -66,9 +75,9 @@
                                         {# School year field #}
                                         <div class="col-12">
                                             <label for="schoolYear" class="form-label">Année scolaire</label>
-                                            <select name="schoolYear" id="schoolYear" class="form-select" required>
+                                            <select name="schoolYear" id="schoolYear" class="form-select">
                                                 {% for schoolYear in school_years %}
-                                                    <option value="{{ schoolYear.id }}" {% if schoolYear.curentYear %} selected {% endif %}>
+                                                    <option value="{{ schoolYear.id }}">
                                                         {{ schoolYear.schoolYearLabel }}
                                                     </option>
                                                 {% endfor %}
@@ -80,7 +89,7 @@
                                         <div class="col-12">
                                             <label for="username" class="form-label">Login</label>
                                             <input
-                                                    type="email"
+                                                    type="text"
                                                     value="{{ last_username }}"
                                                     name="_username"
                                                     id="username"

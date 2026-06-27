@@ -4,6 +4,7 @@ namespace App\Form;
 
 use App\Entity\Classe;
 use App\Entity\School;
+use App\Entity\SchoolLevel;
  
 use App\Entity\SchoolYear;
  
@@ -19,11 +20,7 @@ class ClasseForm extends AbstractType
     {
         $builder
             ->add('classCode')
-            ->add('classLabel')
-            ->add('school', EntityType::class, [
-                'class' => School::class,
-                'choice_label' => 'name',
-            ]);
+            ->add('classLabel');
     }
 
     public function configureOptions(OptionsResolver $resolver): void

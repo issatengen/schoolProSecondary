@@ -2,10 +2,12 @@
 
 namespace App\Controller;
 
+use App\Entity\AccessLevel;
 use App\Entity\Mark;
 use App\Entity\Registration;
 use App\Entity\Student;
 use App\Entity\Sequence;
+use App\Entity\Speciality;
 use App\Entity\Subject;
 use App\Form\MarkForm;
 use App\Entity\Classe;
@@ -16,23 +18,43 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Service\CurrentUserService;
 
 #[Route('/mark')]
 final class MarkController extends AbstractController
 {
 
     #[Route(name: 'app_mark_index', methods: ['GET'])]
-    public function index(MarkRepository $markRepository, EntityManagerInterface $entityManager): Response
+    public function index(
+        MarkRepository $markRepository, 
+        EntityManagerInterface $entityManager,
+        Request $request, 
+        CurrentUserService $currentUserService
+        ): Response
     {
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
         }
+
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
+        $context = $currentUserService->getContext();
+        $schoolId = $context['school'];
+        $schoolYearId = $context['schoolYear'];
 
         // Get all marks with their registrations
         $marks = $markRepository->createQueryBuilder('m')
             ->leftJoin('m.registration', 'r')
             ->leftJoin('r.student', 's')
             ->leftJoin('s.classe', 'c')
+            ->join('c.schoolYear', 'sy')
+            ->join('c.school', 'sc')
+            ->where('sc.id = :schoolId')
+            ->andWhere('sy.id = :schoolYearId')
+            ->setParameter('schoolId', $schoolId)
+            ->setParameter('schoolYearId', $schoolYearId)
             ->addSelect('r', 's', 'c')
             ->orderBy('m.date', 'DESC')
             ->getQuery()
@@ -45,8 +67,21 @@ final class MarkController extends AbstractController
     }
 
     #[Route('/new/{student}', name: 'app_mark_new', methods: ['GET', 'POST'])]
-    public function new($student, Request $request, EntityManagerInterface $entityManager): Response
+    public function new(
+        $student, 
+        Request $request, 
+        EntityManagerInterface $entityManager,
+        CurrentUserService $currentUserService
+        ): Response
     {
+        $user = $this->getUser();
+        if (!$user) {
+            return $this->redirectToRoute('app_login');
+        }
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess() && !$currentUserService->hasTeacherAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
         $stud = $entityManager->getRepository(Student::class)->find($student);
         if (!$stud) {
             throw $this->createNotFoundException('No student found for id ' . $student);
@@ -107,31 +142,46 @@ final class MarkController extends AbstractController
         ]);
     }
 
-    #[Route('/newMarks/{classeId}', name: 'app_mark_classe_new', methods: ['GET', 'POST'])]
-    public function newMarks($classeId, Request $request, EntityManagerInterface $entityManager): Response
+    #[Route('/newMarks/{specialityId}', name: 'app_mark_classe_new', methods: ['GET', 'POST'])]
+    public function newMarks(
+        $specialityId, 
+        Request $request, 
+        EntityManagerInterface $entityManager,
+        CurrentUserService $currentUserService
+        ): Response
     {
+        // ✅ Vérifier l'authentification
+        $user = $this->getUser();
+        if (!$user) {
+            return $this->redirectToRoute('app_login');
+        }
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess() && !$currentUserService->hasTeacherAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
+        }
+
         $form = $this->createForm(BulkMarksFormType::class, null, [
             'user' => $this->getUser(),
             'show_all_subjects' => $this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_SUPERADMIN'),
         ]);
         $form->handleRequest($request);
 
-        // Récupérer la classe
-        $classe = $entityManager->getRepository(Classe::class)->find($classeId);
-        if (!$classe) {
-            throw $this->createNotFoundException('Class not found');
+        // Récupérer la specialite
+        $speciality = $entityManager->getRepository(Speciality::class)->find($specialityId);
+        if (!$speciality) {
+            throw $this->createNotFoundException('Speciality not found');
         }
 
         // Récupérer les étudiants avec leur dernière inscription active
         $studentsData = $entityManager->getRepository(Student::class)->createQueryBuilder('s')
             ->leftJoin('s.registrations', 'r')
             ->leftJoin('s.speciality', 'sp')
+            ->leftJoin('sp.level', 'l')
             ->addSelect('r')
             ->addSelect('sp')
-            ->where('s.classe = :classe')
-            ->setParameter('classe', $classe)
-            ->orderBy('sp.specialityCode', 'ASC')
-            ->addOrderBy('s.studentLastName', 'ASC')
+            ->where('s.speciality = :speciality')
+            ->setParameter('speciality', $speciality)
+            ->orderBy('l.code', 'ASC')
             ->addOrderBy('s.studentName', 'ASC')
             ->getQuery()
             ->getResult();
@@ -164,7 +214,7 @@ final class MarkController extends AbstractController
             $postedMarks = $request->request->all()['marks'] ?? [];
 
             $sequence = $form->get('sequence')->getData();
-            $subject = $form->get('subject')->getData();
+            $subject = $form->get('subject')->getData(); 
             $user = $this->getUser();
             $markDate = new \DateTime();
 
@@ -244,7 +294,7 @@ final class MarkController extends AbstractController
                     $this->addFlash('success', sprintf(
                         '%d marks have been created/updated successfully for %s.',
                         $created,
-                        $classe->getClassLabel()
+                        $speciality->getSpecialityLabel()
                     ));
                     return $this->redirectToRoute('app_mark_index', [], Response::HTTP_SEE_OTHER);
                 } else {
@@ -263,7 +313,7 @@ final class MarkController extends AbstractController
         return $this->render('mark/newMarks.html.twig', [
             'form' => $form->createView(),
             'studentsData' => $preparedStudents,
-            'classe' => $classe,
+            'speciality' => $speciality,
             'sequences' => $entityManager->getRepository(Sequence::class)->findAll(),
         ]);
     }
@@ -307,19 +357,19 @@ final class MarkController extends AbstractController
     {
         $data = json_decode($request->getContent(), true);
 
-        if (!$data || !isset($data['sequenceId']) || !isset($data['subjectId']) || !isset($data['classeId'])) {
+        if (!$data || !isset($data['sequenceId']) || !isset($data['subjectId']) || !isset($data['specialityId'])) {
             return $this->json(['success' => false, 'message' => 'Données manquantes'], 400);
         }
 
         $sequenceId = $data['sequenceId'];
         $subjectId = $data['subjectId'];
-        $classeId = $data['classeId'];
+        $specialityId = $data['specialityId'];
 
         try {
-            // Récupérer la classe
-            $classe = $entityManager->getRepository(Classe::class)->find($classeId);
-            if (!$classe) {
-                return $this->json(['success' => false, 'message' => 'Classe non trouvée'], 404);
+            // Récupérer la spécialité
+            $speciality = $entityManager->getRepository(Speciality::class)->find($specialityId);
+            if (!$speciality) {
+                return $this->json(['success' => false, 'message' => 'Spécialité non trouvée'], 404);
             }
 
             // Récupérer la séquence et la matière
@@ -330,32 +380,22 @@ final class MarkController extends AbstractController
                 return $this->json(['success' => false, 'message' => 'Séquence ou matière non trouvée'], 404);
             }
 
-            // Récupérer tous les étudiants de la classe avec leurs inscriptions actives
-            $studentsData = $entityManager->getRepository(Student::class)->createQueryBuilder('s')
-                ->leftJoin('s.registrations', 'r')
-                ->leftJoin('s.speciality', 'sp')
-                ->addSelect('r')
-                ->addSelect('sp')
-                ->where('s.classe = :classe')
-                ->setParameter('classe', $classe)
-                ->orderBy('sp.specialityCode', 'ASC')
-                ->addOrderBy('s.studentLastName', 'ASC')
-                ->addOrderBy('s.studentName', 'ASC')
-                ->getQuery()
-                ->getResult();
+            // Récupérer tous les étudiants de la spécialité
+            $students = $entityManager->getRepository(Student::class)->findBy([
+                'speciality' => $speciality
+            ]);
 
             $existingMarks = [];
             $totalStudents = 0;
             $studentsWithMarks = 0;
 
-            foreach ($studentsData as $student) {
+            foreach ($students as $student) {
                 // Trouver l'inscription active
                 $registration = null;
                 foreach ($student->getRegistrations() as $reg) {
                     if ($reg->getStatus() === 'active') {
-                        if (!$registration || $reg->getDate() > $registration->getDate()) {
-                            $registration = $reg;
-                        }
+                        $registration = $reg;
+                        break;
                     }
                 }
 
@@ -366,7 +406,7 @@ final class MarkController extends AbstractController
                 if ($registration) {
                     $totalStudents++;
 
-                    // Vérifier si une note existe pour cette combinaison
+                    // Vérifier si une note existe
                     $mark = $entityManager->getRepository(Mark::class)->findOneBy([
                         'registration' => $registration,
                         'subject' => $subject,
@@ -385,21 +425,19 @@ final class MarkController extends AbstractController
                 }
             }
 
-            $hasExistingMarks = count($existingMarks) > 0;
-
             return $this->json([
                 'success' => true,
-                'hasExistingMarks' => $hasExistingMarks,
+                'hasExistingMarks' => count($existingMarks) > 0,
                 'totalStudents' => $totalStudents,
                 'studentsWithMarks' => $studentsWithMarks,
-                'existingMarks' => $existingMarks,
-                'message' => $hasExistingMarks
-                    ? "Des notes existent déjà pour cette séquence et matière. {$studentsWithMarks} étudiant(s) sur {$totalStudents} a(ont) déjà des notes."
-                    : "Aucune note trouvée pour cette séquence et matière."
+                'existingMarks' => $existingMarks
             ]);
 
         } catch (\Exception $e) {
-            return $this->json(['success' => false, 'message' => 'Erreur lors de la vérification: ' . $e->getMessage()], 500);
+            return $this->json([
+                'success' => false,
+                'message' => 'Erreur: ' . $e->getMessage()
+            ], 500);
         }
     }
 
@@ -413,13 +451,13 @@ final class MarkController extends AbstractController
         }
 
         $studentId = $data['studentId'];
-        $value = (float)$data['value'];
+        $value = $data['value'];
         $sequenceId = $data['sequenceId'];
         $subjectId = $data['subjectId'];
 
         // Validation de la note
-        if ($value < 0 || $value > 20) {
-            return $this->json(['success' => false, 'message' => 'La note doit être entre 0 et 20'], 400);
+        if ($value < 0 || $value > 70) {
+            return $this->json(['success' => false, 'message' => 'La note doit être entre 0 et 70'], 400);
         }
 
         try {
@@ -447,12 +485,12 @@ final class MarkController extends AbstractController
                 return $this->json(['success' => false, 'message' => 'Aucune inscription active trouvée pour cet étudiant'], 400);
             }
 
-            // Récupérer la séquence et la matière
+            // Récupérer la CC/SN et la matière
             $sequence = $entityManager->getRepository(Sequence::class)->find($sequenceId);
             $subject = $entityManager->getRepository(Subject::class)->find($subjectId);
 
             if (!$sequence || !$subject) {
-                return $this->json(['success' => false, 'message' => 'Séquence ou matière non trouvée'], 404);
+                return $this->json(['success' => false, 'message' => 'CC/SN ou matière non trouvée'], 404);
             }
 
             // Vérifier si une note existe déjà

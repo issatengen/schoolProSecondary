@@ -11,6 +11,7 @@ use App\Entity\Registration;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\TelType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -38,16 +39,18 @@ class StudentForm extends AbstractType
                 'multiple' => false,
             ])
             ->add('address')
-            ->add('parentPhone')
-            ->add('parentEmail')
-            ->add('speciality', EntityType::class, [
-                'class' => Speciality::class,
-                'choice_label' => 'specialityLabel',
-                'required' => True,
-                'attr' => [
-                    'list' => 'specialities',
-                ],
+            ->add('parentPhone', TelType::class, [
+                'required' => true,
             ])
+            ->add('parentEmail')
+            // ->add('speciality', EntityType::class, [
+            //     'class' => Speciality::class,
+            //     'choice_label' => 'specialityLabel',
+            //     'required' => True,
+            //     'attr' => [
+            //         'list' => 'specialities',
+            //     ],
+            // ])
             ->add('language', EntityType::class, [
                 'class' => Language::class,
                 'choice_label' => 'label',

@@ -42,8 +42,6 @@ final class SubjectController extends AbstractController
             $entityManager->persist($subject);
             if ($entityManager->flush() === false) {
                 $this->addFlash('error', 'There was an error creating the subject. Please try again.');
-            } else {
-                $this->addFlash('success', 'The subject has been created successfully.');
             }
             $this->addFlash('success', 'The subject has been created successfully.');
 

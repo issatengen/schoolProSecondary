@@ -38,24 +38,24 @@
                 <label for="parentEmail" class="form-label fw-bold">{{ trans['email'] }}</label>
                 {{ form_widget(form.parentEmail, {'attr': {'class': 'form-control'}}) }}
             </div>
-            <div class=" col-md-4 ">
-                {{ trans['speciality'] }}
+            {# <div class=" col-md-4 ">
+                {{ trans['speciality'] }}/ {{ trans['level'] }}
                 {% if student.classe %}
                     <label for="speciality" class="form-label fw-bold">
-                        <span class="badge bg-info">{{ student.classe.classCode }} {{ student.speciality.specialityCode }}</span>
+                        <span class="badge bg-info">{{ student.speciality.specialityCode }}/{{ student.speciality.level.code }}</span>
                     </label>
                 {% endif %}
                 {{ form_widget(form.speciality, {'attr': {'class': 'form-control d-none'}}) }}
                 <select name="speciality" class="form-select">
                     {% if specialities is not empty %}
                         {% for speciality in specialities %}
-                            <option value="{{ speciality.id }}">{{ speciality.specialityCode }}</option>
+                            <option value="{{ speciality.id }}">{{ speciality.specialityLabel }}/{{ speciality.level.code }}</option>
                         {% endfor %}
                     {% endif %}
                 </select>
-            </div>
+            </div> #}
             <div class=" col-md-4 ">
-                <label for="user" class="form-label fw-bold">Register</label>
+                <label for="user" class="form-label fw-bold">{{ trans['registered'] }}</label>
                 <select name="registration" class="form-select">
                     <option value="Yes">Yes</option>
                     <option value="No">No</option>

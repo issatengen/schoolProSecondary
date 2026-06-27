@@ -29,7 +29,9 @@ class SecurityController extends AbstractController
             'error' => $error,
             'school_years' => $schoolYearRepository->findBy([], ['id' => 'DESC']),
         ]);
-    }
+        // fisrt connection, create admin user
+         return $this->redirectToRoute('app_login');
+    } 
 
     #[Route(path: '/logout', name: 'app_logout')]
     public function logout(): void

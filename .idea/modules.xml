@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/gestNotes.iml" filepath="$PROJECT_DIR$/.idea/gestNotes.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/LogixSP.iml" filepath="$PROJECT_DIR$/.idea/LogixSP.iml" />
     </modules>
   </component>
 </project>

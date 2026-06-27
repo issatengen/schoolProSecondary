@@ -84,7 +84,7 @@
 
         {% if term1Data is defined and term2Data is defined and term3Data is defined %}
         <div class="term-status">
-            <p><strong>État des trimestres:</strong></p>
+            <p><strong>État des Semestres:</strong></p>
             {% if term1Data.moyenne %}
                 <div class="term-item available">✓ {{ term1.termLabel }} - Moyenne disponible: {{ term1Data.moyenne|round(2) }}</div>
             {% else %}

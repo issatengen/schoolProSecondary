@@ -2,11 +2,17 @@
 
 namespace App\Controller;
 
+use App\Service\CurrentUserService;
 use App\Entity\StudentAttendance;
 use App\Entity\Classe;
+use App\Entity\SchoolYear;
+use App\Entity\School;
+use App\Entity\Subject;
 use App\Entity\Student;
 use App\Entity\Speciality;
+use App\Repository\SpecialityRepository;
 use App\Entity\Registration;
+use App\Repository\UserRepository;
 use App\Form\StudentAttendanceForm;
 use App\Repository\StudentAttendanceRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -19,57 +25,201 @@ use Symfony\Component\Routing\Attribute\Route;
 final class StudentAttendanceController extends AbstractController
 {
     #[Route(name: 'app_student_attendance_index', methods: ['GET'])]
-    public function index(StudentAttendanceRepository $studentAttendanceRepository, EntityManagerInterface $entityManager): Response
+    public function index(
+        Request $request, 
+        StudentAttendanceRepository $studentAttendanceRepository, 
+        EntityManagerInterface $entityManager, 
+        SpecialityRepository $specialityRepository,
+        UserRepository $userRepository
+        ): Response
     {
-        $currentUser = $this->getUser();
-        $roles = [];
-        if (method_exists($currentUser, 'getRoles')) {
-            $roles = $currentUser->getRoles();
+        if ($this->getUser() == null) {
+            return $this->redirectToRoute('app_login');
         }
 
-        // Accept both raw codes (e.g. 'ADMIN') or Symfony-style (e.g. 'ROLE_ADMIN')
-        $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN'];
-        $hasAccess = (bool)array_intersect($roles, $allowed);
+        $session = $request->getSession();
+        $schoolYearId = $session->get('school_year_id');
+        $schoolId = $session->get('current_school_id');
+        
+        $currentSchoolYear = null;
+        $currentSchool = null;
+        
+        if ($schoolYearId && $schoolId) {
+            $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
+            $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
+        }
+        
+        $userId = $this->getUser()->getId();
+        $roles = $userRepository->getRolesForSchool($userId, $schoolId);
+
+        if (empty($roles)) {
+            $this->addFlash('error', 'Vous n\'avez aucun rôle dans cette école.');
+            return $this->redirectToRoute('app_dashboard');
+        }
+        
+        $allowed = ['ADMIN', 'SUPERADMIN', 'ROLE_ADMIN', 'ROLE_SUPERADMIN','PROMO','ROLE_PROMO','CORDO'];
+        $hasAccess = (bool) array_intersect($roles, $allowed);
 
         if (!$hasAccess) {
             $this->addFlash('error', 'Accès non autorisé.');
             return $this->redirectToRoute('app_dashboard');
         }
+        $startDate = $request->get('start_date');
+        $endDate = $request->get('end_date');
+        $speciality = $request->get('speciality');
+        $matricule = $request->get('matricule');
+
+        $studentWithMatricule = null;
+        if($matricule){
+            $studentWithMatricule = $entityManager->getRepository(Student::class)->findOneBy(['matricule' => $matricule]);
+        }
+        $student = null;
+        $studentId = null;
+        if($studentWithMatricule){
+            $matricule = $studentWithMatricule->getMatricule();
+            $studentId = $studentWithMatricule->getId();
+            $student = $entityManager->getRepository(Student::class)->find($studentId);
+        }else{
+            $matricule = null;
+        }
+
+
+        $selected = null;
+        if($speciality){
+            $selected = $entityManager->getRepository(Speciality::class)->find($speciality);
+        }
+
+
+        if($startDate > $endDate){
+            $this->addFlash('error','Invalid date');
+            return $this->redirectToRoute('app_student_attendance_index', [], Response::HTTP_SEE_OTHER);
+        }
 
         // Récupérer les stats via DQL
-        $query = $entityManager->createQuery('
-            SELECT 
-                s.id as studentId,
-                CONCAT(s.studentName, \' \', s.studentLastName) as studentName,
-                c.classCode as className,
-                sp.specialityLabel as specialityName,
-                SUM(CASE WHEN sa.status = 1 THEN 1 ELSE 0 END) as presentCount,
-                SUM(CASE WHEN sa.status = 0 THEN 1 ELSE 0 END) as absentCount,
-                COUNT(sa.id) as totalCount,
-                sa.date as dateRecorded,
-                sa.time as timeRecorded,
-                CONCAT(u.userName, \' \', u.userLastName) as recordedBy
-            FROM App\Entity\StudentAttendance sa
-            JOIN sa.registration r
-            JOIN sa.user u
-            JOIN r.student s
-            LEFT JOIN s.classe c
-            LEFT JOIN s.speciality sp
-            GROUP BY s.id, c.id, sp.id
-            ORDER BY s.studentLastName, s.studentName
-        ');
+        if($startDate && $endDate && $matricule  ){
+            $query = $entityManager->createQuery('
+                SELECT 
+                    s.id as studentId,
+                    s.matricule as matricule,
+                    CONCAT(s.studentName, \' \', s.studentLastName) as studentName,
+                    c.classCode as className,
+                    CONCAT(sp.specialityCode,\' \',sp.specialityLabel) as specialityName,
+                    SUM(CASE WHEN sa.status = 1 THEN 1 ELSE 0 END) as presentCount,
+                    SUM(CASE WHEN sa.status = 0 THEN 1 ELSE 0 END) as absentCount,
+                    COUNT(sa.id) as totalCount,
+                    sa.date as dateRecorded,
+                    sa.time as timeRecorded,
+                    sb.subjectLabel as subject,
+                    CONCAT(u.userName, \' \', u.userLastName) as recordedBy
+                FROM App\Entity\StudentAttendance sa
+                JOIN sa.registration r
+                JOIN sa.subject sb
+                JOIN sa.user u
+                JOIN r.student s
+                LEFT JOIN s.classe c
+                JOIN c.school sc
+                JOIN r.schoolYear sy
+                LEFT JOIN s.speciality sp
+                WHERE sc.id = :schoolId
+                AND sy.id = :schoolYearId
+                AND sa.date BETWEEN :start AND :end
+                AND s.matricule LIKE :matricule
+                GROUP BY s.id, c.id, sp.id
+                ORDER BY s.studentLastName, s.studentName
+            ');
+            $query->setParameter('schoolId', $schoolId);
+            $query->setParameter('schoolYearId', $schoolYearId);
+            $query->setParameter('start', new \DateTime($startDate));
+            $query->setParameter('end', new \DateTime($endDate));
+            $query->setParameter('matricule', '%' . $matricule . '%');
+           
+        }elseif($startDate && $endDate && $speciality){
+            $query = $entityManager->createQuery('
+                SELECT 
+                    s.id as studentId,
+                    s.matricule as matricule,
+                    CONCAT(s.studentName, \' \', s.studentLastName) as studentName,
+                    c.classCode as className,
+                    CONCAT(sp.specialityCode,\' \',sp.specialityLabel) as specialityName,
+                    SUM(CASE WHEN sa.status = 1 THEN 1 ELSE 0 END) as presentCount,
+                    SUM(CASE WHEN sa.status = 0 THEN 1 ELSE 0 END) as absentCount,
+                    COUNT(sa.id) as totalCount,
+                    sa.date as dateRecorded,
+                    sa.time as timeRecorded,
+                    sb.subjectLabel as subject,
+                    CONCAT(u.userName, \' \', u.userLastName) as recordedBy
+                FROM App\Entity\StudentAttendance sa
+                JOIN sa.registration r
+                JOIN sa.subject sb
+                JOIN sa.user u
+                JOIN r.student s
+                LEFT JOIN s.classe c
+                JOIN c.school sc
+                JOIN r.schoolYear sy
+                LEFT JOIN s.speciality sp
+                WHERE sc.id = :schoolId
+                AND sy.id = :schoolYearId
+                AND sa.date BETWEEN :start AND :end
+                AND sp.id = :speciality
+                GROUP BY s.id, c.id, sp.id
+                ORDER BY s.studentLastName, s.studentName
+            '); 
+            // ✅ Correction ici : utiliser setParameter() ou un tableau
+            $query->setParameter('schoolId', $schoolId);
+            $query->setParameter('schoolYearId', $schoolYearId);
+            $query->setParameter('start', new \DateTime($startDate));
+            $query->setParameter('end', new \DateTime($endDate));
+            $query->setParameter('speciality', $speciality);
+        }else{
+            $query = $entityManager->createQuery('
+                SELECT 
+                    s.id as studentId,
+                    s.matricule as matricule,
+                    CONCAT(s.studentName, \' \', s.studentLastName) as studentName,
+                    c.classCode as className,
+                    sp.specialityLabel as specialityName,
+                    SUM(CASE WHEN sa.status = 1 THEN 1 ELSE 0 END) as presentCount,
+                    SUM(CASE WHEN sa.status = 0 THEN 1 ELSE 0 END) as absentCount,
+                    COUNT(sa.id) as totalCount,
+                    sa.date as dateRecorded,
+                    sa.time as timeRecorded,
+                    sb.subjectLabel as subject,
+                    CONCAT(u.userName, \' \', u.userLastName) as recordedBy
+                FROM App\Entity\StudentAttendance sa
+                JOIN sa.registration r
+                JOIN sa.subject sb
+                JOIN sa.user u
+                JOIN r.student s
+                LEFT JOIN s.classe c
+                JOIN c.school sc
+                JOIN r.schoolYear sy
+                LEFT JOIN s.speciality sp
+                WHERE sc.id = :schoolId
+                AND sy.id = :schoolYearId
+                GROUP BY s.id, c.id, sp.id
+                ORDER BY s.studentLastName, s.studentName
+            ');
+            // ✅ Correction ici : utiliser setParameter() ou un tableau
+            $query->setParameter('schoolId', $schoolId);
+            $query->setParameter('schoolYearId', $schoolYearId);
+        }
+        
 
         $studentStats = $query->getResult();
 
-        // Debug si nécessaire
-        // dump($studentStats);
+        $specialities = $specialityRepository->getSpecialitiesForSchoolAndYear($schoolId, $schoolYearId);
 
-        $classes = $entityManager->getRepository(Classe::class)->findAll();
 
         return $this->render('student_attendance/index.html.twig', [
-            // 'student_attendances' => $studentAttendanceRepository->findAll(), // Plus besoin
-            'classes' => $classes,
-            'student_stats' => $studentStats, // Les stats déjà calculées
+            'specialities' => $specialities,
+            'student_stats' => $studentStats,
+            'start_date' => $startDate,
+            'end_date' => $endDate,
+            'selected_speciality' => $speciality,
+            'selected' => $selected,
+            'currentSchoolYearLabel' => $currentSchoolYear,
+            'current_school' => $currentSchool,
+            'student' => $student,
         ]);
     }
 
@@ -114,9 +264,11 @@ final class StudentAttendanceController extends AbstractController
                 COUNT(sa.id) as totalCount,
                 sa.date as dateRecorded,
                 sa.time as timeRecorded,
+                sb.subjectLabel as subject,
                 CONCAT(u.userName, \' \', u.userLastName) as recordedBy
             FROM App\Entity\StudentAttendance sa
             JOIN sa.registration r
+            JOIN sa.subject sb
             JOIN sa.user u
             JOIN r.student s
             WHERE (:classeId IS NULL OR s.classe = :classeId)
@@ -141,8 +293,13 @@ final class StudentAttendanceController extends AbstractController
     }
 
 
-    #[Route('/new/{classeId}', name: 'app_student_attendance_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager, int $classeId): Response
+    #[Route('/new/{specialityId}', name: 'app_student_attendance_new', methods: ['GET', 'POST'])]
+    public function new(
+        Request $request, 
+        EntityManagerInterface $entityManager, 
+        int $specialityId,
+        CurrentUserService $currentUserService,
+        ): Response
     {
         $currentUser = $this->getUser();
         $roles = [];
@@ -161,32 +318,35 @@ final class StudentAttendanceController extends AbstractController
         }
         $hasAccess = (bool) array_intersect($roles, $allowed);
  
-
         $studentAttendance = new StudentAttendance();
-        $form = $this->createForm(StudentAttendanceForm::class, $studentAttendance);
+        $form = $this->createForm(StudentAttendanceForm::class, $studentAttendance, [
+            'user' => $this->getUser(),
+        ]);
         $form->handleRequest($request);
 
-        // Récupérer la classe
-        $classe = $entityManager->getRepository(Classe::class)->find($classeId);
-        if (!$classe) {
-            throw $this->createNotFoundException('Classe not found');
+        // Récupérer la specialite 
+        $speciality = $entityManager->getRepository(Speciality::class)->find($specialityId);
+        if (!$speciality) {
+            throw $this->createNotFoundException('Speciality not found');
         }
 
         $present = $request->get('present', []);
 
-        // Récupérer les étudiants de cette classe via les inscriptions
+        // Récupérer les étudiants de cette specialite via les inscriptions
         $studentsOfClasse = [];
         $registrations = $entityManager->getRepository(Registration::class)->createQueryBuilder('r')
             ->join('r.student', 's')
             ->join('s.speciality', 'sp')
-            ->addOrderBy('sp.specialityLabel', 'ASC')
+            ->join('sp.level', 'l')
+            ->orderBy('l.code', 'ASC')
             ->addOrderBy('s.studentName', 'ASC')
-            ->where('s.classe = :classe')
-            ->setParameter('classe', $classe)
+            ->where('s.speciality = :speciality')
+            ->setParameter('speciality', $speciality)
             ->getQuery()
             ->getResult();
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $subject = $form->get('subject')->getData();
             foreach ($registrations as $registration) {
                 if (in_array($registration->getId(), $present)) {
                     $status = 1; // Présent
@@ -200,6 +360,7 @@ final class StudentAttendanceController extends AbstractController
                 $studentAttendance->addRegistration($registration);
                 $studentAttendance->setUser($this->getUser());
                 $studentAttendance->setStatus($status);
+                $studentAttendance->setSubject($subject);
                 $entityManager->persist($studentAttendance);
             }
             $entityManager->flush();
@@ -212,12 +373,15 @@ final class StudentAttendanceController extends AbstractController
                 return $this->redirectToRoute('app_dashboard', [], Response::HTTP_SEE_OTHER);
             }
         }
+        $context = $currentUserService->getContext();
+        $currentSchool = $context['school'];
+        $user = $this->getUser();
 
         return $this->render('student_attendance/new.html.twig', [
             'student_attendance' => $studentAttendance,
             'form' => $form->createView(),
             'registrations' => $registrations,
-            'classe' => $classe,
+            'speciality' => $speciality,
         ]);
     }
 

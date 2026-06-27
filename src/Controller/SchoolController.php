@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-#[Route('/schools')]
+#[Route('/schools')] 
 final class SchoolController extends AbstractController
 {
     #[Route(name: 'app_school_index', methods: ['GET'])]

@@ -32,9 +32,11 @@
                     <i class="bi bi-file-excel"></i>
                 </a>
             </div>
-            <a href="{{ path('app_user_new') }}" class="btn btn-outline-secondary btn-group-sm" title="Add class / Ajouter une classe">
-                <i class="bi bi-person-plus-fill"></i>
-            </a>
+            {% if '12' in accesses %}
+                <a href="{{ path('app_user_new') }}" class="btn btn-outline-secondary btn-group-sm" title="Add class / Ajouter une classe">
+                    <i class="bi bi-person-plus-fill"></i>
+                </a>
+            {% endif %}
         </div>
     </div>
     <hr>
@@ -47,8 +49,10 @@
                 <th style="width: 20%">{{ trans['name'] }} & {{ trans['last_name'] }}(s)</th>
                 <th style="width: 20%">{{ trans['email'] }}</th>
                 <th style="width: 15%">{{ trans['subject'] }}(s)</th>
-                {# <th style="width: 15%">{{ trans['phone'] }}</th> #}
-                <th style="width: 15%">{{ trans['role'] }}</th>
+                <th style="width: 15%">{{ trans['hours'] }}</th>
+                <th style="width: 15%">{{ trans['hourly_rate'] }}</th>
+                <th style="width: 15%">{{ trans['total'] }}</th>
+                <th style="width: 15%">{{ trans['school'] }}</th>
                 <th style="width: 20%">actions</th>
             </tr>
         </thead>
@@ -66,23 +70,26 @@
                             <td rowspan="{{ rowcount }}">{{ user.userName }} {{ user.userLastName }}</td>
                             <td rowspan="{{ rowcount }}">{{ user.email }}</td>
                         {% endif %}
-                        <td class="badge">{{ subject.subjectLabel }}</td>
+                        <td class="">{{ subject.subjectLabel ? subject.subjectLabel : '404'  }}</td>
+                        <td> {{ subject.hours }}</td>
+                        <td> {{ subject.hourlyRate }} FCFA</td>
+                        <td> {{(subject.hours * subject.hourlyRate)|number_format(0, ',', ' ')}} F</td>
                         {% if loop.first %}
                             {% set countRoles = user.roll|length > 0 ? user.roll|length : 1 %}
-                            <td rowspan="{{ rowcount }}" class="text-capitalize">
-                                {% for role in user.roll %}
-                                    {{ role.roleLabel }}{% if not loop.last %}, {% endif %}
-                                {% else %}
-                                    {{ trans['no_data'] }}
+                            <td rowspan="{{ rowcount }}">
+                                {%  for school in user.school %}
+                                    <span class="badge bg-info">{{ school.code }} </span>{% if not loop.last %}, {% endif %}
                                 {% endfor %}
                             </td>
                             <td rowspan="{{ rowcount }}">
                                 <a href="{{ path('app_user_show', {'id': user.id}) }}" class="btn btn-sm btn-secondary" title="{{ trans['show'] }}">
                                     <i class="bi bi-eye-fill"></i>
                                 </a>
-                                <a href="{{ path('app_user_edit', {'id': user.id}) }}" class="btn btn-sm btn-secondary" title="{{ trans['edit'] }}">
-                                    <i class="bi bi-pencil-square"></i>
-                                </a>
+                                {% if '12' in accesses or '13' in accesses %}
+                                    <a href="{{ path('app_user_edit', {'id': user.id}) }}" class="btn btn-sm btn-secondary" title="{{ trans['edit'] }}">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                {% endif %}
                                 {# whatsapp #}
                                 <a href="https://wa.me/+237{{ user.phone }}" class="btn btn-sm btn-success" title="WhatsApp">
                                     <i class="bi bi-whatsapp"></i>
@@ -91,6 +98,11 @@
                                 <a href="tel:+237{{ user.phone }}" class="btn btn-sm btn-primary" title="Call / Appeler">
                                     <i class="bi bi-telephone-fill"></i>
                                 </a>
+                                {% if '41' in accesses %}
+                                    <a href="{{ path('app_user_school_assignment_new', {'id': user.id}) }}" class="btn btn-sm btn-warning" title="Assign roles in a school">
+                                        <i class="bi bi-shield-lock"></i>
+                                    </a>
+                                {% endif %}
                             </td>
                         {% endif %}
                     </tr>
@@ -103,22 +115,23 @@
                         </td>
                         <td >{{ user.userName }} {{ user.userLastName }}</td>
                         <td >{{ user.email }}</td>
-                        <td >{{ trans['no_data'] }}</td>
-                        {% set countRoles = user.roll|length > 0 ? user.roll|length : 1 %}
-                        <td rowspan="{{ countRoles }}">
-                            {% for role in user.roll %}
-                                {{ role.roleLabel }}{% if not loop.last %}, {% endif %}
-                            {% else %}
-                                {{ trans['no_data'] }}
+                        <td colspan="4" class="text-center text-decoration-italic text-danger">
+                            {{ trans['no_data'] }}
+                        </td>
+                        <td>
+                            {%  for school in user.school %}
+                                <span class="badge bg-info">{{ school.code }} </span>{% if not loop.last %}, {% endif %}
                             {% endfor %}
                         </td>
                         <td>
                             <a href="{{ path('app_user_show', {'id': user.id}) }}" class="btn btn-sm btn-secondary" title="{{ trans['show'] }}">
                                 <i class="bi bi-eye-fill"></i>
                             </a>
-                            <a href="{{ path('app_user_edit', {'id': user.id}) }}" class="btn btn-sm btn-secondary" title="{{ trans['edit'] }}">
-                                <i class="bi bi-pencil-square"></i>
-                            </a>
+                            {% if '12' in accesses or '13' in accesses %}
+                                <a href="{{ path('app_user_edit', {'id': user.id}) }}" class="btn btn-sm btn-secondary" title="{{ trans['edit'] }}">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                            {% endif %}
                             {# whatsapp #}
                             <a href="https://wa.me/+237{{ user.phone }}" class="btn btn-sm btn-success" title="WhatsApp">
                                 <i class="bi bi-whatsapp"></i>
@@ -127,6 +140,11 @@
                             <a href="tel:+237{{ user.phone }}" class="btn btn-sm btn-primary" title="Call / Appeler">
                                 <i class="bi bi-telephone-fill"></i>
                             </a>
+                            {% if '41' in accesses %}
+                                <a href="{{ path('app_user_school_assignment_new', {'id': user.id}) }}" class="btn btn-sm btn-warning" title="Assign roles in a school">
+                                    <i class="bi bi-shield-lock"></i>
+                                </a>
+                            {% endif %}
                         </td>
                     </tr>
                 {% endfor %}
@@ -188,9 +206,11 @@
         </table>
     </div>
 
-    <a href="{{ path('app_user_new') }}" class="btn btn-primary btn-sm float-start mt-2 mb-3">
-        <i class="bi bi-person-plus-fill"></i> 
-        {{ trans['add'] }}
-    </a>
+    {% if '12' in accesses %}
+        <a href="{{ path('app_user_new') }}" class="btn btn-primary btn-sm float-start mt-2 mb-3">
+            <i class="bi bi-person-plus-fill"></i>
+            {{ trans['add'] }}
+        </a>
+    {% endif %}
     {% include 'partials/printScript.html.twig' %}
 {% endblock %}

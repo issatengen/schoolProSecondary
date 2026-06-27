@@ -21,11 +21,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 180)]
     private ?string $email = null;
 
-    // Removed array $roles property. Use ManyToMany $roll for roles.
-
-    /**
-     * @var string The hashed password
-     */
     #[ORM\Column]
     private ?string $password = null;
 
@@ -38,29 +33,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?int $phone = null;
 
-
-    /**
-     * @var Collection<int, Student>
-     */
     #[ORM\OneToMany(targetEntity: Student::class, mappedBy: 'user')]
     private Collection $students;
 
-    /**
-     * @var Collection<int, Mark>
-     */
-    #[ORM\OneToMany(targetEntity: Mark::class, mappedBy: 'User', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: Mark::class, mappedBy: 'User')]
     private Collection $marks;
 
     /**
-     * @var Collection<int, Subject>
+     * ✅ Relation ManyToMany avec Subject (faute subjct conservée)
+     * inversedBy = 'user' correspond à Subject::$user
      */
     #[ORM\ManyToMany(targetEntity: Subject::class, inversedBy: 'user')]
     private Collection $subjct;
 
-    /**
-     * @var Collection<int, Role>
-     */
-    #[ORM\ManyToMany(targetEntity: Role::class, inversedBy: 'user')]
+    #[ORM\ManyToMany(targetEntity: Role::class, inversedBy: 'users')]
     private Collection $roll;
 
     #[ORM\Column(length: 100, nullable: true)]
@@ -76,17 +62,26 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\JoinColumn(nullable: false)]
     private ?Language $language = null;
 
-    /**
-     * @var Collection<int, School>
-     */
     #[ORM\ManyToMany(targetEntity: School::class, inversedBy: 'users')]
     private Collection $school;
 
-    /**
-     * @var Collection<int, StudentAttendance>
-     */
     #[ORM\OneToMany(targetEntity: StudentAttendance::class, mappedBy: 'user')]
     private Collection $studentAttendances;
+
+    /**
+     * @var Collection<int, UserSchoolAssignment>
+     */
+    #[ORM\OneToMany(targetEntity: UserSchoolAssignment::class, mappedBy: 'user', orphanRemoval: true)]
+    private Collection $userSchoolAssignments;
+
+    #[ORM\OneToOne(mappedBy: 'userAccount', cascade: ['persist', 'remove'])]
+    private ?Student $student = null;
+
+    /**
+     * @var Collection<int, Expense>
+     */
+    #[ORM\OneToMany(targetEntity: Expense::class, mappedBy: 'createdBy')]
+    private Collection $expenses;
 
     public function __construct()
     {
@@ -96,330 +91,154 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->roll = new ArrayCollection();
         $this->school = new ArrayCollection();
         $this->studentAttendances = new ArrayCollection();
+        $this->userSchoolAssignments = new ArrayCollection();
+        $this->expenses = new ArrayCollection();
     }
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
+    public function getId(): ?int { return $this->id; }
+    public function getEmail(): ?string { return $this->email; }
+    public function setEmail(string $email): static { $this->email = $email; return $this; }
 
-    public function getEmail(): ?string
-    {
-        return $this->email;
-    }
+    public function getUserIdentifier(): string { return (string)$this->email; }
 
-    public function setEmail(string $email): static
-    {
-        $this->email = $email;
-
-        return $this;
-    }
-
-    /**
-     * A visual identifier that represents this user.
-     *
-     * @see UserInterface
-     */
-    public function getUserIdentifier(): string
-    {
-        return (string)$this->email;
-    }
-
-    /**
-     * @see UserInterface
-     */
     public function getRoles(): array
     {
-        // Map Role entities to their name for Symfony security
-        $roles = $this->roll->map(function ($role) {
-            return $role->getRoleCode();
-        })->toArray();
-        // guarantee every user at least has ROLE_USER
+        $roles = $this->roll->map(fn($role) => $role->getRoleCode())->toArray();
         $roles[] = 'ROLE_USER';
         return array_unique($roles);
     }
 
-    /**
-     * @see PasswordAuthenticatedUserInterface
-     */
-    public function getPassword(): ?string
-    {
-        return $this->password;
-    }
+    public function getPassword(): ?string { return $this->password; }
+    public function setPassword(string $password): static { $this->password = $password; return $this; }
+    public function eraseCredentials(): void {}
 
-    public function setPassword(string $password): static
-    {
-        $this->password = $password;
+    public function getUserName(): ?string { return $this->userName; }
+    public function setUserName(string $userName): static { $this->userName = $userName; return $this; }
 
-        return $this;
-    }
+    public function getUserLastName(): ?string { return $this->userLastName; }
+    public function setUserLastName(string $userLastName): static { $this->userLastName = $userLastName; return $this; }
 
-    /**
-     * @see UserInterface
-     */
-    public function eraseCredentials(): void
-    {
-        // If you store any temporary, sensitive data on the user, clear it here
-        // $this->plainPassword = null;
-    }
+    public function getPhone(): ?int { return $this->phone; }
+    public function setPhone(int $phone): static { $this->phone = $phone; return $this; }
 
-    public function getUserName(): ?string
-    {
-        return $this->userName;
-    }
+    public function getStudents(): Collection { return $this->students; }
+    public function addStudent(Student $student): static { if (!$this->students->contains($student)) { $this->students->add($student); $student->setUser($this); } return $this; }
+    public function removeStudent(Student $student): static { if ($this->students->removeElement($student)) { if ($student->getUser() === $this) $student->setUser(null); } return $this; }
 
-    public function setUserName(string $userName): static
-    {
-        $this->userName = $userName;
-
-        return $this;
-    }
-
-    public function getUserLastName(): ?string
-    {
-        return $this->userLastName;
-    }
-
-    public function setUserLastName(string $userLastName): static
-    {
-        $this->userLastName = $userLastName;
-
-        return $this;
-    }
-
-    public function getPhone(): ?int
-    {
-        return $this->phone;
-    }
-
-    public function setPhone(int $phone): static
-    {
-        $this->phone = $phone;
-
-        return $this;
-    }
-
-
-    // public function getSubject(): ?Subject
-    // {
-    //     return $this->subject;
-    // }
-
-    public function setSubject(?Subject $subject): static
-    {
-        $this->subject = $subject;
-
-        return $this;
-    }
+    public function getMarks(): Collection { return $this->marks; }
+    public function addMark(Mark $mark): static { if (!$this->marks->contains($mark)) { $this->marks->add($mark); $mark->setUser($this); } return $this; }
+    public function removeMark(Mark $mark): static { if ($this->marks->removeElement($mark)) { if ($mark->getUser() === $this) $mark->setUser(null); } return $this; }
 
     /**
-     * @return Collection<int, Student>
+     * ✅ getter / setter pour $subjct (faute conservée)
      */
-    public function getStudents(): Collection
+    public function getSubjct(): Collection { return $this->subjct; }
+    public function addSubjct(Subject $subjct): static { if (!$this->subjct->contains($subjct)) $this->subjct->add($subjct); return $this; }
+    public function removeSubjct(Subject $subjct): static { $this->subjct->removeElement($subjct); return $this; }
+
+    public function getRoll(): Collection { return $this->roll; }
+    public function addRoll(Role $roll): static { if (!$this->roll->contains($roll)) $this->roll->add($roll); return $this; }
+    public function removeRoll(Role $roll): static { $this->roll->removeElement($roll); return $this; }
+
+    public function getPicture(): ?string { return $this->picture; }
+    public function setPicture(?string $picture): static { $this->picture = $picture; return $this; }
+
+    public function getStatus(): ?string { return $this->status; }
+    public function setStatus(string $status): static { $this->status = $status; return $this; }
+
+    public function getAddress(): ?string { return $this->address; }
+    public function setAddress(?string $address): static { $this->address = $address; return $this; }
+
+    public function getLanguage(): ?Language { return $this->language; }
+    public function setLanguage(?Language $language): static { $this->language = $language; return $this; }
+
+    public function getSchool(): Collection { return $this->school; } 
+    public function addSchool(School $school): static { if (!$this->school->contains($school)) $this->school->add($school); return $this; }
+    public function removeSchool(School $school): static { $this->school->removeElement($school); return $this; }
+
+    public function getStudentAttendances(): Collection { return $this->studentAttendances; }
+    public function addStudentAttendance(StudentAttendance $attendance): static { if (!$this->studentAttendances->contains($attendance)) { $this->studentAttendances->add($attendance); $attendance->setUser($this); } return $this; }
+    public function removeStudentAttendance(StudentAttendance $attendance): static { if ($this->studentAttendances->removeElement($attendance)) { if ($attendance->getUser() === $this) $attendance->setUser(null); } return $this; }
+
+    /**
+     * @return Collection<int, UserSchoolAssignment>
+     */
+    public function getUserSchoolAssignments(): Collection
     {
-        return $this->students;
+        return $this->userSchoolAssignments;
     }
 
-    public function addStudent(Student $student): static
+    public function addUserSchoolAssignment(UserSchoolAssignment $userSchoolAssignment): static
     {
-        if (!$this->students->contains($student)) {
-            $this->students->add($student);
-            $student->setUser($this);
+        if (!$this->userSchoolAssignments->contains($userSchoolAssignment)) {
+            $this->userSchoolAssignments->add($userSchoolAssignment);
+            $userSchoolAssignment->setUser($this);
         }
 
         return $this;
     }
 
-    public function removeStudent(Student $student): static
+    public function removeUserSchoolAssignment(UserSchoolAssignment $userSchoolAssignment): static
     {
-        if ($this->students->removeElement($student)) {
+        if ($this->userSchoolAssignments->removeElement($userSchoolAssignment)) {
             // set the owning side to null (unless already changed)
-            if ($student->getUser() === $this) {
-                $student->setUser(null);
+            if ($userSchoolAssignment->getUser() === $this) {
+                $userSchoolAssignment->setUser(null);
             }
         }
 
         return $this;
     }
 
-    /**
-     * @return Collection<int, Mark>
-     */
-    public function getMarks(): Collection
+    public function getStudent(): ?Student
     {
-        return $this->marks;
+        return $this->student;
     }
 
-    public function addMark(Mark $mark): static
+    public function setStudent(?Student $student): static
     {
-        if (!$this->marks->contains($mark)) {
-            $this->marks->add($mark);
-            $mark->setUser($this);
+        // unset the owning side of the relation if necessary
+        if ($student === null && $this->student !== null) {
+            $this->student->setUserAccount(null);
+        }
+
+        // set the owning side of the relation if necessary
+        if ($student !== null && $student->getUserAccount() !== $this) {
+            $student->setUserAccount($this);
+        }
+
+        $this->student = $student;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Expense>
+     */
+    public function getExpenses(): Collection
+    {
+        return $this->expenses;
+    }
+
+    public function addExpense(Expense $expense): static
+    {
+        if (!$this->expenses->contains($expense)) {
+            $this->expenses->add($expense);
+            $expense->setCreatedBy($this);
         }
 
         return $this;
     }
 
-    public function removeMark(Mark $mark): static
+    public function removeExpense(Expense $expense): static
     {
-        if ($this->marks->removeElement($mark)) {
+        if ($this->expenses->removeElement($expense)) {
             // set the owning side to null (unless already changed)
-            if ($mark->getUser() === $this) {
-                $mark->setUser(null);
+            if ($expense->getCreatedBy() === $this) {
+                $expense->setCreatedBy(null);
             }
         }
 
         return $this;
     }
-
-    /**
-     * @return Collection<int, Subject>
-     */
-    public function getSubjct(): Collection
-    {
-        return $this->subjct;
-    }
-
-    public function addSubjct(Subject $subjct): static
-    {
-        if (!$this->subjct->contains($subjct)) {
-            $this->subjct->add($subjct);
-        }
-
-        return $this;
-    }
-
-    public function removeSubjct(Subject $subjct): static
-    {
-        $this->subjct->removeElement($subjct);
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Role>
-     */
-    public function getRoll(): Collection
-    {
-        return $this->roll;
-    }
-
-    public function addRoll(Role $roll): static
-    {
-        if (!$this->roll->contains($roll)) {
-            $this->roll->add($roll);
-        }
-
-        return $this;
-    }
-
-    public function removeRoll(Role $roll): static
-    {
-        $this->roll->removeElement($roll);
-
-        return $this;
-    }
-
-    public function getPicture(): ?string
-    {
-        return $this->picture;
-    }
-
-    public function setPicture(?string $picture): static 
-    {
-        $this->picture = $picture;
-
-        return $this;
-    }
-
-    public function getStatus(): ?string
-    {
-        return $this->status;
-    }
-
-    public function setStatus(string $status): static
-    {
-        $this->status = $status;
-
-        return $this;
-    }
-
-    public function getAddress(): ?string
-    {
-        return $this->address;
-    }
-
-    public function setAddress(?string $address): static
-    {
-        $this->address = $address;
-
-        return $this;
-    }
-
-    public function getLanguage(): ?Language
-    {
-        return $this->language;
-    }
-
-    public function setLanguage(?Language $language): static
-    {
-        $this->language = $language;
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, School>
-     */
-    public function getSchool(): Collection
-    {
-        return $this->school;
-    }
-
-    public function addSchool(School $school): static
-    {
-        if (!$this->school->contains($school)) {
-            $this->school->add($school);
-        }
-
-        return $this;
-    }
-
-    public function removeSchool(School $school): static
-    {
-        $this->school->removeElement($school);
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, StudentAttendance>
-     */
-    public function getStudentAttendances(): Collection
-    {
-        return $this->studentAttendances;
-    }
-
-    public function addStudentAttendance(StudentAttendance $studentAttendance): static
-    {
-        if (!$this->studentAttendances->contains($studentAttendance)) {
-            $this->studentAttendances->add($studentAttendance);
-            $studentAttendance->setUser($this);
-        }
-
-        return $this;
-    }
-
-    public function removeStudentAttendance(StudentAttendance $studentAttendance): static
-    {
-        if ($this->studentAttendances->removeElement($studentAttendance)) {
-            // set the owning side to null (unless already changed)
-            if ($studentAttendance->getUser() === $this) {
-                $studentAttendance->setUser(null);
-            }
-        }
-
-        return $this;
-    }
-
 }
