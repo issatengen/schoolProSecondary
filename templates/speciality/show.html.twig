@@ -82,9 +82,9 @@
                 {% endif %}
                 {% if '38' in accesses or '10' in accesses %}
 
-                    {# <a href="" onclick="printPage('{{ path('app_annual_report_class', {'classeId': classId}) }}'); return false;" class="btn border border-bottom-1 shadow-sm btn-group-lg" target="_blank" title="Annual Report of the whole classe / Bulletin Annuel de toute la classe">
+                    <a href="" onclick="printPage('{{ path('app_annual_report_class', {'classeId': classId}) }}'); return false;" class="btn border border-bottom-1 shadow-sm btn-group-lg" target="_blank" title="Annual Report of the whole classe / Bulletin Annuel de toute la classe">
                         <i class="bi bi-file-earmark-text h3"></i>
-                    </a> #}
+                    </a>
 
                     <div class="d-flex">
                       <div class="dropdown f-flex">
@@ -93,14 +93,16 @@
                         </button>
                         <ul class="dropdown-menu">
                             {% for term in terms %}
-                                <li>
-                                    <a class="dropdown-item" href="#"
-                                       title="{{ trans['print'] ~ ' ' ~ term['term_label'] }}"
-                                       onclick="printPage('{{ path('app_report_class', {'classeId': classId, 'termId': term.id, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;"
-                                    >
-                                        {{ term['term_label'] }}
-                                    </a>
-                                </li>
+{#                                {% if term['status'] == 'A' %}#}
+                                    <li>
+                                        <a class="dropdown-item" href="#"
+                                           title="{{ trans['print'] ~ ' ' ~ term['term_label'] }}"
+                                           onclick="printPage('{{ path('app_report_class', {'classeId': classId, 'termId': term.id, 'specialityId': speciality.id, 'levelId': levelId}) }}'); return false;"
+                                        >
+                                            {{ term['term_label'] }}
+                                        </a>
+                                    </li>
+{#                                {% endif %}#}
                             {% endfor %}
                         </ul>
                       </div>
@@ -180,9 +182,9 @@
                                     <a href="{{ path('app_student_edit', {'id': student.id, 'class': speciality.id }) }}" class="btn border border-bottom-1 shadow-sm btn-group-sm btn-sm" title="Edit / Modifier">
                                         <i class="bi bi-pencil h5"></i>
                                     </a>
-                                    {# <a href="#" onclick="printPage('{{ path('app_annual_report', {'studentId': student.id}) }}'); return false;" class="btn border border-bottom-1 shadow-sm btn-group-sm btn-sm" target="_blank" title="Annual Report / Bulletin Annuel">
+                                    <a href="#" onclick="printPage('{{ path('app_annual_report', {'studentId': student.id}) }}'); return false;" class="btn border border-bottom-1 shadow-sm btn-group-sm btn-sm" target="_blank" title="Annual Report / Bulletin Annuel">
                                         <i class="bi bi-file-earmark-text h5"></i>
-                                    </a> #}
+                                    </a> 
                                     <div class="dropdown btn-group-sm">
                                         <button class="btn btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                             <i class="bi bi-printer-fill h5"></i>

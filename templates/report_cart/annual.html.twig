@@ -90,46 +90,46 @@
                             BULLETIN ANNUEL
                         {% endif %}
                     </h3>
-                    <h4>{{ schoolYearText }}</h5>
+                    <h4>{{ schoolYearText }}</h4>
                 </div>
             </div>
-            <div class="row mt-2" style="font-size: 2rem">
-                <div class="col-2 text-center p-0">
-                    <figure class="">
-                        <img src="{{ asset('img/students/' ~ student.stdentPicture) }}" class="w-50 m-0 h-100 border text-primary-emphasis border-black shadow-lg border border-3">
-                        <figcaption style="font-size: 0.7rem">{{ student.studentName ~ ' ' ~ student.studentLastName }}</figcaption>
+            <div class="row" style="font-size: 2rem">
+                <div class="col-2 text-center mb-3 p-0">
+                    <figure>
+                        <img src="{{ asset('img/students/' ~ student.stdentPicture) }}" class="w-50 m-0 h-100 border text-primary-emphasis border-black border shadow-lg border-3" style="">
+                        <figcaption style="font-size: 0.5rem">{{ student.studentName ~ ' ' ~ student.studentLastName }}</figcaption>
                     </figure>
                 </div>
                 <div class="col-10">
                     <table class="table table-bordered border-black" style="font-size: 1.3em">
                         <tbody>
-                            <tr>
-                                <td colspan="3">{% if hasEnglishSubject %}Student's Full Name{% else %}Nom et Prénom de l'élève{% endif %}: <span class=" text-primary-emphasis fw-bold" style="font-size: 2rem">{{ student.studentName ~ ' ' ~ student.studentLastName }}</span> </td>
-                                <td>{% if hasEnglishSubject %}Class{% else %}Classe{% endif %}:<span class="fw-bold"> {{ student.classe.classLabel ~ ' ' ~ student.speciality.specialityLabel|slice(0,3) }} </span></td>
-                            </tr>
-                            <tr>
-                                <td colspan="2">{% if hasEnglishSubject %}Born on:{% else %}Né(e) le:{% endif %}: <strong>{{ student.dateOfBirth ? student.dateOfBirth|date('d/m/Y') : '' ~ ' À ' ~ student.placeOfBirth ? student.placeOfBirth : '' }}</strong> </td>
-                                <td>{% if hasEnglishSubject %}Gender{% else %}Genre{% endif %}:<span class="fw-bold"> {{ student.sex == 'F' ? (hasEnglishSubject ? 'Female' : 'Feminin') : (hasEnglishSubject ? 'Male' : 'Masculin') }}</span></td>
-                                <td>{% if hasEnglishSubject %}Total Students{% else %}Effectif{% endif %}:<span class="fw-bold"> {{ totalStudents }}</span></td>
-                            </tr>
-                            <tr>
-                                <td colspan="2">{% if hasEnglishSubject %}Student ID{% else %}Identifiant unique{% endif %}: <strong>{{ student.matricule ? student.matricule : '' }}</strong> </td>
-                                <td>
-                                    {% if hasEnglishSubject %}Repeating:{% else %}Redoublant:{% endif %}
-                                    <label>
-                                        <span class="">{% if hasEnglishSubject %}No{% else %}Non{% endif %}</span>
-                                        <input type="checkbox" checked>
-                                    </label>
-                                    <label>
-                                        <span class="">{% if hasEnglishSubject %}Yes{% else %}Oui{% endif %}</span>
-                                        <input type="checkbox">
-                                    </label>
-                                </td>
-                                <td rowspan="2">{% if hasEnglishSubject %}Class Master{% else %}Professeur principal{% endif %}</td>
-                            </tr>
-                            <tr>
-                                <td colspan="3">{% if hasEnglishSubject %}Parents/Guardians Names and Contacts{% else %}Noms et contacts des Parents / Tuteurs{% endif %}: <strong>{{ student.parentPhone }}</strong> </td>
-                            </tr>
+                        <tr>
+                            <td colspan="3">{% if hasEnglishSubject %}Student's Full Name{% else %}Nom et Prénom de l'élève{% endif %}: <span class=" text-primary-emphasis fw-bold" style="font-size: 2rem">{{ student.studentName ~ ' ' ~ student.studentLastName }}</span> </td>
+                            <td>{% if hasEnglishSubject %}Class{% else %}Classe{% endif %}:<span class="fw-bold text-capitalize"> {{ student.classe.classLabel }} </span></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2">{% if hasEnglishSubject %}Born on:{% else %}Né(e) le:{% endif %}: <strong>{{ student.dateOfBirth ? student.dateOfBirth|date('d/m/Y') : '' ~ ' À ' ~ student.placeOfBirth ? student.placeOfBirth : '' }}</strong> </td>
+                            <td>{% if hasEnglishSubject %}Gender{% else %}Genre{% endif %}:<span class="fw-bold"> {{ student.sex == 'F' ? (hasEnglishSubject ? 'Female' : 'Feminin') : (hasEnglishSubject ? 'Male' : 'Masculin') }}</span></td>
+                            <td>{% if hasEnglishSubject %}Total Students{% else %}Effectif{% endif %}:<span class="fw-bold"> {{ totalStudents }}</span></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2">{% if hasEnglishSubject %}Student ID{% else %}Identifiant unique{% endif %}: <strong>{{ student.matricule ? student.matricule : '' }}</strong> </td>
+                            <td>
+                                {% if hasEnglishSubject %}Repeating:{% else %}Redoublant:{% endif %}
+                                <label>
+                                    <span class="">{% if hasEnglishSubject %}No{% else %}Non{% endif %}</span>
+                                    <input type="checkbox" checked>
+                                </label>
+                                <label>
+                                    <span class="">{% if hasEnglishSubject %}Yes{% else %}Oui{% endif %}</span>
+                                    <input type="checkbox">
+                                </label>
+                            </td>
+                            <td rowspan="2">{% if hasEnglishSubject %}Class Master{% else %}Professeur principal{% endif %}</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3">{% if hasEnglishSubject %}Parents/Guardians Names and Contacts{% else %}Noms et contacts des Parents / Tuteurs{% endif %}: <strong>{{ student.parentPhone }}</strong> </td>
+                        </tr>
                         </tbody>
                     </table>
                 </div>
