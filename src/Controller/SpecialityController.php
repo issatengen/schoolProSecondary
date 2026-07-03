@@ -149,6 +149,7 @@ final class SpecialityController extends AbstractController
             'class' => $class,
             'levelId' => $levelId,
             'current_school' => $currentSchool,
+            'currentSchoolYear' => $currentSchoolYear
         ]);
     }
 
