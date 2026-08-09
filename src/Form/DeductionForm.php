@@ -28,7 +28,7 @@ class DeductionForm extends AbstractType
                     if (!$student) {
                         return 'Unknown student';
                     }
-                    return $student->getStudentName() . ' ' . $student->getStudentLastName();
+                    return $student->getStudentName() . ' ' . $student->getStudentLastName() . ' - ' . $student->getSpeciality()->getSpecialityCode();
                 },
                 'multiple' => true,
                 'expanded' => true,
@@ -49,8 +49,7 @@ class DeductionForm extends AbstractType
                            ->setParameter('schoolYearId', $options['school_year_id']);
                     }
                     
-                    return $qb->orderBy('c.classCode', 'ASC')
-                              ->addOrderBy('s.studentName', 'ASC')
+                    return $qb->addOrderBy('s.studentName', 'ASC')
                               ->addOrderBy('s.studentLastName', 'ASC');
                 },
             ]);

@@ -13,7 +13,7 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\Address;
 use App\Entity\Payment;
-use App\Entity\Speciality;
+use App\Entity\Speciality; 
 use App\Entity\School;
 use App\Entity\Level;
 use App\Entity\SchoolYear;
@@ -28,6 +28,8 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Uid\Uuid;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 #[Route('/payments')]
 final class PaymentController extends AbstractController
@@ -507,15 +509,11 @@ final class PaymentController extends AbstractController
                     </body>
                     </html>
                 HTML;
-                $email = (new Email())
-                    ->from(new Address($schoolEmail, $schoolCode))
-                    ->to($recipient)
-                    ->subject($schoolCode.' Payment')
-                    ->html($htmlBody);
+//
+                $subject = $schoolCode.' Payment';
+                $mailService->sendEmail($schoolEmail, $schoolCode, $recipient, $subject, $htmlBody);
 
-                $mailer->send($email);
-
-                $this->addFlash('success', 'Paiement enregistré avec succès et envoyé au parent par mail');
+                $this->addFlash('success', 'Paiement enregistré avec succès et envoyé au parent par mail '. $recipient);
             } catch (TransportExceptionInterface $e) {
                 $this->addFlash('error', 'Erreur SMTP : ' . $e->getMessage());
             } catch (\Throwable $e) {
@@ -636,51 +634,110 @@ final class PaymentController extends AbstractController
         ]);
     }
 
-    #[Route('/new/{studentId}', name: 'app_payment_history', methods: ['GET', 'POST'])]
-    public function studentPaymentHistory(
-        $id,
+    #[Route('/newMomoPay', name: 'app_payment_momo_pay', methods: ['GET', 'POST'])]
+    public function momoPay(
         Request $request,
         EntityManagerInterface $entityManager,
+        int $id,
+        int $registrationId,
         CurrentUserService $currentUserService
-    ): Response
-    {
-        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasAccountantAccess()) {
-            $this->addFlash('error', 'Accès non autorisé.');
-            return $this->redirectToRoute('app_dashboard');
+    ):Response
+    {}
+
+    // ================= ÉTAPE 3 : Initier le paiement MoMo =================
+    #[Route('/newMomoPay/{registrationId}/initier', name: 'app_student_payment_initiate', methods: ['POST'])]
+    public function initiate(
+        int $registrationId,
+        Request $request,
+        EntityManagerInterface $entityManager,
+        HttpClientInterface $httpClient
+    ): Response {
+        $matricule = $request->getSession()->get('student_matricule');
+
+        if (!$matricule) {
+            return $this->redirectToRoute('app_student_login');
         }
-        $student = $entityManager->getRepository(Student::class)->find($id);
 
-        if (!$student) {
-            throw $this->createNotFoundException('Etudiant introuvé');
+        $registration = $entityManager->getRepository(Registration::class)->find($registrationId);
+
+        if (!$registration || $registration->getStudent()->getMatricule() !== $matricule) {
+            throw $this->createAccessDeniedException('Accès non autorisé à cette inscription.');
         }
-        $payments = $entityManager->createQuery('
-            SELECT 
-                s.id as studentId,
-                CONCAT(s.studentName, \' \', s.studentLastName) as studentName,
-                s.status as status,
-                s.matricule as matricule,
-                sp.specialityCode as specialityCode,
-                COALESCE(SUM(p.amount), 0) as totalPaid,
-                sc.fees as totalFees
-            FROM App\Entity\Student s
-            JOIN s.classe c
-            LEFT JOIN s.speciality sp
-            LEFT JOIN sp.level l
-            LEFT JOIN s.registrations r
-            LEFT JOIN r.payments p
-            LEFT JOIN App\Entity\SpecialityClasse sc WITH sc.classe = c AND sc.speciality = sp
-            WHERE sp.id = :specialityId
-            AND l.id = :level
-            GROUP BY s.studentName, s.matricule, sp.specialityCode, sc.fees
-            ORDER BY sp.specialityCode ASC, s.studentName ASC
-        ')
-            ->setParameter('specialityId', $specialityId)
-            ->setParameter('level', $level)
-            ->getResult();
 
-        return $this->render('payment/studentPaymentHistory.html.twig', [
-            ''
-        ]);
+        $totalPaid = array_sum(array_map(
+            fn(Payment $p) => $p->getAmount(),
+            $registration->getPayments()->toArray()
+        ));
+        $amountDue = $registration->getTotalAmount() - $totalPaid;
 
+        if ($amountDue <= 0) {
+            $this->addFlash('info', 'Cette inscription est déjà entièrement payée.');
+            return $this->redirectToRoute('app_student_dashboard');
+        }
+
+        $phone = trim((string) $request->request->get('phone'));
+
+        if (empty($phone) || !preg_match('/^237[6-9]\d{8}$/', $phone)) {
+            $this->addFlash('error', 'Veuillez saisir un numéro Mobile Money valide (format : 237XXXXXXXXX).');
+            return $this->redirectToRoute('app_student_dashboard');
+        }
+
+        try {
+            $subscriptionKey = $_ENV['MOMO_SUBSCRIPTION_KEY'];
+            $userId = $_ENV['MOMO_USER_ID'];
+            $apiKey = $_ENV['MOMO_API_KEY'];
+            $baseUrl = $_ENV['MOMO_BASE_URL'];
+            $environment = $_ENV['MOMO_ENVIRONMENT'];
+            $currency = $_ENV['MOMO_CURRENCY'];
+
+            // --- Token ---
+            $tokenResponse = $httpClient->request('POST', "https://{$baseUrl}/collection/token/", [
+                'headers' => [
+                    'Ocp-Apim-Subscription-Key' => $subscriptionKey,
+                    'Content-Type' => 'application/json',
+                ],
+                'auth_basic' => [$userId, $apiKey],
+                'body' => '{}',
+            ]);
+
+            $accessToken = $tokenResponse->toArray()['access_token'];
+
+            // --- RequestToPay ---
+            $referenceId = Uuid::v4()->toRfc4122();
+
+            $httpClient->request('POST', "https://{$baseUrl}/collection/v1_0/requesttopay", [
+                'headers' => [
+                    'Authorization' => "Bearer {$accessToken}",
+                    'X-Reference-Id' => $referenceId,
+                    'X-Target-Environment' => $environment,
+                    'Ocp-Apim-Subscription-Key' => $subscriptionKey,
+                    'Content-Type' => 'application/json',
+                ],
+                'json' => [
+                    'amount' => (string) $amountDue,
+                    'currency' => $currency,
+                    'externalId' => (string) $registration->getId(),
+                    'payer' => [
+                        'partyIdType' => 'MSISDN',
+                        'partyId' => $phone,
+                    ],
+                    'payerMessage' => 'Paiement scolarité LogixSP',
+                    'payeeNote' => 'Matricule ' . $matricule,
+                ],
+            ]);
+
+            // On garde les infos en session le temps de la confirmation asynchrone
+            $request->getSession()->set('momo_pending_' . $referenceId, [
+                'registrationId' => $registration->getId(),
+                'amount' => $amountDue,
+            ]);
+
+            return $this->redirectToRoute('app_student_payment_waiting', ['referenceId' => $referenceId]);
+
+        } catch (\Throwable $e) {
+            $this->addFlash('error', "Erreur lors de l'initiation du paiement : " . $e->getMessage());
+            return $this->redirectToRoute('app_student_dashboard');
+        }
     }
+
 }

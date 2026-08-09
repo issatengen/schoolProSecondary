@@ -8,22 +8,16 @@ use Symfony\Component\Mime\Email;
 
 class MailService
 {
-    private MailerInterface $mailer;
-    private string $fromEmail;
-    private string $fromName;
-
     public function __construct(MailerInterface $mailer)
     {
         $this->mailer = $mailer;
-        $this->fromEmail = trim((string) ($_ENV['MAILER_FROM_EMAIL'] ?? getenv('MAILER_FROM_EMAIL') ?? 'issatengen12@gmail.com'));
-        $this->fromName = trim((string) ($_ENV['MAILER_FROM_NAME'] ?? getenv('MAILER_FROM_NAME') ?? 'LogixSP'));
     }
 
-    public function sendEmail(string $to, string $subject, string $htmlBody): bool
+    public function sendEmail(string $sender, string $senderName, string $to, string $subject, string $htmlBody): bool
     {
         try {
             $email = (new Email())
-                ->from(new Address($this->fromEmail, $this->fromName))
+                ->from(new Address($sender, $senderName))
                 ->to($to)
                 ->subject($subject)
                 ->html($htmlBody);

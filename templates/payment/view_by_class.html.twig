@@ -1,12 +1,17 @@
 {% extends 'base.html.twig' %}
 
-{% block title %} LogixSP | {{ trans['payment'] }}s {{ trans['by'] }} Class{% endblock %}
+{% block title %} LogixSPsc | {{ trans['payment'] }}s {{ trans['by'] }} {{ trans['class'] }}{% endblock %}
+{% block javascripts %}
+    {{ parent() }}
+    <meta name="turbo-visit-control" content="reload">
+{% endblock %}
+
 
 {% block body %}
     {% include 'partials/managementnav.html.twig' %}
     
     <div class="pagetitle">
-        <h1>{{ trans['payment'] }}s {{ trans['by'] }} {{ trans['speciality'] }} -{{ speciality.specialityLabel }} {{ speciality.level.code }}</h1>
+        <h1>{{ trans['payment'] }}s {{ trans['by'] }} {{ trans['class'] }} -{{ speciality.specialityLabel }}</h1>
         <nav>
             <ol class="breadcrumb">
                 <li class="breadcrumb-item">
@@ -42,12 +47,12 @@
                     <thead class="table-light">
                         <tr>
                             <th>Matricule</th>
-                            <th>Étudiant</th>
-                            <th>Spécialité</th>
-                            <th>Frais totaux</th>
-                            <th>Montant payé</th>
+                            <th>{{ trans['student'] }}</th>
+                            <th>{{ trans['speciality'] }}</th>
+                            <th>{{ trans['fees'] }}</th>
+                            <th>{{ trans['paid'] }}</th>
                             <th>{{ trans['remaining'] }}</th>
-                            <th>Statut</th>
+                            <th>{{ trans['status'] }}</th>
                         </tr>
                     </thead>
                     <tbody>
