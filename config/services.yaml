@@ -32,3 +32,7 @@ services:
 #        arguments:
 #            $fromEmail: '%env(MAILER_FROM_EMAIL)%'
 #            $fromName: '%env(MAILER_FROM_NAME)%'
+    App\Service\AiService:
+        arguments:
+            $apiKey: '%env(AI_API_KEY)%'
+            $baseUrl: '%env(AI_BASE_URL)%'

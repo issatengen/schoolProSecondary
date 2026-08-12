@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogixSPsec | AI {% endblock %}
+
+{% block body %}
+    <div class="container mt-4">
+        <div class="pagetitle">
+            <h1>LogiSP AI</h1>
+            <nav>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="#">Home</a></li>
+                    <li class="breadcrumb-item"> <a href="{{ path('app_classe_index') }}">Classes</a></li>
+                </ol>
+            </nav>
+        </div><!-- End Page Title -->
+        <hr>
+
+        <div class="mb-3">
+            <textarea id="question" class="form-control" placeholder="Posez votre question..."></textarea>
+            <button id="askBtn" class="btn btn-primary mt-2">Envoyer</button>
+            <a class="btn btn-danger mt-2" href="" id="printButton">
+                <span>Print</span>
+                <i class="bi bi-printer-fill"></i>
+            </a>
+        </div>
+
+        <div id="printArea">
+            <div id="result" class="card p-3 bg-light" style="min-height:100px;">
+                <span class="text-muted">La réponse s'affichera ici.</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('askBtn').addEventListener('click', function() {
+            const question = document.getElementById('question').value;
+            const resultDiv = document.getElementById('result');
+
+            // Afficher un indicateur de chargement
+            resultDiv.innerHTML = '<div class="spinner-border text-primary" role="status"></div>';
+
+            // Appel à l'API
+            fetch('/api/askai?question=' + encodeURIComponent(question))
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        resultDiv.innerHTML = `<div class="alert alert-success">${data.response}</div>`;
+                    } else {
+                        resultDiv.innerHTML = `<div class="alert alert-danger">Erreur : ${data.error}</div>`;
+                    }
+                })
+                .catch(error => {
+                    resultDiv.innerHTML = `<div class="alert alert-danger">Erreur réseau : ${error.message}</div>`;
+                });
+        });
+    </script>
+    {% include 'partials/printScript.html.twig' %}
+{% endblock %}
