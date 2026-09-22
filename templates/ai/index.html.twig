@@ -5,10 +5,10 @@
 {% block body %}
     <div class="container mt-4">
         <div class="pagetitle">
-            <h1>LogiSP AI</h1>
+            <h1>LogixAI</h1>
             <nav>
                 <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="#">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">Home</a></li>
                     <li class="breadcrumb-item"> <a href="{{ path('app_classe_index') }}">Classes</a></li>
                 </ol>
             </nav>
@@ -16,42 +16,105 @@
         <hr>
 
         <div class="mb-3">
-            <textarea id="question" class="form-control" placeholder="Posez votre question..."></textarea>
-            <button id="askBtn" class="btn btn-primary mt-2">Envoyer</button>
-            <a class="btn btn-danger mt-2" href="" id="printButton">
-                <span>Print</span>
-                <i class="bi bi-printer-fill"></i>
-            </a>
+            <form id="lessonForm">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label for="subject" class="fw-semibold">{{ trans['subject'] }}</label>
+                        <input type="text" id="subject" name="subject" class="form-control" autocapitalize="sentences" autocomplete="on" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="class" class="fw-semibold">{{ trans['class'] }}</label>
+                        <input type="text" id="class" name="class" placeholder="{{ trans['class'] }}" class="form-control" autocapitalize="sentences" autocomplete="off" required>
+                    </div>
+                    <div class="col-md-12">
+                        <label for="title" class="fw-semibold">{{ trans['lesson_title'] }}</label>
+                        <input type="text" id="lesson_title" name="title" placeholder="{{ trans['lesson_title_example'] }}" class="form-control" autocapitalize="sentences" autocomplete="on" required>
+
+                    </div>
+                    <div class="col-md-12">
+                        <label for="content" class="fw-semibold">{{ trans['content'] }}</label>
+                        <textarea id="content" name="content" class="form-control" placeholder="{{ trans['lesson_content_example'] }}" required></textarea>
+
+                        <label for="language" class="fw-semibold">{{ trans['language'] }}</label>
+                        <select id="language" name="language" class="form-control">
+                            <option disabled selected>{{ trans['language'] }}</option>
+                            <option value="FR">FR</option>
+                            <option value="EN">EN</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <button id="askBtn" class="btn btn-primary" title="{{ trans['send'] }}">
+                        <i class="bi bi-send"></i>
+                    </button>
+                    <button type="button" id="printButton" class="btn btn-danger" title="{{ trans['print'] }}">
+                        <i class="bi bi-printer-fill"></i>
+                    </button>
+                </div>
+            </form>
         </div>
 
         <div id="printArea">
-            <div id="result" class="card p-3 bg-light" style="min-height:100px;">
-                <span class="text-muted">La réponse s'affichera ici.</span>
+            <div id="result" class="card p-3 bg-light text-black" style="min-height:100px;">
+                <span class="text-muted"></span>
             </div>
         </div>
     </div>
 
     <script>
-        document.getElementById('askBtn').addEventListener('click', function() {
-            const question = document.getElementById('question').value;
-            const resultDiv = document.getElementById('result');
+        document.addEventListener('DOMContentLoaded', function() {
 
-            // Afficher un indicateur de chargement
-            resultDiv.innerHTML = '<div class="spinner-border text-primary" role="status"></div>';
+            const form = document.getElementById('lessonForm');
+            const askBtn = document.getElementById('askBtn');
 
-            // Appel à l'API
-            fetch('/api/askai?question=' + encodeURIComponent(question))
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        resultDiv.innerHTML = `<div class="alert alert-success">${data.response}</div>`;
-                    } else {
-                        resultDiv.innerHTML = `<div class="alert alert-danger">Erreur : ${data.error}</div>`;
-                    }
-                })
-                .catch(error => {
-                    resultDiv.innerHTML = `<div class="alert alert-danger">Erreur réseau : ${error.message}</div>`;
-                });
+            // Éviter la soumission classique du formulaire
+            askBtn.addEventListener('click', function(e) {
+                e.preventDefault(); // ← indispensable
+
+                // Récupération des champs
+                const subject = document.getElementById('subject').value;
+                const classe = document.getElementById('class').value;
+                const lessonTitle = document.getElementById('lesson_title').value;
+                const content = document.getElementById('content').value;
+                const language = document.getElementById('language').value;
+
+                // Construction de la question (en dehors des blocs conditionnels)
+                let question = '';
+
+                if (language === 'FR') {
+                    const context = `J'enseigne le cours de ${subject} en classe de ${classe} (Système éducatif camerounais). `;
+                    const role = `Agit en tant que professeur expérimenté et concepteur de cours en ${subject}. `;
+                    const action = `Rédige un cours complet, une activité d\'intégration ou une évaluation sur : ${lessonTitle}. Ce cours doit comporter les parties telles que : ${content}. Associe les images relatives si possible. `;
+                    const ton = `le ton doit être pédagogique, accessible, rigoureux et stimulant. Utilise des exemples concrets de la vie quotidienne au Cameroun pour les matières scientifiques. `;
+                    const format = `Présente la réponse au format HTML plutôt qu'au Markdown. `;
+                    question = `${context} ${role} ${action} ${ton} ${format}`;
+                } else {
+                    const context = `I teach ${subject} to a ${classe} class (Cameroon educational system). `;
+                    const role = `Act as an experienced teacher and curriculum designer in ${subject}. `;
+                    const action = `Write a comprehensive lesson on: ${lessonTitle}. This lesson must include parts such as: ${content}. Include relevant images if possible. `;
+                    const ton = `The tone must be pedagogical, accessible, rigorous, and engaging. Use concrete examples from daily life in Cameroon for science subjects. `;
+                    const format = `Present the response in HTML format rather than Markdown. `;
+                    question = `${context} ${role} ${action} ${ton} ${format}`;
+                }
+
+                const resultDiv = document.getElementById('result');
+                resultDiv.innerHTML = '<div class="spinner-border text-primary" role="status"></div>';
+
+                // Appel API
+                fetch('/api/askai?question=' + encodeURIComponent(question))
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            resultDiv.innerHTML = `<div class="alert alert-success">${data.response}</div>`;
+                        } else {
+                            resultDiv.innerHTML = `<div class="alert alert-danger">Erreur : ${data.error}</div>`;
+                        }
+                    })
+                    .catch(error => {
+                        resultDiv.innerHTML = `<div class="alert alert-danger">Erreur réseau : ${error.message}</div>`;
+                    });
+            });
+
         });
     </script>
     {% include 'partials/printScript.html.twig' %}

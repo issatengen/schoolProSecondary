@@ -15,19 +15,27 @@ use App\Repository\SequenceRepository;
 
 class BulkMarksFormType extends AbstractType
 {
-    public function buildForm(FormBuilderInterface $builder, array $options): void
+    public function buildForm(
+        FormBuilderInterface $builder,
+        array $options,
+    ): void
     {
         $user = $options['user'] ?? null;
         $showAll = $options['show_all_subjects'] ?? false;
+        $schoolYearLabel = $options['schoolYearLabel'] ?? null;
         $builder
             ->add('sequence', EntityType::class, [
                 'class' => Sequence::class,
                 'choice_label' => 'sequenceLabel',
                 'required' => true,
-                'query_builder' => function (SequenceRepository $er) {
-                    return $er->createQueryBuilder('seq') 
+                'query_builder' => function (SequenceRepository $er) use ($schoolYearLabel) {
+                    return $er->createQueryBuilder('seq')
+                        ->join('seq.term', 't')
+                        ->join('t.schoolYear', 'sy')
                         ->where('seq.status = :status')
+                        ->andWhere('sy.schoolYearLabel = :schoolYear')
                         ->setParameter('status', '1')
+                        ->setParameter('schoolYear', $schoolYearLabel)
                         ->orderBy('seq.sequenceLabel', 'ASC');
                 }
             ])
@@ -52,7 +60,7 @@ class BulkMarksFormType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            // No data class since this is a custom form
+            'schoolYearLabel' => null,
             'user' => null,
             'show_all_subjects' => false,
         ]);

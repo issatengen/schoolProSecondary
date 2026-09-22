@@ -160,8 +160,14 @@ final class MarkController extends AbstractController
             return $this->redirectToRoute('app_dashboard');
         }
 
+        $context = $currentUserService->getContext();
+        $currentSchoolYear = $context['schoolYear'];
+        $schoolYear = $entityManager->getRepository(SchoolYear::class)->find($currentSchoolYear);
+        $schoolYearLabel = $schoolYear->getSchoolYearLabel();
+
         $form = $this->createForm(BulkMarksFormType::class, null, [
             'user' => $this->getUser(),
+            'schoolYearLabel' => $schoolYearLabel,
             'show_all_subjects' => $this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_SUPERADMIN'),
         ]);
         $form->handleRequest($request);

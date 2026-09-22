@@ -50,7 +50,7 @@ class InstallmentRepository extends ServiceEntityRepository
         JOIN schoolFees sf ON sf.id=isc.speciality_classe_id
         JOIN classe c ON c.id=sf.classe_id
         JOIN school sc ON sc.id=c.school_id
-        JOIN school_Year sy ON sy.id=c.shool_year_id
+        JOIN school_year sy ON sy.id=c.shool_year_id
         WHERE isc.speciality_classe_id = :specialityId
         AND sc.id= :schoolId
         AND sY.id= :schoolYearId
