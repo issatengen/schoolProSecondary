@@ -41,7 +41,7 @@ final class TermController extends AbstractController
         $schoolYearId = $currentSchoolYear->getId();
 
         return $this->render('term/index.html.twig', [
-            'terms' => $termRepository->getTermsForSchoolAndYear($schoolId, $schoolYearId),
+            'terms' => $termRepository->findBy(['schoolYear' => $currentSchoolYear])
         ]);
     }
 

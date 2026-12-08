@@ -63,8 +63,8 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     {
         return $this->createQueryBuilder('u')
             ->innerJoin('u.school', 's')
-            ->join('u.userSchoolAssignments', 'usa')
-            ->join('usa.role', 'r')
+//            ->join('u.userSchoolAssignments', 'usa')
+            ->join('u.roll', 'r')
             ->where('s.id = :schoolId')
             ->andWhere("r.roleCode NOT IN ('SUPERADMIN', 'ETUDIANT', 'STUDENT')")
             ->setParameter('schoolId', $school->getId())

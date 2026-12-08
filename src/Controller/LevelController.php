@@ -49,7 +49,7 @@ final class LevelController extends AbstractController
             ->getResult();
 
         return $this->render('level/index.html.twig', [
-            'levels' => $levels,
+            'levels' => $entityManager->getRepository(Level::class)->findAll(),
             'current_school' => $currentSchool,
             'currentSchoolYearLabel' => $currentSchoolYearLabel ?? 'N/A',
         ]);

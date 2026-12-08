@@ -98,6 +98,15 @@
                         </a>
                     </li>
                 {% endif %}
+                {% if '15' in accesses or '10' in accesses %}
+                    <li class="nav-item ms-2">
+                        <a class="nav-link shadow-sm {% if app.request.attributes.get('_route') starts with 'app_mark' %}active bg-light text-primary fw-bold border{% endif %}"
+                            href="{{ path('app_mark_entry_status') }}" title="{{ trans['marks'] }}">
+                            <i class="bi bi-bar-chart-steps"></i>
+                            <span style="font-size:0.8rem">{{ trans['marks'] }}</span>
+                        </a>
+                    </li>
+                {% endif %}
             </ul>
         </div>
     </div>

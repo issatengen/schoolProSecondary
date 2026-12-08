@@ -1,0 +1,169 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}LogixSP | {{ trans['marks_entry_status'] }}{% endblock %}
+
+{% block body %}
+    <div class="pagetitle">
+        <h1>{{ trans['marks_entry_status'] }}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('app_mark_index') }}">{{ trans['scores'] }}</a></li>
+                <li class="breadcrumb-item active">{{ trans['marks_entry_status'] }}</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label for="classId" class="form-label">{{ trans['class'] }}</label>
+                    <select id="classId" name="classId" class="form-select" required>
+                        {% for classe in classes %}
+                            <option value="{{ classe.id }}" {% if selectedClass and selectedClass.id == classe.id %}selected{% endif %}>
+                                {{ classe.classLabel }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <label for="termId" class="form-label">{{ trans['term'] }}</label>
+                    <select id="termId" name="termId" class="form-select" required>
+                        {% for term in terms %}
+                            <option value="{{ term.id }}" {% if selectedTerm and selectedTerm.id == term.id %}selected{% endif %}>
+                                {{ term.termLabel ?: term.termCode }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-primary">{{ trans['show'] }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if not classes %}
+        <div class="alert alert-info">No classes are available for the selected school year.</div>
+    {% elseif not terms %}
+        <div class="alert alert-info">No terms are available for the selected school year.</div>
+    {% else %}
+        <div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+            <span class="px-2 text-white bg-success">✓ {{ trans['filled'] }}</span>
+            <span class="px-2 bg-warning text-dark">◐ {{ trans['partial'] }}</span>
+            <span class="px-2 text-white bg-secondary">✗ Not started</span>
+            <span class="px-2 text-white bg-danger">⚠ No teacher</span>
+            <span class="text-muted ms-auto">Expected students: {{ expectedCount }}</span>
+        </div>
+
+        {% if not sequences %}
+            <div class="alert alert-warning">This term has no sequences configured.</div>
+        {% else %}
+
+            {# ===================== Pending entries table ===================== #}
+            <div class="card mb-4">
+                {# <div class="card-header bg-warning-subtle">
+                    <strong>Subjects with marks still missing</strong>
+                    <span class="badge bg-warning text-dark ms-2">{{ pendingEntries|length }}</span>
+                </div> #}
+                {% if pendingEntries %}
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>{{ trans['subject'] }}</th>
+                                    <th>{{ trans['teacher'] }}</th>
+                                    <th>Sequence</th>
+                                    <th>{{ trans['status'] }}</th>
+                                    <th>Marks entered</th>
+                                    <th>Students missing marks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for entry in pendingEntries %}
+                                    <tr>
+                                        <td>{{ entry.subject.subjectLabel }}</td>
+                                        <td>
+                                            {% if entry.teacher %}
+                                                {{ entry.teacher.userName }} {{ entry.teacher.userLastName }}
+                                            {% else %}
+                                                <span class="badge bg-danger">No teacher</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ entry.sequence.sequenceLabel }}</td>
+                                        <td>
+                                            {% if entry.status == 'no_teacher' %}
+                                                <span class="badge bg-danger">No teacher</span>
+                                            {% elseif entry.status == 'not_started' %}
+                                                <span class="badge bg-secondary">Not started</span>
+                                            {% else %}
+                                                <span class="badge bg-warning text-dark">Partial</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ entry.filledCount }} / {{ expectedCount }}</td>
+                                        <td>{{ entry.missingCount }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="card-body text-success">
+                        All assigned subjects have complete marks for every sequence in this term.
+                    </div>
+                {% endif %}
+            </div>
+
+            {# ===================== Subject × sequence grid ===================== #}
+            {% if not rows %}
+                <div class="alert alert-info">No subjects are assigned to this class.</div>
+            {% else %}
+            <div class="table-responsive bg-white rounded shadow-sm">
+                <table class="table table-bordered table-hover align-middle mb-0 text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-start">Subject</th>
+                            <th class="text-start">Teacher</th>
+                            {% for sequence in sequences %}
+                                <th>{{ sequence.sequenceLabel }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                            <tr>
+                                <td class="text-start">{{ row.subject.subjectLabel }}</td>
+                                <td class="text-start">
+                                    {% if row.teacher %}
+                                        {{ row.teacher.userName }} {{ row.teacher.userLastName }}
+                                    {% else %}
+                                        <span class="badge bg-danger">No teacher assigned</span>
+                                    {% endif %}
+                                </td>
+                                {% for seqStatus in row.sequenceStatuses %}
+                                    <td>
+                                        {% if seqStatus.status == 'no_teacher' %}
+                                            <span class="badge bg-danger" title="No teacher assigned">⚠</span>
+                                        {% elseif seqStatus.status == 'no_students' %}
+                                            <span class="badge bg-secondary" title="No active students">—</span>
+                                        {% elseif seqStatus.status == 'not_started' %}
+                                            <span class="badge bg-secondary" title="Not started">✗</span>
+                                        {% elseif seqStatus.status == 'partial' %}
+                                            <span class="badge bg-warning text-dark" title="Partial: {{ seqStatus.filledCount }} / {{ expectedCount }}">◐</span>
+                                            <div class="small text-muted">{{ seqStatus.filledCount }}/{{ expectedCount }}</div>
+                                        {% else %}
+                                            <span class="badge bg-success" title="Complete: {{ seqStatus.filledCount }} / {{ expectedCount }}">✓</span>
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+        {% endif %}
+    {% endif %}
+{% endblock %}

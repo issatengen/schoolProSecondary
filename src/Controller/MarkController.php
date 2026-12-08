@@ -4,7 +4,7 @@ namespace App\Controller;
 
 use App\Entity\AccessLevel;
 use App\Entity\Mark;
-use App\Entity\Registration;
+use App\Entity\SchoolYear;
 use App\Entity\Student;
 use App\Entity\Sequence;
 use App\Entity\Speciality;
@@ -49,7 +49,7 @@ final class MarkController extends AbstractController
             ->leftJoin('m.registration', 'r')
             ->leftJoin('r.student', 's')
             ->leftJoin('s.classe', 'c')
-            ->join('c.schoolYear', 'sy')
+            ->join('c.shoolYear', 'sy') 
             ->join('c.school', 'sc')
             ->where('sc.id = :schoolId')
             ->andWhere('sy.id = :schoolYearId')
@@ -324,7 +324,7 @@ final class MarkController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'app_mark_show', methods: ['GET'])]
+    #[Route('/{id}', name: 'app_mark_show', methods: ['GET'], requirements: ['id' => '\d+'])]
     public function show(Mark $mark): Response
     {
         return $this->render('mark/show.html.twig', [
@@ -332,7 +332,7 @@ final class MarkController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/edit', name: 'app_mark_edit', methods: ['GET', 'POST'])]
+    #[Route('/{id}/edit', name: 'app_mark_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
     public function edit(Request $request, Mark $mark, EntityManagerInterface $entityManager): Response
     {
         $form = $this->createForm(MarkForm::class, $mark, [
@@ -532,7 +532,7 @@ final class MarkController extends AbstractController
         }
     }
 
-    #[Route('/{id}', name: 'app_mark_delete', methods: ['POST'])]
+    #[Route('/{id}', name: 'app_mark_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function delete(Request $request, Mark $mark, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('delete' . $mark->getId(), $request->getPayload()->getString('_token'))) {
