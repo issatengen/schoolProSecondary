@@ -1,96 +1,119 @@
 {% extends 'base.html.twig' %}
 
-{% block title %} LogixSPsc | {{ trans['specialities'] }}{% endblock %}
-
+{% block title %} LogixSP | {{ trans['specialities'] }}{% endblock %}
+    {% block javascripts %}
+        {{ parent() }}
+        <meta name="turbo-visit-control" content="reload">
+    {% endblock %}
 {% block body %}
-    {{ include('partials/pedagogynav.html.twig') }}
-    <div class="pagetitle">
-        <h1>{{ trans['specialities'] }}</h1>
-        <nav>
-            <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
-            <li class="breadcrumb-item active">{{ trans['specialities'] }}</li>
-            </ol>
-        </nav>
-    </div><!-- End Page Title -->
-    <div class="row">
-        <div class="col-md-6 shadow-sm" title="Search in table">
-            <input type="search" id="search" class="datatable-input form-control" placeholder="{{ trans['search'] }}">
-        </div>
-        <div class="col-md-3"></div>
-        <div class="col-md-3" title="Exporter">
-            <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group" aria-label="Basic mixed styles example">
-                <a href="#" class="btn btn-danger btn-group-sm" title="Print / Imprimer">
-                    <i class="bi bi-printer"></i>
-                </a>
-                <a href="#" class="btn btn-success btn-group-sm" title="Excel">
-                    <i class="bi bi-file-excel"></i>
-                </a>
+    <div data-turbo="false">
+        <div class="pagetitle">
+            {% include 'partials/pedagogynav.html.twig' %}
+            <h1>{{ trans['specialities'] }}</h1>
+            <nav>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">{{ trans['home'] }}</a></li>
+                    <li class="breadcrumb-item active">{{ trans['specialities'] }}</li>
+                    <li class="breadcrumb-item"> <a class="badge bg-danger text-white fw-bold" href="{{ path('app_ai_interface') }}">LogixAI</a></li>
+                </ol>
+            </nav>
+        </div><!-- End Page Title -->
+
+        <div class="row">
+            <div class="col-md-9">
+                <input type="search" id="search" class="form-control" placeholder="{{ trans['search'] }}">
             </div>
-            <a href="{{ path('app_speciality_new') }}" class="btn btn-primary">
-                <i class="bi bi-plus"></i>
-            </a>
-        </div>
-    </div>
-    <hr>
-
-    <div class="bg-white p-4 rounded shadow-sm">
-        <table class="table datatable datatable table-bordered table-hover table-sm" id="table">
-            <thead>
-                <tr>
-                    <th>{{ trans['class'] }}</th>
-                    <th>{{ trans['code'] }}</th>
-                    <th>{{ trans['label'] }}</th>
-                    <th>{{ trans['level'] }}</th>
-                    <th>{{ trans['link'] }}</th>
-                    <th>actions</th>
-                </tr>
-            </thead>
-            <tbody>
-            {% for speciality in specialities %}
-                <tr>
-                    <td>
-                        {% if speciality.class is not empty %}
-                            {% for classe in speciality.class %}
-                                {{ classe.classCode }}{% if not loop.last %}, {% endif %}
-                            {% endfor %}
-                        {% else %}
-                            {{ trans['no_data'] }}
-                        {% endif %}
-                    </td>
-                    <td>{{ speciality.specialityCode }}</td>
-                    <td>{{ speciality.specialityLabel }}</td>
-                    <td>
-                        {% if speciality.level is not empty  %}
-                            {{ speciality.level.label }}
-                        {% endif %}
-                    </td>
-                    <td>
-                        {% if speciality.courseLink %}
-                            <a href="{{ speciality.courseLink }}" class="text-primary" title="ClassRoom" target="_blank">
-                                <i class="bi bi-link-45deg h1"></i>
-                            </a>
-                        {% endif %}
-                        {% if speciality.agenda %}
-                            <a href="{{ speciality.agenda }}" class="text-primary" title="Emploi de temps" target="_blank">
-                                <i class="bi bi-link-45deg h1"></i>
-                            </a>
-                        {% endif %}
-                    </td>
-                    <td>
-                        <a href="{{ path('app_speciality_edit', {'id': speciality.id}) }}" class="btn btn-primary btn-sm">
-                            <i class="bi bi-pencil"></i>
+            <div class="col-md-3" title="Exporter">
+                <div class="btn-group ps-2 pe-2 shadow-sm badge" role="group">
+                    <a href="#" class="btn btn-outline-dark btn-group-sm" title="{{ trans['print'] }}">
+                        <i class="bi bi-printer"></i>
+                    </a>
+                    <a href="#" class="btn btn-outline-dark btn-group-sm" title="Excel">
+                        <i class="bi bi-file-excel"></i>
+                    </a>
+                    {# Display the Add button only if the user has the appropriate access #}
+                    {% if '12' in accesses %}
+                        <a href="{{ path('app_speciality_new') }}" class="btn btn-danger btn-group-sm">
+                            <i class="bi bi-database-add"></i>
                         </a>
-                    </td>
-                </tr>
-            {% else %}
-                <tr>
-                    <td colspan="4">{{ trans['no_data'] }}</td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
-    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <hr>
 
-    <a href="{{ path('app_speciality_new') }}">Create new</a>
+        <!-- Liste des spécialités -->
+        <div id="speciality-list">
+            {% for speciality in specialities %}
+                <div class="shadow rounded bg-white ps-2 mb-1 pb-1 speciality-item bx-flashing-hover" title="{{ speciality.specialityLabel }}">
+                    <div class="row pt-2">
+                        <div class="col-sm-9">
+                            <b>{{ speciality.specialityLabel }}</b>
+                            <span class="badge bg-secondary">
+                                {{ speciality.specialityCode }}
+                            </span>
+                            {% if speciality.level is not empty %}
+                                <a href="{{ path('app_speciality_show', {'id': speciality.id, 'levelId': speciality.level.id}) }}" class="text-decoration-none badge bg-light text-dark" title="{{ speciality.specialityCode ~ ' ' ~ speciality.specialitylabel }}">
+                                    {{ speciality.specialitylabel }}
+                                    {{ speciality.level.code }}
+                                </a>
+                            {% endif %}
+                            {% if speciality.courseLink %}
+                                <a href="{{ speciality.courseLink }}" class="text-primary" title="ClassRoom" target="_blank">
+                                    <i class="bi bi-link-45deg"></i>
+                                </a>
+                            {% endif %}
+                            {% if speciality.agenda %}
+                                <a href="{{ speciality.agenda }}" class="text-primary" title="Emploi de temps" target="_blank">
+                                    <i class="bi bi-link-45deg"></i>
+                                </a>
+                            {% endif %}
+                        </div>
+                        {% if '12' in accesses %}
+                            <div class="col-sm-3 text-end">
+                                <a href="{{ path('app_speciality_edit', {'id': speciality.id}) }}" class="btn btn-sm btn-outline-dark" title="Edit speciality">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-info text-center">
+                    {{ trans['no_data'] }}
+                </div>
+            {% endfor %}
+        </div>
+
+        {# Display the Add button only if the user has the appropriate access #}
+        {% if '12' in accesses %}
+            <a href="{{ path('app_speciality_new') }}" class="btn btn-primary btn-sm float-start mt-2 mb-3">
+                <i class="bi bi-database-add"></i>
+                {{ trans['add'] ~ ' ' ~ trans['speciality'] }}
+            </a>
+        {% endif %}
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const searchInput = document.getElementById('search');
+                const specialityItems = document.querySelectorAll('.speciality-item');
+
+                if (searchInput) {
+                    searchInput.addEventListener('input', function() {
+                        const filter = this.value.toLowerCase().trim();
+
+                        specialityItems.forEach(function(item) {
+                            const text = item.textContent.toLowerCase();
+
+                            if (text.includes(filter)) {
+                                item.style.display = 'block';
+                            } else {
+                                item.style.display = 'none';
+                            }
+                        });
+                    });
+                }
+            });
+        </script>
+    </div>
 {% endblock %}

@@ -626,7 +626,19 @@ final class ReportCartController extends AbstractController
                     'ttCoef' => $studentData['ttCoef'],
                     'moyenne' => $studentData['moyenne'],
                     'hasEnglishSubject' => $hasEnglishSubject,
-                    'xcludedClassesForFooter' => ['6ème', '6ème A', '6ème B', '6ème C', '5ème A', '5ème', '5ème B', '5ème C', '4ème A', '4ème B', '4ème C', '3ème A', '3ème B', '3ème C', 'F1', 'F1 A', 'F1 B', 'F1 C', 'F2', 'F2 A', 'F2 B', 'F2 C', 'F3', 'F3 A', 'F3 B', 'F3 C', 'F4', 'F4 A', 'F4 B', 'F4 C', 'F5', 'F5 A', 'F5 B', 'F5 C']
+                    'xcludedClassesForFooter' => ['6ème', '6ème A', '6ème B', '6ème C', '5ème A', '5ème', '5ème B', 
+                        '5ème C', '4ème A', '4ème B', '4ème C', '3ème A', '3ème B', '3ème C', 'F1', 'F1 A', 'F1 B', 
+                        'F1 C', 'F2', 'F2 A', 'F2 B', 'F2 C', 'F3', 'F3 A', 'F3 B', 'F3 C', 'F4', 'F4 A', 'F4 B', 
+                        'F4 C', 'F5', 'F5 A', 'F5 B', 'F5 C', '6ème', '6ème A', '6ème B', '6ème C', '6ème Classique', 
+                        '6ème Bilingue', '6EME ALL', '6EME ESP', 'FORM1', 'FORM1 A', 'FORM1 B', 'FORM1 SC', 
+                        'FORM1 ART', '5ème', '5ème A', '5ème B', '5ème C', '5ème Classique', '5ème Bilingue', 
+                        '5EME ALL', '5EME ESP', 'FORM2', 'FORM2 A', 'FORM2 B', 'FORM2 SC', 'FORM2 ART', '4ème', 
+                        '4ème A', '4ème B', '4ème C', '4ème All', '4ème Esp', '4ème Bilingue', '4ème Ang Renforcé', 
+                        '4ème Arabe', '4ème Chinois', '4ème Italien', '4EME ALL', '4EME ESP', 'FORM3', 'FORM3 A', 
+                        'FORM3 B', 'FORM3 SC', 'FORM3 ART', 'FORM4SC', '3ème', '3ème A', '3ème B', '3ème C', 
+                        '3ème All', '3ème Esp', '3ème Bilingue', '3ème Ang Renforcé', '3ème Arabe', '3ème Chinois', 
+                        '3ème Italien', '3EME ALL', '3EME ESP', 'FORM4', 'FORM4 A', 'FORM4 B', 'FORM4 SC', 'FORM4 ART'
+                    ]
                 ];
 
                 $html = $this->renderView('report_cart/index.html.twig', $context);

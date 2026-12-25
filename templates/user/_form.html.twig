@@ -37,6 +37,10 @@
             <label for="password" class="form-label fw-bold">{{ trans['subject'] }}(s)</label>
             {{ form_widget(form.subjct, {'attr': {'multiple' : 'multiple' }}) }}
         </div>
+        <div class="col-md-10 mb-3 me-1">
+            <label for="roles" class="form-label fw-bold">{{ trans['class'] }}(s)</label>
+            {{ form_widget(form.classes, {'attr': {'multiple': 'multiple'}}) }}
+        </div>
         <div class="col-md-6 mb-3 me-1">
             <label for="password" class="form-label fw-bold">{{ trans['status'] }}</label>
             {{ form_widget(form.status) }}
@@ -49,6 +53,7 @@
             <label for="roles" class="form-label fw-bold">School(s)</label>
             {{ form_widget(form.school, {'attr': {'multiple': 'multiple'}}) }}
         </div>
+        
         {# <div class="col-md-10 mb-3 me-1">
             <label for="roles" class="form-label fw-bold">AccessLevel</label>
             {{ form_widget(form.accessLevel) }}

@@ -42,6 +42,17 @@ class UserForm extends AbstractType
                         ->orderBy('s.subjectLabel', 'ASC');
                 },
             ])
+            ->add('classes', EntityType::class, [
+                'class' => \App\Entity\Classe::class,
+                'choice_label' => 'classLabel',
+                'expanded' => true,
+                'multiple' => true,
+                'required' => false,
+                'query_builder' => function (EntityRepository $entityRepository) {
+                    return $entityRepository->createQueryBuilder('c')
+                        ->orderBy('c.classLabel', 'ASC');
+                },
+            ])
             ->add('roll', EntityType::class, [
                 'class' => Role::class,
                 'choice_label' => 'roleLabel',

@@ -31,7 +31,7 @@ final class SubjectGroupController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->persist($subjectGroup);
-            $entityManager->flush();
+            $entityManager->flush(); 
 
             return $this->redirectToRoute('app_subject_group_index', [], Response::HTTP_SEE_OTHER);
         }

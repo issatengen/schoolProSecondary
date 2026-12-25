@@ -31,9 +31,13 @@
                     <a href="#" class="btn btn-outline-dark btn-group-sm" title="Excel">
                         <i class="bi bi-file-excel"></i>
                     </a>
-                    <a href="{{ path('app_classe_new') }}" class="btn btn-danger btn-group-sm" title="Add class / Ajouter une classe">
-                        <i class="bi bi-person-plus-fill"></i> {{ school.code }}
-                    </a>
+                    {# Display the Add button only if the user has the appropriate access #}
+                    {% if '12' in accesses %}
+                        <a href="{{ path('app_classe_new') }}" class="btn btn-danger btn-group-sm">
+                            <i class="bi bi-database-add"></i>
+                            {{ school.code }}
+                        </a>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -48,21 +52,23 @@
                             <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="text-decoration-none text-dark">
                                 <b>{{ classe.classLabel }}</b>
                                 <span class="badge bg-secondary">
-                                {{ classe.classCode }}
-                            </span>
+                                    {{ classe.classCode }}
+                                </span>
                                 <span class="badge bg-info">
-                                {{ classe.students|length }} {{ trans['students'] }}
-                            </span>
+                                    {{ classe.students|length }} {{ trans['students'] }}
+                                </span>
                             </a>
                         </div>
-                        <div class="col-sm-3 text-end">
-                            <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="btn btn-sm btn-outline-dark" title="Show Class">
-                                <i class="bi bi-eye-fill"></i>
-                            </a>
-                            <a href="{{ path('app_classe_edit', {'id': classe.id}) }}" class="btn btn-sm btn-outline-dark" title="Edit class">
-                                <i class="bi bi-pencil-square"></i>
-                            </a>
-                        </div>
+                        {% if '12' in accesses %}
+                            <div class="col-sm-3 text-end">
+                                <a href="{{ path('app_classe_show', {'id': classe.id}) }}" class="btn btn-sm btn-outline-dark" title="Show Class">
+                                    <i class="bi bi-eye-fill"></i>
+                                </a>
+                                <a href="{{ path('app_classe_edit', {'id': classe.id}) }}" class="btn btn-sm btn-outline-dark" title="Edit class">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                            </div>
+                        {% endif %}
                     </div>
                 </div>
             {% else %}
@@ -72,10 +78,13 @@
             {% endfor %}
         </div>
 
-        <a href="{{ path('app_classe_new') }}" class="btn btn-primary btn-sm float-start mt-2 mb-3">
-            <i class="bi bi-database-add"></i>
-            {{ trans['add'] ~ ' ' ~ trans['class'] }}
-        </a>
+        {# Display the Add button only if the user has the appropriate access #}
+        {% if '12' in accesses %}
+            <a href="{{ path('app_classe_new') }}" class="btn btn-primary btn-sm float-start mt-2 mb-3">
+                <i class="bi bi-database-add"></i>
+                {{ trans['add'] ~ ' ' ~ trans['class'] }}
+            </a>
+        {% endif %}
 
         <script>
             document.addEventListener('DOMContentLoaded', function() {

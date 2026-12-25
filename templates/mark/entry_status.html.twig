@@ -2,6 +2,53 @@
 
 {% block title %}LogixSP | {{ trans['marks_entry_status'] }}{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 12mm;
+            }
+
+            body * {
+                visibility: hidden !important;
+            }
+
+            #entryStatusReport,
+            #entryStatusReport * {
+                visibility: visible !important;
+            }
+
+            #entryStatusReport {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                color: #000;
+            }
+
+            #entryStatusReport .entry-status-no-print {
+                display: none !important;
+            }
+
+            #entryStatusReport .table-responsive {
+                overflow: visible !important;
+            }
+
+            #entryStatusReport table {
+                width: 100%;
+                font-size: 9pt;
+            }
+
+            #entryStatusReport th,
+            #entryStatusReport td {
+                border: 1px solid #000 !important;
+            }
+        }
+    </style>
+{% endblock %}
+
 {% block body %}
     <div class="pagetitle">
         <h1>{{ trans['marks_entry_status'] }}</h1>
@@ -49,6 +96,22 @@
     {% elseif not terms %}
         <div class="alert alert-info">No terms are available for the selected school year.</div>
     {% else %}
+        <section id="entryStatusReport">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h2>{{ trans['marks_entry_status'] }}</h2>
+                    <p class="mb-0">
+                        {{ trans['class'] }}: {{ selectedClass.classLabel }}
+                        <span class="mx-2">|</span>
+                        {{ trans['term'] }}: {{ selectedTerm.termLabel ?: selectedTerm.termCode }}
+                    </p>
+                </div>
+                <button type="button" class="btn btn-outline-primary entry-status-no-print" onclick="window.print()">
+                    <i class="bi bi-printer"></i>
+                    {{ trans['print'] }}
+                </button>
+            </div>
+
         <div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
             <span class="px-2 text-white bg-success">✓ {{ trans['filled'] }}</span>
             <span class="px-2 bg-warning text-dark">◐ {{ trans['partial'] }}</span>
@@ -62,22 +125,22 @@
         {% else %}
 
             {# ===================== Pending entries table ===================== #}
-            <div class="card mb-4">
+            <div class=" mb-4">
                 {# <div class="card-header bg-warning-subtle">
                     <strong>Subjects with marks still missing</strong>
                     <span class="badge bg-warning text-dark ms-2">{{ pendingEntries|length }}</span>
                 </div> #}
                 {% if pendingEntries %}
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-hover align-middle mb-0">
+                    <div class="table-responsive small">
+                        <table class="table-bordered table-hover align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th>{{ trans['subject'] }}</th>
-                                    <th>{{ trans['teacher'] }}</th>
-                                    <th>Sequence</th>
-                                    <th>{{ trans['status'] }}</th>
-                                    <th>Marks entered</th>
-                                    <th>Students missing marks</th>
+                                    <th width="16%">{{ trans['subject'] }}</th>
+                                    <th width="16%">{{ trans['teacher'] }}</th>
+                                    <th width="16%">Sequence</th>
+                                    <th width="16%">{{ trans['status'] }}</th>
+                                    <th width="16%">Marks entered</th>
+                                    <th width="120%">Students missing marks</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -119,14 +182,14 @@
             {% if not rows %}
                 <div class="alert alert-info">No subjects are assigned to this class.</div>
             {% else %}
-            <div class="table-responsive bg-white rounded shadow-sm">
+            <div class="table-responsive small">
                 <table class="table table-bordered table-hover align-middle mb-0 text-center">
                     <thead class="table-light">
                         <tr>
-                            <th class="text-start">Subject</th>
-                            <th class="text-start">Teacher</th>
+                            <th width="25%" class="text-start">Subject</th>
+                            <th width="25%" class="text-start">Teacher</th>
                             {% for sequence in sequences %}
-                                <th>{{ sequence.sequenceLabel }}</th>
+                                <th width="25%">{{ sequence.sequenceLabel }}</th>
                             {% endfor %}
                         </tr>
                     </thead>
@@ -165,5 +228,6 @@
             {% endif %}
 
         {% endif %}
+        </section>
     {% endif %}
 {% endblock %}

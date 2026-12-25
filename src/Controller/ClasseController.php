@@ -58,6 +58,19 @@ class ClasseController extends AbstractController
             $classeCount = $classeRepository->count();
         }
 
+        if (
+            $currentUserService->hasTeacherAccess()
+            && !$currentUserService->hasAdminAccess()
+            && !$currentUserService->hasDeanAccess()
+        ) {
+            $user = $this->getUser();
+            $classes = array_values(array_filter(
+                $classes,
+                static fn (Classe $classe): bool => $classe->getUsers()->contains($user),
+            ));
+            $classeCount = count($classes);
+        }
+
         return $this->render('classe/index.html.twig', [
             'classes' => $classes,
             'classeCount' => $classeCount,

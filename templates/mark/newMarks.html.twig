@@ -18,10 +18,10 @@
     
     <hr>
 
-        <div class="container-fluid mt-4"> 
+        <div class="container-fluid"> 
             <div class="row">
                 <div class="col-md-12">
-                    <div class="card">
+                    <div class="d-md-block d-sm-none card">
                         <div class="card-header bg-primary text-white">
                             <h4 class="mb-0">
                                 <i class="bi bi-journal-plus"></i> {{ speciality.specialityLabel }} - {{ speciality.level.label }}
@@ -47,22 +47,21 @@
                                 </div> 
                             </div>
 
-                            <!-- Zone d'information sur les notes existantes -->
-                            <div id="existing-marks-info" class="alert alert-info d-none" role="alert">
+                            <!-- Zone d'information sur les notes existantes --> 
+                            <div id="existing-marks-info" class="alert alert-success alert-dismissible fade show d-none" role="alert">
                                 <h6><i class="bi bi-info-circle"></i> État des notes</h6>
                                 <div id="existing-marks-content"></div>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                             </div>
 
-                            <hr class="my-4">
+                            {# <h5 class="mb-3">{{ trans['new_scores'] }}</h5> #}
 
-                            <h5 class="mb-3">{{ trans['new_scores'] }}</h5>
-
-                            <div class="table-responsive">
-                                <table class="table table-hover table-bordered">
+                            <div class="">
+                                <table class="table-bordered">
                                     <thead class="table-light">
                                     <tr>
-                                        <th style="width: 15%;">#</th>
-                                        <th style="width: 35%;">{{ trans['name'] }}</th>
+                                        <th style="width: 5%;">#</th>
+                                        <th style="width: 60%;">{{ trans['name'] }}</th>
                                         <th style="width: 35%;">{{ trans['scores'] }} (0-20)</th>
                                     </tr>
                                     </thead>
@@ -75,14 +74,14 @@
                                         {% set spec = student.speciality is defined ? student.speciality : null %}
                                         {% set specId = spec ? spec.id : 'none' %}
                                         {% if specId != prevSpecialityId %}
-                                            <tr class="table-primary">
+                                            {# <tr class="table-primary">
                                                 <td colspan="3"><strong>{{ trans['speciality'] }}: {{ spec ? speciality.specialityLabel : 'N/A' }}</strong></td>
-                                            </tr>
+                                            </tr> #}
                                             {% set prevSpecialityId = specId %}
                                         {% endif %}
                                         <tr class="{% if not registration %}table-warning{% endif %}">
                                             <td>
-                                                <span class="badge bg-secondary">{{ loop.index }}</span>
+                                                <span class="">{{ loop.index }}</span>
                                             </td>
                                             <td>
                                                 {{ student.studentName }} {{ student.studentLastName }}
@@ -104,7 +103,7 @@
                                             </td>
                                             
                                         </tr>
-                                        {# If this is the last student of the speciality (or the last overall), show a Save button for the speciality #}
+                                        {# If this is the last student of the speciality (or the last overall), show a Save button for the speciality
                                         {% set nextSpecId = null %}
                                         {% if loop.index < loop.length %}
                                             {% set nextStudent = studentsData[loop.index].student %}
@@ -120,7 +119,7 @@
                                                     </button>
                                                 </td>
                                             </tr>
-                                        {% endif %}
+                                        {% endif %} #}
                                     {% endfor %}
                                     </tbody>
                                 </table>

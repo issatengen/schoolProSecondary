@@ -7,66 +7,140 @@
         <!-- Header Section -->
         <div class="row mb-4">
             <div class="col-md-8">
-                <h1 class="h3 mb-0" style="font-weight: 700;">Tableau de Bord Enseignant</h1>
                 <p class="text-muted small mt-1">Bienvenue {{ app.user.userName }} {{ app.user.userLastName }}</p>
-            </div>
-            <div class="col-md-4">
-                <div class="alert alert-info small mb-0">
-                    <i class="bi bi-info-circle"></i> Vue limitée aux matières assignées
-                </div>
+                {# link to classes #}
+                <a href="{{ path('app_speciality_index') }}" class="btn btn-danger btn-sm">
+                    <i class="bi bi-list"></i> {{ trans['specialities'] }}
+                </a>
             </div>
         </div>
         <hr class="mb-4">
 
-        <!-- Assigned Subjects -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <form method="get" class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label for="classId" class="form-label">Classe</label>
+                        <select id="classId" name="classId" class="form-select" required {% if not classes %}disabled{% endif %}>
+                            {% for classe in classes %}
+                                <option value="{{ classe.id }}" {% if selectedClass and selectedClass.id == classe.id %}selected{% endif %}>
+                                    {{ classe.classLabel }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label for="termId" class="form-label">Trimestre</label>
+                        <select id="termId" name="termId" class="form-select" required {% if not terms %}disabled{% endif %}>
+                            {% for term in terms %}
+                                <option value="{{ term.id }}" {% if selectedTerm and selectedTerm.id == term.id %}selected{% endif %}>
+                                    {{ term.termLabel ?: term.termCode }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-primary" {% if not classes or not terms %}disabled{% endif %}>
+                            <i class="bi bi-search h3"></i> Filtrer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% if not classes %}
+            <div class="alert alert-warning">Aucune classe n'est associée à vos matières pour l'année scolaire sélectionnée.</div>
+        {% elseif not terms %}
+            <div class="alert alert-warning">Aucun trimestre n'est configuré pour l'année scolaire sélectionnée.</div>
+        {% else %}
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Rapport des notes — {{ selectedClass.classLabel }} — {{ selectedTerm.termLabel ?: selectedTerm.termCode }}</h5>
+                    <small class="text-muted">Effectif attendu : {{ expectedCount }} élèves inscrits</small>
+                </div>
+                <div class="card-body">
+                    {% if sequences and subjectData %}
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <span class="badge bg-success">✓ Complet</span>
+                            <span class="badge bg-warning text-dark">◐ Partiel</span>
+                            <span class="badge bg-secondary">✗ Non commencé</span>
+                            <span class="badge bg-secondary">— Aucun élève</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover align-middle text-center mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="text-start">{{ trans['subject'] }}</th>
+                                        {% for sequence in sequences %}
+                                            <th>{{ sequence.sequenceLabel }}</th>
+                                        {% endfor %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for data in subjectData %}
+                                        <tr>
+                                            <th class="text-start">
+                                                {{ data.subject.subjectCode }} — {{ data.subject.subjectLabel }}
+                                            </th>
+                                            {% for sequenceStatus in data.sequenceStatuses %}
+                                                <td>
+                                                    {% if sequenceStatus.status == 'complete' %}
+                                                        <span class="badge bg-success p-2">✓</span>
+                                                    {% elseif sequenceStatus.status == 'partial' %}
+                                                        <span class="badge bg-warning text-dark p-2">◐</span>
+                                                    {% elseif sequenceStatus.status == 'no_students' %}
+                                                        <span class="badge bg-secondary p-2">—</span>
+                                                    {% else %}
+                                                        <span class="badge bg-secondary p-2">✗</span>
+                                                    {% endif %}
+                                                    <div class="small mt-1">{{ sequenceStatus.filledCount }}/{{ expectedCount }} notes</div>
+                                                    {% if sequenceStatus.average is not null %}
+                                                        <div class="small text-muted">Moy. {{ sequenceStatus.average }}/20</div>
+                                                    {% endif %}
+                                                </td>
+                                            {% endfor %}
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% elseif not sequences %}
+                        <div class="alert alert-info mb-0">Aucune séquence n'est configurée pour cette année scolaire.</div>
+                    {% else %}
+                        <div class="alert alert-info mb-0">Aucune matière qui vous est assignée dans cette classe.</div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Class statistics -->
         <div class="row mb-4">
             <div class="col-12">
-                <h5 class="mb-3" style="font-weight: 600;">Matières Assignées</h5>
+                <h5 class="mb-3" style="font-weight: 600;">Statistiques de la classe — {{ selectedClass ? selectedClass.classLabel : 'Aucune classe sélectionnée' }}</h5>
             </div>
 
-            {% for data in subjectData %}
-                <div class="col-md-4 mb-3">
+            {% for gender, label in {'M': 'Garçons', 'F': 'Filles'} %}
+                {% set stats = genderStats[gender] %}
+                <div class="col-md-6 mb-3">
                     <div class="card border-0 shadow-sm h-100">
                         <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-start mb-3">
-                                <div>
-                                    <h6 class="mb-1" style="font-weight: 600; color: #2196F3;">{{ data.subject.subjectCode }}</h6>
-                                    <p class="text-muted small mb-0">{{ data.subject.subjectLabel }}</p>
-                                </div>
-                                <span class="badge bg-light text-dark">{{ data.totalMarks }} notes</span>
-                            </div>
-
+                            <h6 class="mb-3" style="font-weight: 600; color: #2196F3;">{{ label }}</h6>
                             <div class="row text-center mb-3">
                                 <div class="col-6">
                                     <div style="background: #f5f5f5; padding: 10px; border-radius: 6px;">
-                                        <p class="text-muted small mb-1">Moyenne</p>
-                                        <h5 class="mb-0" style="font-weight: 700; color: #2196F3;">{{ data.average }}/20</h5>
+                                        <p class="text-muted small mb-1">Nombre d'élèves</p>
+                                        <h5 class="mb-0" style="font-weight: 700;">{{ stats.studentCount }}</h5>
                                     </div>
                                 </div>
                                 <div class="col-6">
                                     <div style="background: #f5f5f5; padding: 10px; border-radius: 6px;">
-                                        <p class="text-muted small mb-1">Réussite</p>
-                                        <h5 class="mb-0" style="font-weight: 700; color: #4CAF50;">{{ data.passRate }}%</h5>
+                                        <p class="text-muted small mb-1">Taux de réussite</p>
+                                        <h5 class="mb-0" style="font-weight: 700; color: #4CAF50;">{{ stats.passRate }}%</h5>
                                     </div>
                                 </div>
                             </div>
-
-                            <div class="progress mb-2" style="height: 8px;">
-                                <div class="progress-bar bg-success" role="progressbar"
-                                     style="width: {{ data.passRate }}%;"
-                                     aria-valuenow="{{ data.passRate }}"
-                                     aria-valuemin="0"
-                                     aria-valuemax="100">
-                                </div>
-                            </div>
-                            <small class="text-muted">{{ data.passCount }} réussites sur {{ data.totalMarks }} notes</small>
+                            <small class="text-muted">{{ stats.passCount }} réussite(s) sur {{ stats.studentCount }} élève(s)</small>
                         </div>
-                    </div>
-                </div>
-            {% else %}
-                <div class="col-12">
-                    <div class="alert alert-warning">
-                        Aucune matière assignée pour le moment.
                     </div>
                 </div>
             {% endfor %}

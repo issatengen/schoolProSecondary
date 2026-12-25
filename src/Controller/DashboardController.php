@@ -436,27 +436,226 @@ class DashboardController extends AbstractController
         // Récupérer les matières assignées à l'enseignant
         $assignedSubjects = $user->getSubjct();
 
-        // Préparer les données pour chaque matière
+        $classes = [];
+        if ($currentSchoolYear && $schoolId) {
+            foreach ($assignedSubjects as $subject) {
+                foreach ($subject->getClasse() as $classe) {
+                    if (
+                        $classe->getSchool()?->getId() === (int) $schoolId
+                        && $classe->getShoolYear()?->getId() === $currentSchoolYear->getId()
+                    ) {
+                        $classes[$classe->getId()] = $classe;
+                    }
+                }
+            }
+        }
+        uasort($classes, static fn (Classe $left, Classe $right): int =>
+            strcmp((string) $left->getClassLabel(), (string) $right->getClassLabel())
+        );
+
+        $selectedClass = null;
+        if ($classes) {
+            $classId = $request->query->getInt('classId');
+            $selectedClass = $classId
+                ? ($classes[$classId] ?? null)
+                : reset($classes);
+
+            if (!$selectedClass) {
+                throw $this->createNotFoundException('The selected class is not assigned to you.');
+            }
+        }
+
+        $terms = $currentSchoolYear
+            ? $entityManager->getRepository(Term::class)->findBy(['schoolYear' => $currentSchoolYear], ['termCode' => 'ASC'])
+            : [];
+        $selectedTerm = null;
+        if ($terms) {
+            $termId = $request->query->getInt('termId');
+            if ($termId) {
+                foreach ($terms as $term) {
+                    if ($term->getId() === $termId) {
+                        $selectedTerm = $term;
+                        break;
+                    }
+                }
+
+                if (!$selectedTerm) {
+                    throw $this->createNotFoundException('The selected term is not available for this school year.');
+                }
+            } else {
+                $selectedTerm = $terms[0];
+            }
+        }
+
+        $sequences = [];
+        if ($selectedTerm) {
+            foreach ($selectedTerm->getSequences() as $sequence) {
+                $sequences[] = $sequence;
+            }
+        }
+        usort($sequences, static fn (Sequence $left, Sequence $right): int =>
+            strcmp(
+                (string) $left->getSequenceLabel(),
+                (string) $right->getSequenceLabel(),
+            )
+        );
+
+        $subjectsForClass = [];
+        if ($selectedClass) {
+            foreach ($assignedSubjects as $subject) {
+                if ($subject->getClasse()->contains($selectedClass)) {
+                    $subjectsForClass[] = $subject;
+                }
+            }
+        }
+
+        $expectedCount = 0;
+        $markCountsByAssignment = [];
+        $genderStats = [
+            'M' => ['studentCount' => 0, 'passCount' => 0, 'passRate' => 0],
+            'F' => ['studentCount' => 0, 'passCount' => 0, 'passRate' => 0],
+        ];
+        if ($selectedClass && $currentSchoolYear) {
+            $expectedCount = (int) $entityManager->createQueryBuilder()
+                ->select('COUNT(DISTINCT registration.id)')
+                ->from(Registration::class, 'registration')
+                ->innerJoin('registration.student', 'student')
+                ->where('student.classe = :classe')
+                ->andWhere('registration.schoolYear = :schoolYear')
+                ->andWhere('registration.status = :status')
+                ->setParameter('classe', $selectedClass)
+                ->setParameter('schoolYear', $currentSchoolYear)
+                ->setParameter('status', 'A')
+                ->getQuery()
+                ->getSingleScalarResult();
+
+            $studentsByGender = $entityManager->createQueryBuilder()
+                ->select('student.sex AS gender')
+                ->addSelect('COUNT(DISTINCT student.id) AS studentCount')
+                ->from(Registration::class, 'registration')
+                ->innerJoin('registration.student', 'student')
+                ->where('student.classe = :classe')
+                ->andWhere('registration.schoolYear = :schoolYear')
+                ->andWhere('registration.status = :status')
+                ->groupBy('student.sex')
+                ->setParameter('classe', $selectedClass)
+                ->setParameter('schoolYear', $currentSchoolYear)
+                ->setParameter('status', 'A')
+                ->getQuery()
+                ->getArrayResult();
+            foreach ($studentsByGender as $genderCount) {
+                if (isset($genderStats[$genderCount['gender']])) {
+                    $genderStats[$genderCount['gender']]['studentCount'] = (int) $genderCount['studentCount'];
+                }
+            }
+
+            if ($subjectsForClass && $sequences) {
+                $markCounts = $entityManager->createQueryBuilder()
+                    ->select('IDENTITY(mark.subject) AS subjectId')
+                    ->addSelect('IDENTITY(mark.sequence) AS sequenceId')
+                    ->addSelect('COUNT(DISTINCT registration.id) AS filledCount')
+                    ->addSelect('COUNT(mark.id) AS markCount')
+                    ->addSelect('AVG(mark.value) AS average')
+                    ->addSelect('SUM(CASE WHEN mark.value >= 10 THEN 1 ELSE 0 END) AS passCount')
+                    ->from(Mark::class, 'mark')
+                    ->innerJoin('mark.registration', 'registration')
+                    ->innerJoin('registration.student', 'student')
+                    ->innerJoin('mark.sequence', 'sequence')
+                    ->where('mark.User = :teacher')
+                    ->andWhere('mark.subject IN (:subjects)')
+                    ->andWhere('sequence IN (:sequences)')
+                    ->andWhere('student.classe = :classe')
+                    ->andWhere('registration.schoolYear = :schoolYear')
+                    ->andWhere('registration.status = :status')
+                    ->groupBy('mark.subject')
+                    ->addGroupBy('mark.sequence')
+                    ->setParameter('teacher', $user)
+                    ->setParameter('subjects', $subjectsForClass)
+                    ->setParameter('sequences', $sequences)
+                    ->setParameter('classe', $selectedClass)
+                    ->setParameter('schoolYear', $currentSchoolYear)
+                    ->setParameter('status', 'A')
+                    ->getQuery()
+                    ->getArrayResult();
+
+                foreach ($markCounts as $markCount) {
+                    $key = $markCount['subjectId'] . ':' . $markCount['sequenceId'];
+                    $markCountsByAssignment[$key] = [
+                        'filledCount' => (int) $markCount['filledCount'],
+                        'markCount' => (int) $markCount['markCount'],
+                        'average' => (float) $markCount['average'],
+                        'passCount' => (int) $markCount['passCount'],
+                    ];
+                }
+
+                $studentAverages = $entityManager->createQueryBuilder()
+                    ->select('student.id AS studentId')
+                    ->addSelect('student.sex AS gender')
+                    ->addSelect('AVG(mark.value) AS average')
+                    ->from(Mark::class, 'mark')
+                    ->innerJoin('mark.registration', 'registration')
+                    ->innerJoin('registration.student', 'student')
+                    ->where('mark.User = :teacher')
+                    ->andWhere('mark.subject IN (:subjects)')
+                    ->andWhere('mark.sequence IN (:sequences)')
+                    ->andWhere('student.classe = :classe')
+                    ->andWhere('registration.schoolYear = :schoolYear')
+                    ->andWhere('registration.status = :status')
+                    ->groupBy('student.id')
+                    ->addGroupBy('student.sex')
+                    ->setParameter('teacher', $user)
+                    ->setParameter('subjects', $subjectsForClass)
+                    ->setParameter('sequences', $sequences)
+                    ->setParameter('classe', $selectedClass)
+                    ->setParameter('schoolYear', $currentSchoolYear)
+                    ->setParameter('status', 'A')
+                    ->getQuery()
+                    ->getArrayResult();
+
+                foreach ($studentAverages as $studentAverage) {
+                    $gender = $studentAverage['gender'];
+                    if (isset($genderStats[$gender]) && (float) $studentAverage['average'] >= 10) {
+                        $genderStats[$gender]['passCount']++;
+                    }
+                }
+            }
+
+            foreach ($genderStats as &$stats) {
+                $stats['passRate'] = $stats['studentCount'] > 0
+                    ? round(($stats['passCount'] / $stats['studentCount']) * 100, 2)
+                    : 0;
+            }
+            unset($stats);
+        }
+
+        // Préparer les données de synthèse par matière pour la classe sélectionnée.
         $subjectData = [];
-
-        foreach ($assignedSubjects as $subject) {
-            // Récupérer les notes pour cette matière
-            $marks = $entityManager->getRepository(Mark::class)->findBy([
-                'subject' => $subject,
-                'User' => $user // L'enseignant qui a saisi les notes (champ User avec U majuscule)
-            ]);
-
-            $totalMarks = 0;
+        foreach ($subjectsForClass as $subject) {
+            $totalMarks = 0.0;
             $markCount = 0;
             $passCount = 0;
-
-            foreach ($marks as $mark) {
-                $totalMarks += $mark->getValue();
-                $markCount++;
-
-                if ($mark->getValue() >= 10) {
-                    $passCount++;
+            $sequenceStatuses = [];
+            foreach ($sequences as $sequence) {
+                $stats = $markCountsByAssignment[$subject->getId() . ':' . $sequence->getId()] ?? null;
+                if ($stats) {
+                    $totalMarks += $stats['average'] * $stats['markCount'];
+                    $markCount += $stats['markCount'];
+                    $passCount += $stats['passCount'];
                 }
+
+                $filledCount = $stats['filledCount'] ?? 0;
+                $status = match (true) {
+                    $expectedCount === 0 => 'no_students',
+                    $filledCount === 0 => 'not_started',
+                    $filledCount < $expectedCount => 'partial',
+                    default => 'complete',
+                };
+                $sequenceStatuses[] = [
+                    'sequence' => $sequence,
+                    'filledCount' => $filledCount,
+                    'average' => $stats ? round($stats['average'], 2) : null,
+                    'status' => $status,
+                ];
             }
 
             $average = $markCount > 0 ? round($totalMarks / $markCount, 2) : 0;
@@ -467,14 +666,22 @@ class DashboardController extends AbstractController
                 'average' => $average,
                 'passRate' => $passRate,
                 'totalMarks' => $markCount,
-                'passCount' => $passCount
+                'passCount' => $passCount,
+                'sequenceStatuses' => $sequenceStatuses,
             ];
         }
-
 
         return $this->render('dashboard/teacher.html.twig', [
             'assignedSubjects' => $assignedSubjects,
             'subjectData' => $subjectData,
+            'classes' => $classes,
+            'selectedClass' => $selectedClass,
+            'terms' => $terms,
+            'selectedTerm' => $selectedTerm,
+            'sequences' => $sequences,
+            'markCountsByAssignment' => $markCountsByAssignment,
+            'expectedCount' => $expectedCount,
+            'genderStats' => $genderStats,
             'has_public_access' => false,
         ]);
     }

@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Speciality;
 use App\Entity\Classe;
 use App\Entity\School;
+use App\Entity\User;
 use App\Entity\SchoolYear;
 use App\Entity\Term;
 use App\Entity\Student;
@@ -12,6 +13,7 @@ use App\Entity\Level;
 use App\Form\SpecialityForm;
 use App\Repository\SpecialityRepository;
 use App\Repository\TermRepository;
+use App\Service\CurrentUserService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,23 +25,54 @@ final class SpecialityController extends AbstractController
 {
 
     #[Route(name: 'app_speciality_index', methods: ['GET'])]
-    public function index(Request $request, EntityManagerInterface $entityManager, SpecialityRepository $specialityRepository): Response
-    {
+    public function index(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        SpecialityRepository $specialityRepository,
+        CurrentUserService $currentUserService
+    ): Response {
         if ($this->getUser() == null) {
             return $this->redirectToRoute('app_login');
+        }
+
+        if (!$currentUserService->hasAdminAccess() && !$currentUserService->hasDeanAccess() && !$currentUserService->hasTeacherAccess()) {
+            $this->addFlash('error', 'Accès non autorisé.');
+            return $this->redirectToRoute('app_dashboard');
         }
 
         $session = $request->getSession();
         $schoolYearId = $session->get('school_year_id');
         $schoolId = $session->get('current_school_id');
         $currentSchoolYear = null;
-        if ($schoolYearId) {
+        $currentSchool = null;
+        if ($schoolYearId && $schoolId) {
             $currentSchoolYear = $entityManager->getRepository(SchoolYear::class)->find($schoolYearId);
             $currentSchool = $entityManager->getRepository(School::class)->find($schoolId);
         }
+
         $specialities = $specialityRepository->getSpecialitiesForSchoolAndYear($schoolId, $schoolYearId);
 
-        return $this->render('speciality/index.html.twig', [ 
+        // Teachers (without admin/dean access) only see specialities of the classes they are assigned to
+        if (
+            $currentUserService->hasTeacherAccess()
+            && !$currentUserService->hasAdminAccess()
+            && !$currentUserService->hasDeanAccess()
+        ) {
+            $user = $this->getUser();
+            $specialities = array_values(array_filter(
+                $specialities,
+                static function (Speciality $speciality) use ($user): bool {
+                    foreach ($speciality->getClass() as $classe) {
+                        if ($classe->getUsers()->contains($user)) {
+                            return true;
+                        }
+                    }
+                    return false;
+                },
+            ));
+        }
+
+        return $this->render('speciality/index.html.twig', [
             'specialities' => $specialities,
             'currentSchoolYear' => $currentSchoolYear,
             'current_school' => $currentSchool,
@@ -77,7 +110,6 @@ final class SpecialityController extends AbstractController
         ]);
     }
 
-    // ✅ EDIT : doit être AVANT la route show
     #[Route('/{id}/edit', name: 'app_speciality_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Speciality $speciality, EntityManagerInterface $entityManager): Response
     {
@@ -105,7 +137,6 @@ final class SpecialityController extends AbstractController
         ]);
     }
 
-    // ✅ SHOW : doit être APRÈS edit
     #[Route('/{id}/{levelId}', name: 'app_speciality_show', methods: ['GET'])]
     public function show(
         $id, 

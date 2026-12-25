@@ -49,9 +49,7 @@
                 <th style="width: 20%">{{ trans['name'] }} & {{ trans['last_name'] }}(s)</th>
                 <th style="width: 20%">{{ trans['email'] }}</th>
                 <th style="width: 15%">{{ trans['subject'] }}(s)</th>
-                <th style="width: 15%">{{ trans['hours'] }}</th>
-                <th style="width: 15%">{{ trans['hourly_rate'] }}</th>
-                <th style="width: 15%">{{ trans['total'] }}</th>
+                <th style="width: 15%">{{ trans['class'] }}(s)</th>
                 <th style="width: 15%">{{ trans['school'] }}</th>
                 <th style="width: 20%">actions</th>
             </tr>
@@ -71,9 +69,17 @@
                             <td rowspan="{{ rowcount }}">{{ user.email }}</td>
                         {% endif %}
                         <td class="">{{ subject.subjectLabel ? subject.subjectLabel : '404'  }}</td>
-                        <td> {{ subject.hours }}</td>
-                        <td> {{ subject.hourlyRate }} FCFA</td>
-                        <td> {{(subject.hours * subject.hourlyRate)|number_format(0, ',', ' ')}} F</td>
+                        <td>
+                            {# Display only classe where the subject is assigned to the user #}
+                            {% for classe in user.classes %}
+                                {% if subject in classe.subjects %}
+                                    <span class="badge bg-primary">{{ classe.classLabel }}</span>
+                                {% endif %}
+                            {% endfor %}
+                            {# {% for classe in user.classes %}
+                                <span class="badge bg-primary">{{ classe.classLabel }}</span>
+                            {% endfor %} #}
+                        </td>
                         {% if loop.first %}
                             {% set countRoles = user.roll|length > 0 ? user.roll|length : 1 %}
                             <td rowspan="{{ rowcount }}">

@@ -40,7 +40,7 @@ class SubjectGroup
     {
         $this->subject = new ArrayCollection();
         $this->speciality = new ArrayCollection();
-    }
+    } 
 
     public function getId(): ?int
     {
