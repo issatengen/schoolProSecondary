@@ -41,12 +41,34 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
+        position: relative;
 
         background-image: url('assets/images/id-card-background.png'); background-repeat: repeat;
         box-shadow: 0 4px 8px rgba(0,0,0,0.1);
         font-family: Arial, sans-serif;
         box-sizing: border-box;
         overflow: hidden;
+    }
+
+    .id-card-watermark {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 70%;
+        height: 70%;
+        transform: translate(-50%, -50%);
+        object-fit: contain;
+        opacity: 0.22;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .id-card-header,
+    .school-name,
+    .id-card > h4,
+    .id-card-body {
+        position: relative;
+        z-index: 1;
     }
 
     .id-card-header {
@@ -253,6 +275,9 @@
         {% for student in students %} 
             {% if student.stdentPicture %}
                 <div class="id-card">
+                    {% if student.classe.school.logo %}
+                        <img src="{{ asset('img/schools/' ~ student.classe.school.logo) }}" alt="Filigrane {{ student.classe.school.name }}" class="id-card-watermark">
+                    {% endif %}
                     <div class="id-card-header">
                         <div style="font-size: 8px; font-weight: bold; text-align: center; margin-right: 10px;">
                             RÉPUBLIQUE DU CAMEROUN<br>
@@ -271,7 +296,7 @@
                     <div class="school-name fs-bold" style="text-align: center;">
                         {{ student.classe.school.name }}
                     </div>
-                    <h4 style="text-align: center; font-size: 12px; background-color: red; color: white; padding: 2px; border-radius: 0px; margin: 0 0 8px; font-weight: bold;">
+                    <h4 style="text-align: center; font-size: 12px; background-color: redf; font-weight:bold; padding: 2px; border-radius: 0px; margin: 0 0 8px; font-weight: bold;">
                         CARTE D'IDENTITÉ SCOLAIRE / SCHOOL ID CARD
                     </h4>
                     <div class="id-card-body">

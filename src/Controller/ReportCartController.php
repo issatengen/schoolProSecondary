@@ -1528,15 +1528,24 @@ final class ReportCartController extends AbstractController
             return $b['moyenne'] <=> $a['moyenne'];
         });
 
+        $rollHonorStudents = [];
+        foreach ($studentsData as $rank => $studentData) {
+            if ($studentData['moyenne'] >= 10) {
+                $studentData['rank'] = $rank + 1;
+                $rollHonorStudents[] = $studentData;
+            }
+        }
+
         // ✅ 4. Debug silencieux (optionnel)
         // dump(count($studentsData)); die();
 
-        return $this->render('report_cart/result_sheet.html.twig', [
+        return $this->render('report_cart/roll_honor.html.twig', [
             'classe' => $classe,
             'term' => $term,
             'speciality' => $speciality,
             'level' => $level,
             'studentsData' => $studentsData,
+            'rollHonorStudents' => $rollHonorStudents,
             'sequenceCodes' => $sequenceCodes,
             'subjects' => $subjects,
             'schoolYear' => $sequences[0]?->getSchoolYear(),

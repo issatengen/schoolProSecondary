@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LogixSP | Tableau d'honneur - {{ classe.classLabel }}</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            color: #111;
+            font-family: "Times New Roman", Times, serif;
+            background: #f3f5f7;
+        }
+
+        /* Conteneur principal format paysage */
+        .report {
+            max-width: 1050px;
+            margin: 0 auto;
+            padding: 18px 24px;
+            background: #fff;
+            border: 1px solid #dee2e6;
+        }
+
+        /* Page du tableau d'honneur */
+        .honor-page {
+            position: relative;
+            min-height: 690px;
+            padding: 16px 34px 20px;
+            page-break-after: always;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .honor-page:last-child {
+            page-break-after: auto;
+        }
+
+        /* Bandeaux de petits ronds (haut et bas) */
+        .dots-border {
+            height: 14px;
+            margin: 0 -18px;
+            background-image: radial-gradient(circle, #222 4px, transparent 4.5px);
+            background-size: 16px 14px;
+            background-repeat: repeat-x;
+            background-position: center;
+        }
+
+        .dots-border.top {
+            margin-bottom: 10px;
+        }
+
+        .dots-border.bottom {
+            margin-top: 14px;
+        }
+
+        /* En-tête à 3 colonnes */
+        .school-header {
+            display: grid;
+            grid-template-columns: 1fr 135px 1fr;
+            align-items: start;
+            gap: 10px;
+            text-align: center;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 0.68rem;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+
+        .header-left {
+            text-align: center;
+            padding-top: 2px;
+        }
+
+        .header-left .motto {
+            font-style: italic;
+            font-weight: 700;
+        }
+
+        .header-left .stars {
+            letter-spacing: 1px;
+            font-size: 0.65rem;
+            margin: 2px 0;
+        }
+
+        .header-center {
+            text-align: center;
+        }
+
+        .header-center img {
+            display: block;
+            width: 118px;
+            height: 105px;
+            margin: 0 auto;
+            object-fit: contain;
+        }
+
+        .header-center .center-name {
+            margin-top: 2px;
+            font-size: 0.78rem;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+        }
+
+        .header-center .center-sub {
+            font-size: 0.55rem;
+            font-weight: 700;
+        }
+
+        .header-right {
+            text-align: center;
+            padding-top: 8px;
+            font-size: 0.82rem;
+            font-weight: 900;
+            font-style: italic;
+            line-height: 1.35;
+        }
+
+        .header-right .contact {
+            margin-top: 6px;
+            font-size: 0.82rem;
+            font-weight: 900;
+            font-style: italic;
+        }
+
+        /* Titre encadré : TABLEAU D'HONNEUR */
+        .title-banner {
+            width: 78%;
+            margin: 16px auto 24px;
+            padding: 6px 14px;
+            background: #0802b6;
+            border: 2px solid #d6d6d6;
+            color: white;
+            text-align: center;
+        }
+
+        .title-banner h1 {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #fff;
+            /* Effet de contour/relief jaune doré comme sur l'image */
+            -webkit-text-stroke: 0.8px #b50c00;
+            text-shadow:
+                1px 1px 0 #fff,
+                2px 2px 0 #e01300,
+                2px 2px 3px rgba(0,0,0,0.35);
+        }
+
+        /* Filigrane central (logo de l'école en fond) */
+        .watermark-logo {
+            position: absolute;
+            top: 52%;
+            left: 50%;
+            width: 300px;
+            height: 300px;
+            transform: translate(-50%, -50%);
+            opacity: 0.22;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .watermark-logo img {
+            width: 120%;
+            height: 120%;
+            object-fit: contain;
+        }
+
+        /* Corps du texte à pointillés */
+        .honor-body {
+            position: relative;
+            z-index: 1;
+            padding: 0 26px;
+            font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+            font-style: italic;
+            font-size: 1.05rem;
+            line-height: 2.6;
+            color: #111;
+        }
+
+        .honor-line {
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        .honor-paragraph {
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        /* Lignes de pointillés */
+        .dotted {
+            display: inline-block;
+            border-bottom: 1.5px dotted #222;
+            vertical-align: baseline;
+            font-weight:bold;
+            font-size: 20px;
+            margin-left: 10px
+        }
+
+        .dotted-name {
+            width: 32%;
+        }
+
+        .dotted-classe {
+            width: 14%;
+        }
+
+        .dotted-note {
+            width: 22%;
+        }
+
+        .bold-text {
+            font-style: normal;
+            font-weight: 900;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 0.92rem;
+        }
+
+        /* Bas de page : chapeau à gauche + signature à droite */
+        .honor-footer {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 6px;
+            padding: 0 10px 0 6px;
+        }
+
+        .left-visual {
+            width: 270px;
+            text-align: center;
+        }
+
+        .left-visual .student-photo-placeholder {
+            /* La photo de l'élève ne doit pas apparaître : remplacée par le chapeau */
+            display: none;
+        }
+
+        .graduation-img {
+            width: 190px;
+            height: auto;
+            display: block;
+            margin: 0 auto -4px;
+            object-fit: contain;
+        }
+
+        .slogan {
+            margin: 0;
+            color: #0b5ea8;
+            font-family: "Brush Script MT", "Lucida Handwriting", "Comic Sans MS", cursive;
+            font-size: 1.05rem;
+            font-weight: 700;
+            font-style: italic;
+            transform: rotate(-2deg);
+            white-space: nowrap;
+        }
+
+        .right-signature {
+            text-align: right;
+            padding-right: 60px;
+            padding-bottom: 12px;
+        }
+
+        .right-signature .principal {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 0.78rem;
+            font-weight: 900;
+            font-style: normal;
+            text-decoration: underline;
+            color: #111;
+            margin-bottom: 30px;
+        }
+
+        .empty {
+            margin: 48px auto;
+            text-align: center;
+            padding: 24px;
+            font-style: italic;
+        }
+
+        .actions {
+            margin-top: 24px;
+            text-align: center;
+        }
+
+        .actions button {
+            padding: 9px 18px;
+            border: 0;
+            border-radius: 4px;
+            color: #fff;
+            background: #17365d;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 6mm;
+            }
+
+            body {
+                padding: 0;
+                background: #fff;
+            }
+
+            .report {
+                max-width: none;
+                padding: 0;
+                border: 0;
+            }
+
+            .honor-page {
+                min-height: 195mm;
+                page-break-after: always;
+            }
+
+            .honor-page:last-child {
+                page-break-after: auto;
+            }
+
+            .actions {
+                display: none;
+            }
+
+            .title-banner h1 {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .watermark-logo {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+
+        @media screen and (max-width: 760px) {
+            body {
+                padding: 8px;
+            }
+
+            .report {
+                padding: 10px;
+            }
+
+            .honor-page {
+                padding: 12px 14px;
+            }
+
+            .school-header {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .title-banner {
+                width: 95%;
+            }
+
+            .title-banner h1 {
+                font-size: 1.35rem;
+            }
+
+            .honor-body {
+                padding: 0;
+                font-size: 0.9rem;
+                line-height: 2.2;
+            }
+
+            .honor-line,
+            .honor-paragraph {
+                white-space: normal;
+            }
+
+            .honor-footer {
+                flex-direction: column;
+                align-items: center;
+                gap: 14px;
+            }
+
+            .right-signature {
+                text-align: center;
+                padding-right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+<main class="report">
+    {% if rollHonorStudents is empty %}
+        <p class="empty">Aucun élève ne remplit les conditions du tableau d'honneur pour ce trimestre.</p>
+    {% else %}
+        {% for studentData in rollHonorStudents %}
+            <section class="honor-page">
+                <!-- Bandeau de ronds en haut -->
+                <div class="dots-border top"></div>
+
+                <!-- En-tête -->
+                <header class="school-header">
+                    <div class="header-left">
+                        PAIX-TRAVAIL-PATRIE<br>
+                        <span class="stars">**********</span><br>
+                        MINISTERE DES ENSEIGNEMENTS SECONDAIRES<br>
+                        <span class="stars">**********</span><br>
+                        DELEGATION REGIONALE DU LITTORAL<br>
+                        <span class="stars">**********</span><br>
+                        DELEGATION DEPARTEMENTALE DU WOURI<br>
+                        <span class="stars">**********</span>
+                    </div>
+
+                    <div class="header-center">
+                        {% if school.logo %}
+                            <img src="{{ asset('img/schools/' ~ school.logo) }}" alt="Logo de {{ school.name }}">
+                        {% endif %}
+                    </div>
+
+                    <div class="header-right">
+                        {{ school.name }}<br>
+                        <div class="contact">
+                            {{ school.phone }}
+                        </div>
+                        <div class="contact">DISCIPLINE - TRAVAIL - SUCCES</div>
+                    </div>
+                </header>
+
+                <!-- Titre -->
+                <div class="title-banner">
+                    <h1>TABLEAU D'HONNEUR</h1>
+                </div>
+
+                <!-- Filigrane logo école au centre -->
+                <div class="watermark-logo">
+                    {% if school.logo %}
+                        <img src="{{ asset('img/schools/' ~ school.logo) }}" alt="Filigrane {{ school.name }}">
+                    {% endif %}
+                </div>
+
+                <!-- Texte principal (sans photo élève) -->
+                <div class="honor-body">
+                    <p class="honor-line">
+                        L'élève <span class="dotted dotted-name">{{ studentData.student.studentName }} {{ studentData.student.studentLastName }}</span>
+                        de la classe de <span class="dotted dotted-classe">{{ classe.classLabel }}</span>
+                    </p>
+
+                    <p class="honor-paragraph">
+                        a obtenu la note de <span class="dotted dotted-note">{{ studentData.moyenne|number_format(2, ',', ' ') }} / 20</span>,
+                        son abnégation au travail et son assiduité tout au long de
+                    </p>
+
+                    <p class="honor-paragraph">
+                        se trimestre lui confèrent le mérite d'un
+                        <span class="bold-text">TABLEAU D'HONNEUR.</span>
+                    </p>
+
+                    <!-- Note : les valeurs dynamiques restent disponibles dans le code sans afficher la photo -->
+                    <div style="display:none">
+                        {{ studentData.student.studentName }} {{ studentData.student.studentLastName }}
+                        {{ classe.classLabel }}
+                        {% if speciality %}{{ speciality.specialityLabel }}{% endif %}
+                        {{ studentData.moyenne|number_format(2, ',', ' ') }} / 20
+                        {{ studentData.rank }}
+                        {{ term.termLabel }}
+                        {{ schoolYear.schoolYearLabel ?? '—' }}
+                    </div>
+                </div>
+
+                <!-- Bas de page -->
+                <div class="honor-footer">
+                    <div class="left-visual">
+                        <img
+                            class="graduation-img"
+                            src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png"
+                            alt="Chapeau de diplômé et parchemin"
+                        >
+                        <p class="slogan">{{ school.name }} / DISCIPLINE-TRAVAIL-SUCCES</p>
+                    </div>
+
+                    <div class="right-signature">
+                        <span class="principal">Le principal</span>
+                    </div>
+                </div>
+
+                <!-- Bandeau de ronds en bas -->
+                {# <div class="dots-border bottom"></div> #}
+            </section>
+        {% endfor %}
+    {% endif %}
+
+    <div class="actions">
+        <button type="button" onclick="window.print()">Imprimer le tableau</button>
+    </div>
+</main>
+</body>
+</html>
